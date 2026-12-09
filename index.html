@@ -667,7 +667,7 @@ div.txt .kv b{flex:none;font-weight:600;color:var(--tx)}div.txt .kv span{color:v
 .chm{max-width:88%;align-self:flex-start;background:var(--panel2);border:1px solid var(--line);border-radius:12px 12px 12px 4px;padding:6px 10px}
 .chm.me{align-self:flex-end;background:var(--accbg);border-color:transparent;border-radius:12px 12px 4px 12px}
 .chh{display:flex;gap:6px;align-items:baseline;font-size:12px;color:var(--mut)}.chh b{color:var(--acc);font-size:13px}.chh time{margin-left:auto;font-size:11px}
-.chr{background:var(--accfill);color:var(--accfilltx);border-radius:6px;padding:0 6px;font-size:10.5px;font-weight:700}
+.chr{background:var(--accfill);color:var(--accfilltx);border-radius:6px;padding:2px 4px;line-height:0;display:inline-flex;align-items:center;vertical-align:-1px}
 .chx{background:none;border:0;color:var(--mut);cursor:pointer;font-size:14px;line-height:1;padding:0 2px}.chx:hover{color:var(--bad)}
 .cht{font-size:14px;line-height:1.45;color:var(--tx);overflow-wrap:anywhere;word-break:break-word}
 .chc{display:flex;gap:8px;margin-top:10px;align-items:flex-end}.chc textarea,.chc input{flex:1;min-width:0;border:1px solid var(--line);background:var(--panel);color:var(--tx);border-radius:12px;padding:9px 12px;font:inherit;font-size:14px;resize:none;max-height:110px}.chc textarea:focus,.chc input:focus{outline:none;border-color:var(--acc)}
@@ -682,7 +682,7 @@ div.txt .kv b{flex:none;font-weight:600;color:var(--tx)}div.txt .kv span{color:v
 .callit{display:flex;align-items:center;justify-content:center;gap:18px;padding:16px 20px;background:#b42318;color:#fff;border-bottom:3px solid #ffd2cc;box-shadow:0 10px 30px rgba(0,0,0,.45);animation:callp 1s ease-in-out infinite}
 .callt{font-size:18px;line-height:1.35;text-align:left}.callt small{display:block;font-size:11px;letter-spacing:.14em;font-weight:700;opacity:.85}
 .callok{flex:none;width:52px;height:52px;border-radius:50%;border:3px solid #fff;background:#fff;color:#b42318;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
-.callok:hover{background:#ffe9e6}
+.callok:hover{background:#ffe9e6}.callbx.multi{background:#b42318;color:#fff;border-bottom:3px solid #ffd2cc;box-shadow:0 10px 30px rgba(0,0,0,.45);animation:callp 1s ease-in-out infinite}.callhd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 20px 6px;font-size:13px;letter-spacing:.12em}.callall{border:2px solid #fff;background:transparent;color:#fff;border-radius:999px;padding:5px 14px;font-weight:700;cursor:pointer}.callall:hover{background:rgba(255,255,255,.18)}.callls{max-height:38vh;overflow:auto;padding:0 20px 10px}.callrw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid rgba(255,255,255,.28)}.callrw .callt{font-size:16px}.callok.sm{width:34px;height:34px;border-width:2px}
 @keyframes callp{50%{background:#d92d20}}
 .callsnd{position:fixed;left:12px;bottom:12px;z-index:60;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:600;border:1px dashed var(--line);background:var(--panel,#fff);color:var(--mut);cursor:pointer}
 .callsnd.on{border-style:solid;color:var(--ok,#3fa66b)}.callsnd:not(.on){border-style:solid;color:#fff;background:#c0392b;border-color:#c0392b}
@@ -849,7 +849,137 @@ function acsCard(o){ // 4 kondisi (A-D) untuk No Internet & Internet Slow
 function simple(o){ // tiket baru / update tiket open
   return [{label:'Belum ada tiket open — buat tiket baru',when:{open:'belum'},steps:['Buat tiket '+o.kat+'.'],ticket:tk(o.kat,o.tuj),desc1:o.d1,desc2:o.d2},UPD];
 }
-const SEED_REV=253; // naikkan angka ini setiap kali isi bawaan berubah, agar hasil edit lama di browser tidak menimpa versi baru
+/* ===== Game tersembunyi: Stack (ketuk logo OPAL 7 kali) ===== */
+(function(){
+  let taps=0,tt=0,th0=null;
+  document.addEventListener('click',e=>{const o=e.target.closest&&e.target.closest('#orb');if(!o||!S.role)return;
+    const n=Date.now();taps=(n-tt<1500)?taps+1:1;tt=n;const r=document.documentElement;if(taps===1)th0=r.getAttribute('data-theme');
+    if(taps>=7){taps=0;e.stopPropagation();e.preventDefault();const back=()=>{try{if(th0){r.setAttribute('data-theme',th0);localStorage.setItem('opal.theme',th0);setThemeIcon()}}catch(x){}};back();setTimeout(back,700);stkOpen()}},true);
+  const hsKey=()=>{let n='';try{n=sessionStorage.getItem('opal.agname')||''}catch(x){}return 'opal.stack.'+(n?n.toLowerCase().replace(/[^a-z0-9]/g,''):S.role||'x')};
+  const getHS=()=>{try{return +localStorage.getItem(hsKey())||0}catch(x){return 0}};
+  const setHS=v=>{try{localStorage.setItem(hsKey(),String(v))}catch(x){}};
+  const stkNm=n=>{try{return chShort(n)||n}catch(x){return n}};
+  const OPAL=[330,22,48,95,150,185,212,262]; // warna opal: merah muda, jingga, kuning, hijau, tosca, biru, ungu
+  const hue=i=>{const f=(i*.6)%OPAL.length,a=Math.floor(f),b=(a+1)%OPAL.length,t=f-a;let x=OPAL[a],y=OPAL[b];if(y-x>180)y-=360;if(x-y>180)x-=360;return((x+(y-x)*t)%360+360)%360};
+  const CSS=`#stkOv *{box-sizing:border-box}
+#stkCard{--t:#eafff6;--m:#93bdad;--pn:rgba(14,20,20,.88);--ln:#2f4c42;--bt:rgba(255,255,255,.08)}
+#stkCard[data-dk="0"]{--t:#17392e;--m:#5e7c70;--pn:rgba(255,253,249,.92);--ln:#d3dccf;--bt:rgba(0,0,0,.05)}
+.sk-i{position:absolute;top:10px;right:10px;display:flex;gap:6px;z-index:3}
+.sk-i button{width:36px;height:36px;border-radius:50%;border:1px solid var(--ln);background:var(--pn);color:var(--t);font-size:16px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px)}
+.sk-i button:hover{border-color:#8fd3ff}
+.sk-pn{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.18)}
+.sk-bx{width:100%;max-width:300px;max-height:100%;overflow:auto;background:var(--pn);border:1px solid var(--ln);border-radius:20px;padding:20px 18px;text-align:center;color:var(--t);backdrop-filter:blur(10px);box-shadow:0 14px 40px rgba(0,0,0,.35)}
+.sk-bx h2{margin:6px 0 2px;font-size:26px;letter-spacing:.24em;font-weight:800;background:linear-gradient(90deg,#ff7eb6,#ffb36b,#8be3b6,#7cc8ff,#b69cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sk-bx p{margin:4px 0;color:var(--m);font-size:13px}
+.sk-big{font-size:46px;font-weight:800;line-height:1.1;color:var(--t)}
+.sk-go{display:block;width:100%;margin:12px 0 0;padding:12px 14px;border:0;border-radius:14px;font-weight:800;font-size:15px;color:#1a2b24;cursor:pointer;background:linear-gradient(120deg,#ffa6cf,#ffd08a,#a6efcc,#9fdcff,#cdb6ff);box-shadow:0 6px 18px rgba(150,120,220,.35)}
+.sk-go:active{transform:translateY(1px)}
+.sk-go.sec{background:transparent;color:var(--t);border:1px solid var(--ln);box-shadow:none;font-weight:700;margin-top:8px;padding:10px}
+.sk-rk{margin:10px 0 0;padding:8px 10px;border-radius:12px;background:var(--bt);text-align:left;font-size:13px}
+.sk-rk b{display:block;font-size:10px;letter-spacing:.16em;color:var(--m);margin-bottom:4px;text-align:center}
+.sk-rk div{display:flex;gap:8px;padding:2px 0}.sk-rk span:nth-child(2){flex:1}.sk-rk .me{color:#e0a000;font-weight:800}
+.sk-gem{width:58px;height:75px;object-fit:cover;border-radius:50%;margin:0 auto;display:block;filter:drop-shadow(0 6px 14px rgba(160,130,255,.5));animation:skf 3s ease-in-out infinite}
+@keyframes skf{50%{transform:translateY(-5px) rotate(2deg)}}`;
+  function stkOpen(){
+    if(document.getElementById('stkOv'))return;
+    const gemSrc=(document.querySelector('#orb img')||{}).src||'';
+    const ov=document.createElement('div');ov.id='stkOv';
+    ov.style.cssText='position:fixed;inset:0;z-index:900;background:rgba(6,9,9,.82);display:flex;align-items:center;justify-content:center;padding:12px;touch-action:none;font-family:inherit';
+    ov.innerHTML='<style>'+CSS+'</style><div id="stkCard" style="position:relative;width:min(380px,100%);height:min(700px,calc(100vh - 24px));border-radius:24px;overflow:hidden;border:1px solid rgba(160,190,255,.25);box-shadow:0 24px 70px rgba(0,0,0,.6)"><canvas id="stkCv" style="position:absolute;inset:0;width:100%;height:100%;display:block"></canvas><div class="sk-i"><button type="button" id="stkS" title="Suara" aria-label="Suara"></button><button type="button" id="stkP" title="Jeda (P)" aria-label="Jeda">&#10074;&#10074;</button><button type="button" id="stkR" title="Ulang (R)" aria-label="Ulang">&#8635;</button><button type="button" id="stkX" title="Tutup (Esc)" aria-label="Tutup">&times;</button></div><div class="sk-pn" id="stkPn"></div></div>';
+    document.body.appendChild(ov);
+    const card=ov.querySelector('#stkCard'),cv=ov.querySelector('#stkCv'),cx=cv.getContext('2d'),pn=ov.querySelector('#stkPn');
+    const bS=ov.querySelector('#stkS'),bP=ov.querySelector('#stkP');
+    const W=320,BH=24,BASE=190;
+    let dpr=Math.min(2,window.devicePixelRatio||1),raf=0,last=0,closed=false,dk=true;
+    let vhC=600,st='ready',L=[],cur=null,dir=1,score=0,combo=0,cam=0,camT=0,msg='',msgT=0,best=getHS(),newBest=false,fall=[],pts=[],fl=[],shake=0,rank=null,myN=useNama(),T=0;
+    let snd=false;try{snd=localStorage.getItem('opal.stack.snd')==='1'}catch(x){}
+    let ac=null;
+    const bub=Array.from({length:16},(_,i)=>({x:Math.random()*W,y:Math.random()*700,r:6+Math.random()*22,v:6+Math.random()*14,h:OPAL[i%OPAL.length],p:Math.random()*6}));
+    function tone(f,d,v){if(!snd)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;const n=ac.currentTime;g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(v||.12,n+.01);g.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(g);g.connect(ac.destination);o.start(n);o.stop(n+d+.02)}catch(x){}}
+    function fit(){const r=cv.getBoundingClientRect();cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr)}
+    fit();window.addEventListener('resize',fit);
+    const sndUI=()=>{bS.innerHTML=snd?'&#128266;':'&#128263;'};sndUI();
+    const rankLoad=()=>{rank=null;if(st==='over')panel('over');fetch('/api/stack',{cache:'no-store'}).then(x=>x.json()).then(a=>{rank=Array.isArray(a)?a:'err'}).catch(()=>{rank='err'}).then(()=>{if(st==='over')panel('over')})};
+    function rankSend(){if(!myN||score<1||score<best){rankLoad();return}try{fetch('/api/stack',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({nama:myN,skor:score})}).then(rankLoad,rankLoad)}catch(x){rankLoad()}}
+    function rkHTML(){if(rank==null)return '<div class="sk-rk"><b>PERINGKAT</b><div><span style="flex:1;text-align:center;color:var(--m)">Memuat…</span></div></div>';
+      if(rank==='err'||!rank.length)return '<div class="sk-rk"><b>PERINGKAT</b><div><span style="flex:1;text-align:center;color:var(--m)">'+(rank==='err'?'Belum tersedia':'Belum ada skor')+'</span></div></div>';
+      return '<div class="sk-rk"><b>PERINGKAT</b>'+rank.slice(0,7).map((q,i)=>{const me=myN&&String(q.n).toUpperCase()===String(myN).toUpperCase();return '<div'+(me?' class="me"':'')+'><span>'+(i+1)+'.</span><span>'+esc(stkNm(q.n))+'</span><span>'+q.s+'</span></div>'}).join('')+'</div>'}
+    function panel(k){st=k==='play'?'play':k;pn.style.display=k==='play'?'none':'flex';bP.innerHTML=st==='pause'?'&#9654;':'&#10074;&#10074;';bP.title=st==='pause'?'Lanjut (P)':'Jeda (P)';
+      if(k==='play')return;let h='';
+      if(k==='ready')h=(gemSrc?'<img class="sk-gem" src="'+gemSrc+'" alt="">':'')+'<h2>STACK</h2><p>Susun setinggi mungkin.<br>Sabar, fokus, dan tepat.</p><p style="margin-top:10px">Rekor kamu <b style="color:var(--t)">'+best+'</b></p><button class="sk-go" data-k="go">Mulai</button><p style="margin-top:12px;font-size:11px">Ketuk atau Spasi: jatuhkan · P: jeda · R: ulang</p>';
+      else if(k==='pause')h='<h2 style="letter-spacing:.12em">JEDA</h2><div class="sk-big">'+score+'</div><p>lapis · rekor '+best+'</p><button class="sk-go" data-k="resume">Lanjut</button><button class="sk-go sec" data-k="restart">Ulang dari awal</button><button class="sk-go sec" data-k="exit">Keluar</button>';
+      else if(k==='over')h='<p style="letter-spacing:.14em;font-size:11px">SELESAI</p><div class="sk-big">'+score+'</div><p style="color:'+(newBest?'#e0a000':'var(--m)')+';font-weight:'+(newBest?800:500)+'">'+(newBest?'Rekor baru!':'lapis · rekor '+best)+'</p>'+rkHTML()+'<button class="sk-go" data-k="restart">Main lagi</button><button class="sk-go sec" data-k="exit">Keluar</button>';
+      pn.innerHTML='<div class="sk-bx">'+h+'</div>'}
+    function reset(){L=[{x:(W-BASE)/2,w:BASE}];score=0;combo=0;cam=0;camT=0;msg='';msgT=0;newBest=false;fall=[];pts=[];fl=[];shake=0;spawn()}
+    function spawn(){const p=L[L.length-1];cur={w:p.w,x:-p.w};dir=1}
+    const speed=()=>150+Math.min(score,60)*5;
+    function burst(x,yy,n,h){const y=vhC-72-(yy+1)*BH+cam+BH/2;for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=40+Math.random()*120;pts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60,l:1,h:(h+Math.random()*50-25+360)%360})}}
+    const MSG=['Bagus!','Fokus!','Mantap!','Luar biasa!','Sabar itu kunci!','Tenang dan tepat!'];
+    function start(){reset();panel('play')}
+    function drop(){
+      if(st!=='play'||!cur)return;
+      const p=L[L.length-1];let x=cur.x,w=cur.w;const l=Math.max(x,p.x),r=Math.min(x+w,p.x+p.w),ov=r-l,yy=L.length;
+      if(ov<=0){fall.push({x:cur.x,w:cur.w,y:yy,vy:0,dy:0,i:yy});cur=null;shake=.45;tone(110,.4,.18);if(score>best){best=score;setHS(best);newBest=true}panel('over');rankSend();return}
+      if(Math.abs(cur.x-p.x)<=5){x=p.x;w=p.w;combo++;msg=combo>=3?'PERFECT ×'+combo:'PERFECT';msgT=1;fl.push({i:yy,t:0});burst(x+w/2,yy,10+Math.min(combo,6)*3,hue(yy));
+        if(combo>=3&&w<BASE){const g=Math.min(6,BASE-w);x-=g/2;w+=g}tone(520+Math.min(combo,8)*70,.22,.14);setTimeout(()=>tone(780+Math.min(combo,8)*70,.2,.1),90)}
+      else{combo=0;const cutL=l-cur.x,cutR=(cur.x+cur.w)-r;
+        if(cutL>0)fall.push({x:cur.x,w:cutL,y:yy,vy:0,dy:0,i:yy});if(cutR>0)fall.push({x:r,w:cutR,y:yy,vy:0,dy:0,i:yy});x=l;w=ov;tone(300+score*6,.12,.1)}
+      L.push({x,w});score++;if(score%10===0){msg=MSG[(score/10-1)%MSG.length];msgT=1.3}camT=Math.max(0,(L.length-7)*BH);spawn()}
+    function pauseT(){if(st==='play')panel('pause');else if(st==='pause')panel('play')}
+    function exit(){close()}
+    function frame(t){
+      if(closed)return;const dt=Math.min(.05,(t-(last||t))/1000);last=t;T+=dt;
+      dk=document.documentElement.getAttribute('data-theme')==='dark';card.dataset.dk=dk?'1':'0';
+      if(st==='play'&&cur){cur.x+=dir*speed()*dt;if(cur.x+cur.w>W+40)dir=-1;if(cur.x<-40)dir=1}
+      cam+=(camT-cam)*Math.min(1,dt*6);
+      fall.forEach(f=>{f.vy+=900*dt;f.dy+=f.vy*dt;f.rot=(f.rot||0)+dt*(f.x<W/2?-1:1)*1.2});fall=fall.filter(f=>f.dy<900);
+      pts.forEach(q=>{q.vy+=260*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.l-=dt*1.6});pts=pts.filter(q=>q.l>0);
+      fl.forEach(f=>f.t+=dt*2.2);fl=fl.filter(f=>f.t<1);
+      if(msgT>0)msgT-=dt;if(shake>0)shake-=dt;
+      bub.forEach(b=>{b.y-=b.v*dt*(st==='play'?1:.5);if(b.y<-40)b.y=760;b.p+=dt});
+      draw();raf=requestAnimationFrame(frame)}
+    function rr(x,y,w,h,r){cx.beginPath();if(cx.roundRect)cx.roundRect(x,y,w,h,r);else cx.rect(x,y,w,h)}
+    function draw(){
+      const sc=cv.width/W,vh=cv.height/sc;vhC=vh;cx.setTransform(sc,0,0,sc,0,0);
+      if(shake>0)cx.translate((Math.random()-.5)*10*shake,(Math.random()-.5)*10*shake);
+      const g=cx.createLinearGradient(0,0,0,vh);if(dk){g.addColorStop(0,'#0b0c0d');g.addColorStop(.6,'#11171a');g.addColorStop(1,'#16262a')}else{g.addColorStop(0,'#f9f6ee');g.addColorStop(.6,'#f1f2ea');g.addColorStop(1,'#dfeee6')}
+      cx.fillStyle=g;cx.fillRect(-20,-20,W+40,vh+40);
+      bub.forEach(b=>{const y=((b.y-cam*.12)%(vh+80)+vh+80)%(vh+80)-40,gr=cx.createRadialGradient(b.x,y,0,b.x,y,b.r);const hh=(b.h+T*8)%360;gr.addColorStop(0,'hsla('+hh+',85%,'+(dk?'62%':'72%')+','+(dk?.18:.3)+')');gr.addColorStop(1,'hsla('+hh+',85%,70%,0)');cx.fillStyle=gr;cx.beginPath();cx.arc(b.x,y,b.r,0,7);cx.fill()});
+      const by=i=>vh-72-(i+1)*BH+cam;
+      const blk=(x,y,w,i,a)=>{if(y>vh+BH||y<-BH*2)return;const h=hue(i),lt=dk?64:68;cx.globalAlpha=a==null?1:a;
+        const gr=cx.createLinearGradient(0,y,0,y+BH);gr.addColorStop(0,'hsl('+h+' 85% '+(lt+10)+'%)');gr.addColorStop(1,'hsl('+((h+28)%360)+' 78% '+(lt-8)+'%)');
+        cx.fillStyle=gr;rr(x,y,w,BH-2,5);cx.fill();
+        cx.save();rr(x,y,w,BH-2,5);cx.clip();const sx=x+((T*60+i*37)%(w+90))-45;const sg=cx.createLinearGradient(sx-22,0,sx+22,0);sg.addColorStop(0,'rgba(255,255,255,0)');sg.addColorStop(.5,'rgba(255,255,255,.38)');sg.addColorStop(1,'rgba(255,255,255,0)');cx.fillStyle=sg;cx.fillRect(x,y,w,BH-2);
+        cx.fillStyle='rgba(255,255,255,.35)';cx.fillRect(x,y,w,3);cx.restore();cx.globalAlpha=1};
+      L.forEach((b,i)=>blk(b.x,by(i),b.w,i));
+      if(cur&&st!=='over')blk(cur.x,by(L.length),cur.w,L.length);
+      fall.forEach(f=>{cx.save();cx.translate(f.x+f.w/2,by(f.i)+f.dy+BH/2);cx.rotate(f.rot||0);cx.translate(-(f.x+f.w/2),-(by(f.i)+BH/2));blk(f.x,by(f.i),f.w,f.i,.75);cx.restore()});
+      fl.forEach(f=>{const b=L[f.i]||L[L.length-1],y=by(f.i-1),e=f.t*14;cx.strokeStyle='hsla('+hue(f.i)+',90%,'+(dk?'75%':'55%')+','+(1-f.t)+')';cx.lineWidth=3;rr(b.x-e,y-e/2,b.w+e*2,BH-2+e,8);cx.stroke()});
+      pts.forEach(q=>{cx.fillStyle='hsla('+q.h+',90%,'+(dk?'72%':'58%')+','+Math.max(0,q.l)+')';cx.beginPath();cx.arc(q.x,q.y,2.6,0,7);cx.fill()});
+      cx.textAlign='center';cx.fillStyle=dk?'#eafff6':'#17392e';cx.font='800 56px system-ui,sans-serif';cx.shadowColor='hsla('+((T*30)%360)+',90%,65%,.5)';cx.shadowBlur=18;cx.fillText(String(score),W/2,86);cx.shadowBlur=0;
+      cx.font='600 11px system-ui,sans-serif';cx.fillStyle=dk?'#93bdad':'#5e7c70';cx.fillText('REKOR '+best+(combo>1?'   ·   KOMBO ×'+combo:''),W/2,108);
+      if(msgT>0&&st==='play'){cx.globalAlpha=Math.min(1,msgT*2);cx.font='800 20px system-ui,sans-serif';const gg=cx.createLinearGradient(W/2-80,0,W/2+80,0);gg.addColorStop(0,'#ff7eb6');gg.addColorStop(.5,'#ffc46b');gg.addColorStop(1,'#7cc8ff');cx.fillStyle=gg;cx.fillText(msg,W/2,142-(1-Math.min(1,msgT))*10);cx.globalAlpha=1}
+      if(st==='play'&&score===0){cx.font='600 12px system-ui,sans-serif';cx.fillStyle=dk?'#93bdad':'#5e7c70';cx.fillText('Ketuk atau tekan Spasi untuk menjatuhkan',W/2,vh-26)}
+    }
+    function close(){closed=true;cancelAnimationFrame(raf);window.removeEventListener('resize',fit);document.removeEventListener('keydown',key,true);document.removeEventListener('visibilitychange',vis);try{ac&&ac.close()}catch(x){}ov.remove()}
+    function key(e){const k=e.key;
+      if(k==='Escape'){e.preventDefault();close()}
+      else if(k===' '||k==='Enter'){e.preventDefault();e.stopPropagation();if(st==='play')drop();else if(st==='ready'||st==='over')start();else if(st==='pause')panel('play')}
+      else if(k==='p'||k==='P'){if(st==='play'||st==='pause'){e.preventDefault();pauseT()}}
+      else if(k==='r'||k==='R'){if(st!=='ready'){e.preventDefault();start()}}}
+    const vis=()=>{if(document.hidden&&st==='play')panel('pause');last=0};
+    document.addEventListener('keydown',key,true);document.addEventListener('visibilitychange',vis);
+    pn.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;e.stopPropagation();const k=b.dataset.k;if(k==='go'||k==='restart')start();else if(k==='resume')panel('play');else if(k==='exit')exit()});
+    ov.querySelector('#stkX').addEventListener('click',e=>{e.stopPropagation();close()});
+    bP.addEventListener('click',e=>{e.stopPropagation();if(st==='play'||st==='pause')pauseT();else if(st==='ready')start()});
+    ov.querySelector('#stkR').addEventListener('click',e=>{e.stopPropagation();if(st!=='ready')start()});
+    bS.addEventListener('click',e=>{e.stopPropagation();snd=!snd;try{localStorage.setItem('opal.stack.snd',snd?'1':'0')}catch(x){}sndUI();tone(660,.15,.12)});
+    cv.addEventListener('pointerdown',e=>{e.preventDefault();drop()});
+    ov.addEventListener('pointerdown',e=>{if(e.target===ov)close()});
+    reset();panel('ready');raf=requestAnimationFrame(frame);
+  }
+})();
+const SEED_REV=266; // naikkan angka ini setiap kali isi bawaan berubah, agar hasil edit lama di browser tidak menimpa versi baru
 const TDK_BERLAKU=['pr-bhma','pr-iconplay']; // produk sudah tidak berlaku: kartu tetap bisa dibaca, diberi label
 const mk=(o)=>Object.assign({group:'gangguan',status:'berlaku',trending:false,v:1,rev:SEED_REV,priority:0,updatedAt:null,updatedBy:'seed',short:''},o);
 
@@ -1878,8 +2008,8 @@ function hGo(d){
 }
 function renderRole(){
   const sel=$('#roleSel');
-  const an=S.role==='agent'?chName():'';
-  sel.innerHTML=Object.keys(ROLES).map(r=>`<option value="${r}" ${r===S.role?'selected':''}>${esc(r==='agent'&&an?an:ROLES[r])}</option>`).join('')+'<option value="__logout">Keluar</option>';
+  const an=S.role===('agent')||S.role==='admin'?chName():'';
+  sel.innerHTML=Object.keys(ROLES).map(r=>`<option value="${r}" ${r===S.role?'selected':''}>${esc(r===S.role&&an&&an!==ROLES[r]?an+(r==='admin'?' · Admin':''):ROLES[r])}</option>`).join('')+'<option value="__logout">Keluar</option>';
 }
 function rtCloseAll(){const g=S.gmOpen,n=S.ntOpen;S.ntOpen=false;S.gmOpen=false;const p=document.getElementById('ntPanel');if(p)p.classList.remove('open');document.querySelectorAll('#ntBar .mnb').forEach(b=>b.setAttribute('aria-expanded','false'));if(g)renderMain()}
 document.addEventListener('click',e=>{if(!(S.ntOpen||S.gmOpen))return;if(e.target.closest&&(e.target.closest('.rtw')||e.target.closest('.modal,.ov,#pop')))return;rtCloseAll()});
@@ -4280,7 +4410,7 @@ const chShort=n=>{ // 3 kata atau lebih: nama tengah. 2 kata: nama depan (nama b
     const c2={};Object.values(a).forEach(v=>{c2[v]=(c2[v]||0)+1});
     L.forEach(x=>{CHS[x]=c2[a[x]]>1?W(x).map(chCap).join(' '):a[x]})}catch(e){}}
   if(CHS[n])return CHS[n];const w=W(n);return w.length?chCap(w.length>=3?w[1]:w[0]):''};
-const chName=()=>{try{if(S.role==='agent'){const n=sessionStorage.getItem('opal.agname');if(n)return chShort(n)}}catch(e){}return S.role==='admin'?'Admin':(qLS('opal.chnama','')||'')};
+const chName=()=>{try{if(S.role==='agent'||S.role==='admin'){const n=sessionStorage.getItem('opal.agname');if(n)return chShort(n)}}catch(e){}return S.role==='admin'?'Admin':(qLS('opal.chnama','')||'')};
 function chTime(t){const d=new Date(t),n=new Date(),hm=d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}).replace('.',':');
   return d.toDateString()===n.toDateString()?hm:d.toLocaleDateString('id-ID',{day:'numeric',month:'short'})+' '+hm}
 const CH_ORD=[];
@@ -4295,7 +4425,7 @@ function chListHTML(){const _td=new Date().toDateString();CH.m=CH.m.filter(x=>ne
   return CH.m.map(x=>{const c=chCol(x.n),mine=x.n===me&&x.p===role;
     const act='';
     const body=CH.edit===x.id?`<span class="cht"><textarea id="chEd" class="chedt" rows="2" maxlength="300">${esc(chPlain(x.x))}</textarea><span class="chek"><button class="chx" data-a="chesave">Simpan</button><button class="chx" data-a="checancel">Batal</button></span></span>`:`<span class="cht">${chBody(x.x)}</span>${x.s==='edit'?'<span class="chdi"> (diedit)</span>':''}`;
-    return `<div class="chm" data-id="${esc(x.id)}"${mine?' data-own="1"':''}><div class="chy"><b style="color:${c}">${esc(x.n)}</b>${x.p==='Admin'?'<span class="chr">Admin</span>':''} ${body}${CH.edit===x.id?'':act}</div></div>`}).join('')}
+    return `<div class="chm" data-id="${esc(x.id)}"${mine?' data-own="1"':''}><div class="chy"><b style="color:${c}">${esc(x.n)}</b>${x.p==='Admin'&&x.n!=='Admin'?'<span class="chr" title="Admin" aria-label="Admin"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.3 8.2-8 9-4.7-.8-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span>':''} ${body}${CH.edit===x.id?'':act}</div></div>`}).join('')}
 const CH_EC=[
 ['🕘','Terakhir',''],
 ['😀','Wajah','😀 😃 😄 😁 😆 😅 🤣 😂 🙂 🙃 🫠 😉 😊 😇 🥰 😍 🤩 😘 😗 😚 😙 🥲 😋 😛 😜 🤪 😝 🤑 🤗 🤭 🫢 🫣 🤫 🤔 🫡 🤐 🤨 😐 😑 😶 🫥 😏 😒 🙄 😬 😮‍💨 🤥 😌 😔 😪 🤤 😴 😷 🤒 🤕 🤢 🤮 🤧 🥵 🥶 🥴 😵 😵‍💫 🤯 🤠 🥳 🥸 😎 🤓 🧐 😕 🫤 😟 🙁 ☹️ 😮 😯 😲 😳 🥺 🥹 😦 😧 😨 😰 😥 😢 😭 😱 😖 😣 😞 😓 😩 😫 🥱 😤 😡 😠 🤬 😈 👿 💀 ☠️ 💩 🤡 👹 👺 👻 👽 👾 🤖 😺 😸 😹 😻 😼 😽 🙀 😿 😾 🙈 🙉 🙊'],
@@ -4437,7 +4567,7 @@ CALL.note='';
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='callNote')CALL.note=e.target.value});
 function callPost(x){const p={k:CHAT_KEY,aksi:'kirim',id:fbId(),n:chName()||ROLE_SHORT[S.role],p:ROLE_SHORT[S.role],x,t:Date.now()};
   fetch(CHAT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(p)}).catch(()=>toast('Gagal mengirim, periksa koneksi.'));return p}
-function callLog(k,status,pen,dtk){const o=CALL.own[k];if(!FB_URL||!o)return;try{fetch(FB_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({k:FB_KEY,aksi:'panggil',dari:useNama(),target:o.l,catatan:o.c||'',status,penerima:pen||'',dtk:dtk||0})}).catch(()=>{})}catch(e){}}
+function callLog(){} // riwayat panggilan kini disimpan di OPAL (Kelola OPAL), bukan di Sheet
 function callGo(k,lb){
   lb=callTxt(lb);if(S.role!=='agent'||!lb||callCool(k))return;
   const id=fbId();fbLS('opal.call.'+k,String(Date.now()));
@@ -4449,12 +4579,19 @@ function callGo(k,lb){
 }
 function callScan(a){
   const now=Date.now(),acks={};
-  a.forEach(x=>{const m=/^'?⟦terima:([a-z0-9]+)\|([^⟧]*)⟧/.exec(String(x.x||''));if(m)acks[m[1]]=m[2]});
+  const ackT={};a.forEach(x=>{const m=/^'?⟦terima:([a-z0-9]+)\|([^⟧]*)⟧/.exec(String(x.x||''));if(m){acks[m[1]]=m[2];ackT[m[1]]=x.t}});
   a.forEach(x=>{const m=/^'?⟦panggil:([a-z0-9]+)\|([^|⟧]*)(?:\|([^⟧]*))?⟧/.exec(String(x.x||''));if(!m)return;const id=m[1];
     if(S.role==='admin'&&now-x.t<300000&&!acks[id]&&!CALL.done[id])CALL.active[id]={id,l:m[2],c:m[3]||'',n:x.n,t:x.t};else delete CALL.active[id]});
   for(const k in CALL.own){const o=CALL.own[k];if(acks[o.id]&&!o.ack){o.ack=acks[o.id];if(!o.logd){o.logd=1;callLog(k,'Diterima',o.ack,Math.round((Date.now()-o.t)/1000))}toast(o.l+': panggilan diterima oleh '+o.ack+'.');const p=$('#pop');if(p&&!p.hidden)renderContacts()}}
-  if(S.role==='admin')callRender();
+  if(S.role==='admin'){callRec(a,acks,ackT);callRender()}
 }
+function callRec(a,acks,ackT){ // riwayat panggilan disimpan di OPAL (tanpa Apps Script)
+  try{const L=DB.calls=Array.isArray(DB.calls)?DB.calls:[];let ch=false;
+  a.forEach(x=>{const m=/^'?⟦panggil:([a-z0-9]+)\|([^|⟧]*)/.exec(String(x.x||''));if(!m)return;const id=m[1];let e=L.find(z=>z.id===id);
+    if(!e){e={id,t:x.t,d:x.n,l:m[2]};L.push(e);ch=true}
+    if(acks[id]&&!e.a){e.a=acks[id];e.s=Math.max(0,Math.round((ackT[id]-e.t)/1000));ch=true}});
+  if(ch){L.sort((p,q)=>q.t-p.t);if(L.length>200)L.length=200;save()}}catch(e){}}
+function callPill(){const e=document.querySelector('#callBar .callsnd');if(!e){callRender();return}e.classList.toggle('on',!!CALL.sound);e.textContent=CALL.sound?'🔔 Suara panggilan AKTIF · ketuk untuk matikan':'🔕 Suara panggilan MATI · ketuk untuk aktifkan'}
 function callBeep(){try{const c=CALL.ctx;if(!CALL.sound||!c||c.state!=='running')return;[0,.22].forEach(d=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=d?1100:880;g.gain.setValueAtTime(.0001,c.currentTime+d);g.gain.exponentialRampToValueAtTime(.25,c.currentTime+d+.02);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+d+.2);o.connect(g);g.connect(c.destination);o.start(c.currentTime+d);o.stop(c.currentTime+d+.22)})}catch(e){}}
 function callRender(){
   let b=document.getElementById('callBar');
@@ -4462,7 +4599,9 @@ function callRender(){
   const now=Date.now();Object.keys(CALL.active).forEach(i=>{if(now-CALL.active[i].t>300000)delete CALL.active[i]});
   if(!b){b=document.createElement('div');b.id='callBar';document.body.appendChild(b)}
   const L=Object.values(CALL.active);
-  b.innerHTML=(L.length?`<div class="callbx" role="alert">${L.map(x=>`<div class="callit"><span class="callt"><small>PANGGILAN MASUK</small><b>${esc(x.n)}</b> memanggil <b>${esc(x.l)}</b></span><button type="button" class="callok" data-a="callok" data-id="${esc(x.id)}" title="Terima panggilan" aria-label="Terima panggilan dari ${esc(x.n)}">${ic('check',26)}</button></div>`).join('')}</div>`:'')+
+  const one=x=>`<div class="callit"><span class="callt"><small>PANGGILAN MASUK</small><b>${esc(x.n)}</b> memanggil <b>${esc(x.l)}</b></span><button type="button" class="callok" data-a="callok" data-id="${esc(x.id)}" title="Terima panggilan" aria-label="Terima panggilan dari ${esc(x.n)}">${ic('check',26)}</button></div>`;
+  const many=x=>`<div class="callrw"><span class="callt"><b>${esc(x.n)}</b> → ${esc(x.l)}</span><button type="button" class="callok sm" data-a="callok" data-id="${esc(x.id)}" title="Terima panggilan" aria-label="Terima panggilan dari ${esc(x.n)}">${ic('check',18)}</button></div>`;
+  b.innerHTML=(L.length===1?`<div class="callbx" role="alert">${one(L[0])}</div>`:L.length>1?`<div class="callbx multi" role="alert"><div class="callhd"><b>${L.length} PANGGILAN MASUK</b><button type="button" class="callall" data-a="callall">Terima semua</button></div><div class="callls">${L.sort((p,q)=>p.t-q.t).map(many).join('')}</div></div>`:'')+
    `<button type="button" class="callsnd${CALL.sound?' on':''}" data-a="callsnd" title="Bunyi saat ada panggilan dari Agent">${CALL.sound?'🔔 Suara panggilan AKTIF · ketuk untuk matikan':'🔕 Suara panggilan MATI · ketuk untuk aktifkan'}</button>`;
   if(L.length&&document.hidden){try{document.title='(!) PANGGILAN - OPAL';if('Notification' in window&&Notification.permission==='granted'&&!CALL.ntf){CALL.ntf=1;new Notification('OPAL: '+L[0].n+' memanggil '+L[0].l,{body:L[0].c||'Buka OPAL lalu tekan Terima.',tag:'opal-call'})}}catch(e){}}
   if(!L.length){CALL.ntf=0;if(/^\(!\)/.test(document.title))document.title=CALL.t0||'OPAL'}else if(!CALL.t0)CALL.t0=document.title.replace(/^\(!\) PANGGILAN - /,'');
@@ -4470,9 +4609,9 @@ function callRender(){
   if(!L.length&&CALL.tm){clearInterval(CALL.tm);CALL.tm=null}
 }
 /* Suara aktif otomatis pada klik/ketik pertama Admin (syarat browser: harus ada interaksi pengguna) */
-['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>{if(S.role==='admin'&&!CALL.sound&&!CALL.auto){CALL.auto=1;try{CALL.ctx=CALL.ctx||new (window.AudioContext||window.webkitAudioContext)();CALL.ctx.resume().then(()=>{CALL.sound=true;callRender()})}catch(e){}}},true));
+['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>{if(S.role==='admin'&&!CALL.sound&&!CALL.auto){CALL.auto=1;try{CALL.ctx=CALL.ctx||new (window.AudioContext||window.webkitAudioContext)();CALL.ctx.resume().then(()=>{CALL.sound=true;callPill()})}catch(e){}}},true));
 function callSnd(){if(CALL.sound){CALL.sound=false;CALL.auto=1;toast('Suara panggilan dimatikan');callRender();return}try{if('Notification' in window&&Notification.permission==='default')Notification.requestPermission();if(!CALL.ctx)CALL.ctx=new (window.AudioContext||window.webkitAudioContext)();CALL.ctx.resume();CALL.sound=true;callBeep()}catch(e){toast('Browser ini tidak mendukung suara.')}callRender()}
-function callOk(id){const x=CALL.active[id];if(!x)return;CALL.done[id]=1;delete CALL.active[id];callPost('⟦terima:'+id+'|Admin⟧');callRender()}
+function callOk(id){const x=CALL.active[id];if(!x)return;CALL.done[id]=1;delete CALL.active[id];try{const L=DB.calls=Array.isArray(DB.calls)?DB.calls:[];let e=L.find(z=>z.id===id);if(!e){e={id,t:x.t,d:x.n,l:x.l};L.push(e);L.sort((p,q)=>q.t-p.t)}e.a=chName()||'Admin';e.s=Math.max(0,Math.round((Date.now()-x.t)/1000));save()}catch(e){}callPost('⟦terima:'+id+'|'+(chName()||'Admin')+'⟧');callRender()}
 function qzMount(){const el=document.getElementById('hx');if(!el)return;if(!DESK()){el.innerHTML='';return}el.innerHTML=qzHTML()+(S.role==='agent'?ntHTML():'')}
 
 /* ====================== RENDER: BERANDA & PANEL ====================== */
@@ -4522,8 +4661,12 @@ function viewAdmin(){
    <p class="hint">Perubahan tersimpan di browser ini saja. Agar semua CSO melihat versi terbaru, <b>ekspor</b> lalu taruh file <code>knowledge.json</code> di folder yang sama dengan <code>index.html</code> pada hosting. Versi kartu yang lebih tinggi otomatis menang.</p>
    <div class="tools"><button class="btn pri" data-a="export">Ekspor knowledge.json</button><label class="btn" style="cursor:pointer">Impor JSON<input type="file" id="impFile" accept="application/json,.json" hidden></label><button class="btn bad" data-a="resetall">Reset data lokal</button></div></div>
   <div class="box"><h3>Pencarian tanpa hasil</h3>${um.length?`<table><tr><th>Kata dicari</th><th>Kali</th></tr>${um.map(([k,n])=>`<tr><td>${esc(k)}</td><td>${n}</td></tr>`).join('')}</table><div class="tools"><button class="btn" data-a="clearum">Kosongkan daftar</button></div>`:'<span class="hint">Belum ada.</span>'}</div>
+  <div class="box"><h3>Riwayat panggilan</h3>${callHistHTML()}</div>
   <div class="box"><h3>Log perubahan (300 terakhir)</h3>${DB.log.length?`<table><tr><th>Waktu</th><th>Peran</th><th>Aksi</th><th>Rujukan</th></tr>${DB.log.slice(0,40).map(l=>`<tr><td>${fmt(l.t)}</td><td>${esc(ROLE_SHORT[l.role]||l.role)}</td><td>${esc(l.act)}</td><td>${esc(l.ref)}</td></tr>`).join('')}</table>`:'<span class="hint">Kosong.</span>'}</div>`;
 }
+function callHistHTML(){const L=Array.isArray(DB.calls)?DB.calls:[];
+  if(!L.length)return '<p class="hint">Belum ada panggilan tercatat. Panggilan dicatat saat Admin membuka OPAL dan menerima data chat.</p>';
+  return `<div style="max-height:340px;overflow:auto"><table><tr><th>Waktu</th><th>Dari</th><th>Dipanggil</th><th>Status</th></tr>${L.slice(0,60).map(x=>`<tr><td>${esc(dJam(new Date(x.t+7*36e5).toISOString().slice(0,19).replace('T',' ')))}</td><td>${esc(x.d)}</td><td>${esc(x.l)}</td><td>${x.a?'Diterima oleh <b>'+esc(x.a)+'</b> ('+x.s+' detik)':'<span class="hint" style="margin:0">Belum diterima</span>'}</td></tr>`).join('')}</table></div><p class="hint" style="margin:6px 0 0">Tersimpan di OPAL, 60 terbaru. Tidak memakai Apps Script.</p>`}
 function renderMain(){
   hTrack();renderTools();
   const m=$('#main');let h='';
@@ -4684,8 +4827,8 @@ function trackOpen(id){if(!id||String(id).startsWith('draft:'))return;
     DB.use=DB.use||{};const u=DB.use[id]=DB.use[id]||{n:0};u.n++;u.t=Date.now();save();useQ(id)}catch(e){}}
 
 /* ====== PEMAKAIAN LINTAS PERANGKAT (dikirim ke Google Sheet lewat Apps Script yang sama dengan Masukan) ====== */
-function useNama(){try{return S.role==='agent'?(sessionStorage.getItem('opal.agname')||''):''}catch(e){return ''}}
-function useDev(){try{const n=S.role==='agent'?(sessionStorage.getItem('opal.agname')||''):'';if(n){let x=n.toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,20);while(x.length<8)x+='0';return x}}catch(e){}let d=fbLS('opal.dev');if(!/^[a-z0-9]{8,20}$/.test(d)){d=Array.from({length:12},()=>'abcdefghijklmnopqrstuvwxyz0123456789'[Math.random()*36|0]).join('');fbLS('opal.dev',d)}return d}
+function useNama(){try{return (S.role==='agent'||S.role==='admin')?(sessionStorage.getItem('opal.agname')||''):''}catch(e){return ''}}
+function useDev(){try{const n=(S.role==='agent'||S.role==='admin')?(sessionStorage.getItem('opal.agname')||''):'';if(n){let x=n.toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,20);while(x.length<8)x+='0';return x}}catch(e){}let d=fbLS('opal.dev');if(!/^[a-z0-9]{8,20}$/.test(d)){d=Array.from({length:12},()=>'abcdefghijklmnopqrstuvwxyz0123456789'[Math.random()*36|0]).join('');fbLS('opal.dev',d)}return d}
 function visitPing(){if(!FB_URL||!S.role)return;try{if(sessionStorage.getItem('opal.vs'))return;sessionStorage.setItem('opal.vs','1')}catch(e){return}
   try{fetch(FB_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({k:FB_KEY,aksi:'visit',dev:useDev(),nama:useNama(),peran:ROLE_SHORT[S.role]})}).catch(()=>{try{sessionStorage.removeItem('opal.vs')}catch(e){}})}catch(e){}}
 function useQ(id){if(!FB_URL||!S.role)return;const q=fbJ('opal.useq',{});q[id]=(q[id]||0)+1;fbLS('opal.useq',JSON.stringify(q));
@@ -4813,8 +4956,8 @@ async function dashDecor(force){
   let h='<div class="dash"><div class="dlast">'+dLast('Terakhir diakses OPAL',tr&&tr.akses,DC.g)+dLast('Terakhir dipakai (buka kartu)',tr&&tr.pakai,DC.b)+'</div><div class="dtiles">'+dTile(dfmt(v.today),'akses hari ini')+dTile(dfmt(u.users.today),'pengguna hari ini',DC.g)+dTile(dfmt(u.users.d7),'pengguna 7 hari')+dTile(dfmt(v.avg),'rata-rata akses/hari')+dTile(dfmt(v.total),'total akses')+dTile((ya+td)?Math.round(ya/(ya+td)*100)+'%':'—','kartu membantu',DC.g)+'</div>';
   h+='<div class="dgrid">';
   if(x)h+=dCard('Akses harian','30 hari terakhir',dLine(x.days,[{n:'Akses',v:x.visits,c:DC.g},{n:'Pengguna unik',v:x.users,c:DC.b}]),'wide');
-  if(x&&x.orang&&x.orang.length){const rw=x.orang.slice(0,40).map(o=>`<tr><td>${esc(o.n)}</td><td>${esc(dJam(o.a))}<br><small class="hint" style="margin:0">${esc(dAgo(o.a))}</small></td><td>${esc(dJam(o.p))}<br><small class="hint" style="margin:0">${esc(dAgo(o.p))}</small></td></tr>`).join('');
-    h+=dCard('Aktivitas terakhir per Agent','terbaru di atas',`<div style="max-height:320px;overflow:auto"><table class="dtb" style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="text-align:left"><th>Nama</th><th>Terakhir diakses</th><th>Terakhir dipakai</th></tr></thead><tbody>${rw}</tbody></table></div><p class="hint" style="margin:6px 0 0">Diakses = masuk ke OPAL. Dipakai = membuka kartu. Hanya Agent yang masuk dengan nama (sejak versi login nama).</p>`,'wide')}
+  if(x&&x.orang&&x.orang.length){const rw=x.orang.slice(0,40).map(o=>`<tr><td>${esc(o.n)}${o.r==='Admin'?' <span class="badge mut" style="margin-left:4px">Admin</span>':''}</td><td>${esc(dJam(o.a))}<br><small class="hint" style="margin:0">${esc(dAgo(o.a))}</small></td><td>${esc(dJam(o.p))}<br><small class="hint" style="margin:0">${esc(dAgo(o.p))}</small></td></tr>`).join('');
+    h+=dCard('Aktivitas terakhir per nama','terbaru di atas',`<div style="max-height:320px;overflow:auto"><table class="dtb" style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="text-align:left"><th>Nama</th><th>Terakhir diakses</th><th>Terakhir dipakai</th></tr></thead><tbody>${rw}</tbody></table></div><p class="hint" style="margin:6px 0 0">Diakses = masuk ke OPAL. Dipakai = membuka kartu. Hanya yang masuk dengan nama (sejak versi login nama). Admin diberi tanda Admin.</p>`,'wide')}
   h+=dCard('Kartu paling sering dibuka','7 hari',dBars(top,DC.g,'×'));
   h+=dCard('Pencarian tanpa hasil','30 hari',dBars(miss,DC.a,'×'));
   h+=dCard('Penilaian kartu','30 hari',dDonut(ya,td));
@@ -5318,17 +5461,19 @@ function frmDep(){const m=S.modal;if(!m||m.type!=='frm')return;const F=FRMS[m.ke
   if(F.auto){const ta=document.getElementById('fr_'+F.auto[0]);if(ta){const nv=F.auto[1](val);if(ta.value===''||ta.value===(ta.dataset.auto||'')){ta.value=nv;ta.dataset.auto=nv}}}}
 document.addEventListener('change',e=>{if(e.target.closest&&e.target.closest('.frmrow'))frmDep()});
 /* kotak pilihan nama: bisa diketik atau dipilih dari daftar */
+const TL_NAMES=()=>{const o=[];contacts().forEach(c=>{const l=String(c.label||'').trim();if(kindOf(c)==='tl'&&l&&l!=='Team Leader'&&!o.includes(l))o.push(l)});return o};
 const AG_NAMES=()=>{const l=DB.agents;return Array.isArray(l)&&l.length?l:FRMS.mut.f[0].o};
 const lgLast=()=>''; // nama sebelumnya tidak menempel di layar login
-const lgMatch=v=>{v=String(v||'').trim().toLowerCase();return AG_NAMES().find(x=>x.toLowerCase()===v)||''};
+const lgMatch=(v,role)=>{v=String(v||'').trim().toLowerCase();return(role==='admin'?TL_NAMES():AG_NAMES()).find(x=>x.toLowerCase()===v)||''};
 function lgSync(){ // Agent: pilih nama, PIN terisi otomatis. Admin: isi PIN manual.
   const ro=document.getElementById('loginRole'),ag=document.getElementById('lgAg'),pin=document.getElementById('pinIn'),nm=document.getElementById('lgNm');if(!ro||!pin)return;
-  const isAg=ro.value==='agent';ag.hidden=!isAg;
+  const isAg=ro.value==='agent';ag.hidden=false;
+  if(ro.dataset.last!==ro.value){ro.dataset.last=ro.value;if(nm)nm.value='';const x=document.querySelector('#lgAg .cbx-x');if(x)x.hidden=true}
   if(isAg){const ok=lgMatch(nm&&nm.value);pin.type='password';pin.readOnly=true;pin.value=ok?CONFIG.PINS.agent:'';if(ok){const er=document.getElementById('pinErr');if(er)er.textContent=''}pin.placeholder='Terisi otomatis setelah memilih nama'}
-  else{if(pin.readOnly)pin.value='';pin.type='text';pin.readOnly=false;pin.placeholder=''}}
+  else{if(pin.readOnly)pin.value='';pin.type='text';pin.readOnly=false;pin.placeholder='';const er=document.getElementById('pinErr');if(er&&nm&&lgMatch(nm.value,'admin'))er.textContent=''}}
 document.addEventListener('input',e=>{if(e.target&&(e.target.id==='lgNm'||e.target.id==='loginRole'))lgSync()});
 document.addEventListener('change',e=>{if(e.target&&(e.target.id==='lgNm'||e.target.id==='loginRole'))lgSync()});
-const cbxOpts=w=>{const r=w.closest('.frmrow'),m=S.modal;if(m&&m.type==='login')return AG_NAMES();if(!r||!m||m.type!=='frm')return[];const f=FRMS[m.key].f.find(x=>x.k===r.dataset.k);return f?f.o:[]};
+const cbxOpts=w=>{const r=w.closest('.frmrow'),m=S.modal;if(m&&m.type==='login'){const ro=document.getElementById('loginRole');return ro&&ro.value==='admin'?TL_NAMES():AG_NAMES()}if(m&&m.type==='pin'&&m.role==='admin')return TL_NAMES();if(!r||!m||m.type!=='frm')return[];const f=FRMS[m.key].f.find(x=>x.k===r.dataset.k);return f?f.o:[]};
 function cbxRender(w,all){const inp=w.querySelector('input'),L=w.querySelector('.cbx-l'),o=cbxOpts(w);
   const q=all?[]:inp.value.toLowerCase().split(/\s+/).filter(Boolean);
   let a=o.filter(x=>{const l=x.toLowerCase();return q.every(t=>l.includes(t))});
@@ -5373,7 +5518,7 @@ function renderModal(){
   ov.className='ov'+(m.type==='login'?' solid':'');
   let h='';
   if(m.type==='login')h=`<div class="lgwrap"><div class="modal sm f login"><div class="brand"><button type="button" class="orb" data-a="theme" title="Klik untuk ganti mode terang atau gelap" aria-label="Ganti mode terang atau gelap" style="cursor:pointer;border:0;background:none;padding:0">${$('#orb').innerHTML}</button><div><b>OPAL</b><small>ONE PLATFORM FOR ALL</small></div></div><h2>Masuk</h2><label for="loginRole">Peran</label><select id="loginRole">${Object.keys(ROLE_SHORT).map(r=>`<option value="${r}">${esc(ROLES[r])}</option>`).join('')}</select><div id="lgAg"><label for="lgNm">Nama</label><div class="frmrow" data-k="n" style="margin:0"><div class="cbx"><input id="lgNm" type="text" autocomplete="off" role="combobox" aria-expanded="false" placeholder="Ketik atau pilih nama" value="${esc(lgLast())}"><button type="button" class="cbx-x" aria-label="Hapus pilihan" title="Hapus"${lgLast()?'':' hidden'}>&times;</button><button type="button" class="cbx-dd" aria-label="Buka daftar" title="Buka daftar">&#9662;</button><div class="cbx-l" role="listbox" hidden></div></div></div></div><label for="pinIn">PIN</label><input type="text" id="pinIn" name="opal-pin-code" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore><div id="pinErr" class="hint" style="color:var(--bad);min-height:22px"></div><div class="foot"><button class="btn pri" data-a="pinok" style="width:100%;justify-content:center">Masuk</button></div><div class="lic" style="text-align:center;margin-top:12px;color:var(--mut)"><b>Hak Cipta (c) 2026 Rizkiawan. Seluruh hak cipta dilindungi.</b><br>OPAL (One Platform for All) dikembangkan oleh Rizkiawan. Dilarang menyalin, memodifikasi, mendistribusikan, atau mengklaim karya ini sebagai milik pihak lain tanpa izin tertulis dari pengembang.</div></div>${showHTML()}</div>`;
-  else if(m.type==='pin')h=`<div class="modal sm f"><h2>PIN ${esc(ROLE_SHORT[m.role])}</h2><label>Masukkan PIN</label><input type="text" id="pinIn" name="opal-pin-code" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore><div id="pinErr" class="hint" style="color:var(--bad);min-height:20px"></div><div class="hint">PIN hanya pembatas tampilan, bukan keamanan sungguhan.</div><div class="foot"><button class="btn" data-a="mclose">Batal</button><button class="btn pri" data-a="pinok">Masuk</button></div></div>`;
+  else if(m.type==='pin')h=`<div class="modal sm f"><h2>PIN ${esc(ROLE_SHORT[m.role])}</h2>${m.role==='admin'?`<label for="lgNm">Nama (Team Leader)</label><div class="frmrow" data-k="n" style="margin:0"><div class="cbx"><input id="lgNm" type="text" autocomplete="off" role="combobox" aria-expanded="false" placeholder="Ketik atau pilih nama"><button type="button" class="cbx-x" aria-label="Hapus pilihan" title="Hapus" hidden>&times;</button><button type="button" class="cbx-dd" aria-label="Buka daftar" title="Buka daftar">&#9662;</button><div class="cbx-l" role="listbox" hidden></div></div></div>`:''}<label>Masukkan PIN</label><input type="text" id="pinIn" name="opal-pin-code" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore><div id="pinErr" class="hint" style="color:var(--bad);min-height:20px"></div><div class="hint">PIN hanya pembatas tampilan, bukan keamanan sungguhan.</div><div class="foot"><button class="btn" data-a="mclose">Batal</button><button class="btn pri" data-a="pinok">Masuk</button></div></div>`;
   else if(m.type==='form')h=`<div class="modal"><h2>${m.mode==='edit'?'Edit kartu':'Kartu baru'}</h2>${formHTML(m.card,m.mode)}<div class="foot"><button class="btn" data-a="mclose">Batal</button>${m.mode==='edit'?'<button class="btn pri" data-a="saveedit">Simpan perubahan</button>':'<button class="btn pri" data-a="savenew">Simpan &amp; terbitkan</button>'}</div></div>`;
   else if(m.type==='fb')h=fbModal();
   else if(m.type==='frm')h=frmHTML(m);
@@ -5473,7 +5618,7 @@ const H={
   chattx:()=>{CH.att=null;chAttRender()},
   chopen:t=>{const id=t.dataset.id,cs=t.dataset.c;if(!getCard(id))return;openCase(id,cs?{case:cs}:undefined)},
   aglist:()=>{if(!can.admin())return;const v=($('#agList')||{value:''}).value.split('\n').map(x=>x.trim().toUpperCase().replace(/\s+/g,' ')).filter(Boolean);DB.agents=[...new Set(v)];CHS=null;logAct('daftar-agent','Daftar nama Agent diperbarui: '+DB.agents.length+' nama');save();renderMain();toast('Daftar nama disimpan')},
-  callgo:t=>callGo(t.dataset.k,t.dataset.l),callok:t=>callOk(t.dataset.id),callsnd:()=>callSnd(),
+  callgo:t=>callGo(t.dataset.k,t.dataset.l),callok:t=>callOk(t.dataset.id),callall:()=>{Object.keys(CALL.active).forEach(i=>callOk(i))},callsnd:()=>callSnd(),
   chname:()=>{const v=(document.getElementById('chNm')||{value:''}).value.trim().slice(0,40),er=document.getElementById('chErr');if(v.length<2){if(er)er.textContent='Isi username minimal 2 huruf.';return}qSet('opal.chnama',v);chDock()},
   chrename:()=>{qSet('opal.chnama','');chDock()},
   chtoggle:()=>{if(Date.now()-(CH.dragEnd||0)<350)return;favPut('opal.chopen',favPref('opal.chopen','0')==='1'?'0':'1');chDock()},
@@ -5746,6 +5891,7 @@ const H={
   pinok:async()=>{
     const m=S.modal;const r=m.type==='login'?$('#loginRole').value:m.role;let pin=$('#pinIn').value;let agn='';
     if(r==='agent'&&m.type==='login'){agn=lgMatch($('#lgNm').value);if(!agn){$('#pinErr').textContent='Pilih nama Anda dari daftar.';$('#lgNm').focus();return}pin=CONFIG.PINS.agent}
+    else if(r==='admin'&&$('#lgNm')){agn=lgMatch($('#lgNm').value,'admin');if(!agn&&TL_NAMES().length){$('#pinErr').textContent='Pilih nama Team Leader dari daftar roster.';$('#lgNm').focus();return}}
     let ok=false;
     if(SYNC.on&&r!=='agent'){
       try{const x=await fetch('/api/db',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:r,pin,ops:[]})});ok=x.ok;if(ok){const j=await x.json().catch(()=>({}));if(j.open)ok=pin===CONFIG.PINS[r]}}catch(e){ok=false;$('#pinErr').textContent='Server tidak terjangkau. Coba lagi.';return}
@@ -5754,7 +5900,7 @@ const H={
       try{sessionStorage.setItem('opal.act',String(Date.now()));sessionStorage.setItem('opal.role',r);if(r!=='agent')sessionStorage.setItem('opal.pin',pin);else sessionStorage.removeItem('opal.pin');if(agn){sessionStorage.setItem('opal.agname',agn)}else if(r!=='agent')sessionStorage.removeItem('opal.agname')}catch(e){}
       if(agn){try{sessionStorage.removeItem('opal.vs')}catch(e){}}
       S.modal=null;
-      if(m.type==='login'){S.role=r;S.view='home';S.caseId=null;renderAll();toast('Masuk sebagai '+ROLE_SHORT[r]);if(SYNC.on)syncPush()}
+      if(m.type==='login'){S.role=r;S.view='home';S.caseId=null;CHS=null;renderAll();toast('Masuk sebagai '+(r==='admin'&&agn?agn+' (Admin)':ROLE_SHORT[r]));if(SYNC.on)syncPush()}
       else{renderModal();setRole(r);if(SYNC.on)syncPush()}
     }else{$('#pinErr').textContent='PIN salah.';$('#pinIn').select()}
   },
@@ -5885,7 +6031,7 @@ $('#roleSel').addEventListener('change',e=>{
   const r=e.target.value;e.target.value=S.role;
   if(r==='__logout'){H.logout();return}
   if(r===S.role)return;
-  if(r==='agent'&&!sessionStorage.getItem('opal.agname')){S.modal={type:'login'};renderModal();return}
+  if(r==='agent'&&(S.role==='admin'||!sessionStorage.getItem('opal.agname'))){S.modal={type:'login'};renderModal();return}
   S.modal={type:'pin',role:r};renderModal();
 });
 if(!(window.SpeechRecognition||window.webkitSpeechRecognition))$('#btnMic').hidden=true;
