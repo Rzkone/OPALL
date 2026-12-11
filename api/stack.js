@@ -48,7 +48,12 @@ module.exports = async function handler(req, res) {
       const aksi = String(b.aksi || '');
       if (!aksi) { // skor biasa
         const skor = Math.floor(Number(b.skor));
-        if (!(skor >= 1 && skor <= 5000)) { res.status(400).json({ error: 'data-tidak-valid' }); return; }
+        if (!(skor >= 1 && skor <= 2000)) { res.status(400).json({ error: 'data-tidak-valid' }); return; }
+        // Masuk akal: satu lapis butuh sekitar 0,6 detik, jadi skor tidak boleh jauh melebihi lama bermain.
+        const dur = Number(b.durasi);
+        if (!(dur >= 0) || skor > dur * 1.6 + 3) { res.status(400).json({ error: 'skor-tidak-wajar' }); return; }
+        const [cd] = await pipe([['SET', 'opal:sp:cd:' + nama, '1', 'NX', 'EX', 4]]);
+        if (!cd) { res.status(429).json({ error: 'terlalu-cepat' }); return; }
         await pipe([['ZADD', KEY, 'GT', skor, nama]]); // GT: hanya naik
         res.status(200).json({ ok: true });
         return;
