@@ -3,7 +3,7 @@
 // Duel: kehadiran "opal:sp:on", undangan "opal:sp:inv:<nama>" (kedaluwarsa 25 dtk), pertandingan hash "opal:sp:m:<id>" (kedaluwarsa 15 menit).
 const RURL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
 const RTOK = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
-const KEY = 'opal:stack', ON = 'opal:sp:on', ROLE = 'opal:sp:role';
+const KEY = 'opal:stack', KB = 'opal:stack:kb', ON = 'opal:sp:on', ROLE = 'opal:sp:role';
 const NAMA = /^[A-Z0-9 .'\-]{2,60}$/;
 
 async function pipe(cmds) {
@@ -34,9 +34,20 @@ module.exports = async function handler(req, res) {
         res.status(200).json({ now, m: toObj(h) });
         return;
       }
+      if (q.aksi === 'kombo') { // kombo PERFECT terbaik (5 teratas)
+        const [a] = await pipe([['ZREVRANGE', KB, 0, 4, 'WITHSCORES']]);
+        const out = [];
+        for (let i = 0; i < (a || []).length; i += 2) out.push({ n: String(a[i]), s: Number(a[i + 1]) || 0 });
+        res.status(200).json(out);
+        return;
+      }
       const [a] = await pipe([['ZREVRANGE', KEY, 0, 9, 'WITHSCORES']]);
       const out = [];
       for (let i = 0; i < (a || []).length; i += 2) out.push({ n: String(a[i]), s: Number(a[i + 1]) || 0 });
+      if (out.length) {
+        const ks = await pipe(out.map(o => ['ZSCORE', KB, o.n]));
+        out.forEach((o, i) => { o.k = Number(ks[i]) || 0; });
+      }
       res.status(200).json(out);
       return;
     }
@@ -54,7 +65,10 @@ module.exports = async function handler(req, res) {
         if (!(dur >= 0) || skor > dur * 1.6 + 3) { res.status(400).json({ error: 'skor-tidak-wajar' }); return; }
         const [cd] = await pipe([['SET', 'opal:sp:cd:' + nama, '1', 'NX', 'EX', 4]]);
         if (!cd) { res.status(429).json({ error: 'terlalu-cepat' }); return; }
-        await pipe([['ZADD', KEY, 'GT', skor, nama]]); // GT: hanya naik
+        const kombo = Math.floor(Number(b.kombo));
+        const cmds = [['ZADD', KEY, 'GT', skor, nama]]; // GT: hanya naik
+        if (kombo >= 1 && kombo <= skor) cmds.push(['ZADD', KB, 'GT', kombo, nama]);
+        await pipe(cmds);
         res.status(200).json({ ok: true });
         return;
       }
@@ -97,6 +111,19 @@ module.exports = async function handler(req, res) {
       if (aksi === 'skor') {
         const skor = Math.max(0, Math.min(5000, Math.floor(Number(b.skor)) || 0));
         await pipe([['HSET', mk(id), 's' + sisi, skor, 'd' + sisi, b.selesai ? 1 : 0, 'p' + sisi, now]]);
+        res.status(200).json({ ok: true });
+        return;
+      }
+      if (aksi === 'ev') { // kejadian blok untuk tampilan lawan (maks 8 terakhir)
+        const es = String(b.e || '');
+        const arr = es.length <= 2000 ? pj(es) : null;
+        if (!Array.isArray(arr) || arr.length > 12) { res.status(400).json({ error: 'ev' }); return; }
+        await pipe([['HSET', mk(id), 'e' + sisi, es, 'p' + sisi, now]]);
+        res.status(200).json({ ok: true });
+        return;
+      }
+      if (aksi === 'menyerah') { // keluar di tengah duel = kalah
+        await pipe([['HSET', mk(id), 'f' + sisi, 1, 'd' + sisi, 1, 'p' + sisi, now]]);
         res.status(200).json({ ok: true });
         return;
       }
