@@ -3,7 +3,7 @@
 // OPAL_PIN_TL, OPAL_PIN_TRAINER, OPAL_PIN_ADMIN bersifat opsional: bila dikosongkan, server tidak meminta PIN (mode terbuka).
 const RURL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
 const RTOK = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
-const PINS = { tl: process.env.OPAL_PIN_TL, trainer: process.env.OPAL_PIN_TRAINER, admin: process.env.OPAL_PIN_ADMIN };
+const PINS = { tl: process.env.OPAL_PIN_TL, trainer: process.env.OPAL_PIN_TRAINER, admin: process.env.OPAL_PIN_ADMIN, agent: process.env.OPAL_PIN_AGENT };
 // siapa boleh menulis apa
 const ALLOW = {
   cs: ['tl', 'admin'], cd: ['tl', 'admin'],      // kartu
@@ -12,9 +12,10 @@ const ALLOW = {
   ct: ['admin'], hl: ['admin'],                  // kontak, tanggal merah
   lg: ['tl', 'trainer', 'admin'],                // log
   qz: ['trainer', 'admin'],                      // kartu fokus quiz
-  gs: ['tl'], gd: ['tl']                         // gamas (gangguan massal)
+  gs: ['tl'], gd: ['tl'],                        // gamas (gangguan massal)
+  as: ['agent', 'tl', 'trainer', 'admin']        // skrip pribadi per agent
 };
-const K = { cards: 'opal:cards', drafts: 'opal:drafts', contacts: 'opal:contacts', brk: 'opal:brk', hol: 'opal:hol', qz: 'opal:qz', gm: 'opal:gm', log: 'opal:log', rev: 'opal:rev' };
+const K = { cards: 'opal:cards', drafts: 'opal:drafts', contacts: 'opal:contacts', brk: 'opal:brk', hol: 'opal:hol', qz: 'opal:qz', gm: 'opal:gm', ags: 'opal:ags', log: 'opal:log', rev: 'opal:rev' };
 
 async function pipe(cmds) {
   const r = await fetch(RURL.replace(/\/$/, '') + '/pipeline', {
@@ -42,12 +43,12 @@ module.exports = async function handler(req, res) {
         return;
       }
       res.setHeader('Cache-Control', 'no-store');
-      const [rev, cards, drafts, contacts, brk, hol, log, qz, gm] = await pipe([
-        ['GET', K.rev], ['HGETALL', K.cards], ['HGETALL', K.drafts], ['GET', K.contacts], ['HGETALL', K.brk], ['GET', K.hol], ['LRANGE', K.log, 0, 299], ['GET', K.qz], ['HGETALL', K.gm]
+      const [rev, cards, drafts, contacts, brk, hol, log, qz, gm, ags] = await pipe([
+        ['GET', K.rev], ['HGETALL', K.cards], ['HGETALL', K.drafts], ['GET', K.contacts], ['HGETALL', K.brk], ['GET', K.hol], ['LRANGE', K.log, 0, 299], ['GET', K.qz], ['HGETALL', K.gm], ['HGETALL', K.ags]
       ]);
       const mapJ = a => { const m = toMap(a), o = {}; for (const k in m) { const v = pj(m[k]); if (v !== null) o[k] = v; } return o; };
       res.status(200).json({
-        rev: Number(rev || 0), cards: mapJ(cards), drafts: mapJ(drafts), contacts: pj(contacts), brk: mapJ(brk), hol: pj(hol), qz: pj(qz), gm: mapJ(gm),
+        rev: Number(rev || 0), cards: mapJ(cards), drafts: mapJ(drafts), contacts: pj(contacts), brk: mapJ(brk), hol: pj(hol), qz: pj(qz), gm: mapJ(gm), ags: mapJ(ags),
         log: (log || []).map(pj).filter(Boolean)
       });
       return;
@@ -64,6 +65,7 @@ module.exports = async function handler(req, res) {
         if (!o || !ALLOW[o.t] || !ALLOW[o.t].includes(role)) { res.status(403).json({ error: 'tidak-diizinkan', op: o && o.t }); return; }
         const id = o.id != null ? String(o.id).slice(0, 120) : '';
         const val = o.v !== undefined ? JSON.stringify(o.v) : null;
+        if (o.t === 'as' && val && val.length > 200000) { res.status(413).json({ error: 'terlalu-besar' }); return; }
         if (val && val.length > 900000) { res.status(413).json({ error: 'terlalu-besar' }); return; }
         if (o.t === 'cs' && id && val) cmds.push(['HSET', K.cards, id, val]);
         else if (o.t === 'cd' && id) cmds.push(['HDEL', K.cards, id]);
@@ -74,6 +76,7 @@ module.exports = async function handler(req, res) {
         else if (o.t === 'hl' && val) cmds.push(['SET', K.hol, val]);
         else if (o.t === 'gs' && id && val) cmds.push(['HSET', K.gm, id, val]);
         else if (o.t === 'gd' && id) cmds.push(['HDEL', K.gm, id]);
+        else if (o.t === 'as' && id && val) cmds.push(['HSET', K.ags, id.toUpperCase(), val]);
         else if (o.t === 'qz' && val) cmds.push(['SET', K.qz, val]);
         else if (o.t === 'lg' && val) { cmds.push(['LPUSH', K.log, val]); cmds.push(['LTRIM', K.log, 0, 299]); }
       }
