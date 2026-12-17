@@ -2,9 +2,11 @@
 // Penyimpanan: Redis (Upstash) yang sama dengan db.js / voice.js / hadir.js.
 const RURL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
 const RTOK = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
-const HK = 'opal:kata:p', REP = 'opal:kata:rep', OK = 'opal:kata:ok';
+const HK = 'opal:kata:p', OK = 'opal:kata:ok';
 const NL = 300, PER = 30, NEED = 25;
-const MAXP = 2000, MAXREP = 200, MAXOK = 500;
+const MAXP = 2000, MAXOK = 500, RAPAT = 3;
+const DENY = /(anjing|bangsat|kontol|memek|ngentot|jancok|asu$|bajingan|brengsek|kampret|goblok|tolol|bodoh|bego|setan|iblis|babi|bangkai|sial$|judi|narkoba|sex|porn)/;
+const OKFORM = w => w.length >= 4 && /[aeiou]/.test(w) && !/[^aeiou]{4,}/.test(w) && !/(.)\1\1/.test(w) && !DENY.test(w);
 const MAXF = 3, INTV = 30 * 60000;
 // petunjuk gratis: jam server yang menentukan, supaya tidak bisa diubah dari perangkat.
 function accr(fh, ft, now) {
@@ -79,7 +81,6 @@ module.exports = async function handler(req, res) {
         return;
       }
       if (q.aksi === 'ok') { const [m] = await pipe([['SMEMBERS', OK]]); res.status(200).json({ ok: m || [] }); return; }
-      if (q.aksi === 'rep') { const [r, m] = await pipe([['SMEMBERS', REP], ['SMEMBERS', OK]]); res.status(200).json({ rep: r || [], ok: m || [] }); return; }
       res.status(400).json({ error: 'aksi' });
       return;
     }
@@ -111,22 +112,18 @@ module.exports = async function handler(req, res) {
       const w = String(b.w || '').toLowerCase();
       if (!WORD.test(w)) { res.status(400).json({ error: 'kata' }); return; }
       if (b.aksi === 'lapor') {
+        // diterima otomatis setelah RAPAT pelapor berbeda; tidak ada layar moderasi.
         const k = nkey(b.n) || 'anon';
-        if (w.length < 4 || !(await limit(k, 'lapor', 15, 86400))) { res.status(429).json({ error: 'terlalu-sering' }); return; }
-        const [inOk, n] = await pipe([['SISMEMBER', OK, w], ['SCARD', REP]]);
-        if (!inOk && n < MAXREP) await pipe([['SADD', REP, w]]);
+        if (!OKFORM(w) || !(await limit(k, 'lapor', 15, 86400))) { res.status(429).json({ error: 'terlalu-sering' }); return; }
+        const rk = 'opal:kata:rp:' + w;
+        const [inOk, , cnt] = await pipe([['SISMEMBER', OK, w], ['SADD', rk, k], ['SCARD', rk], ['EXPIRE', rk, 2592000]]).then(r => [r[0], r[1], r[2]]);
+        if (!inOk && cnt >= RAPAT) {
+          const [n] = await pipe([['SCARD', OK]]);
+          if (n < MAXOK) await pipe([['SADD', OK, w], ['DEL', rk]]);
+        }
         res.status(200).json({ ok: 1 });
         return;
       }
-      // setuju/hapus hanya dari tampilan Admin dan hanya untuk kata yang memang sedang dilaporkan.
-      if (b.r !== 'admin') { res.status(403).json({ error: 'admin' }); return; }
-      if (b.aksi === 'ok') {
-        const [isRep, n] = await pipe([['SISMEMBER', REP, w], ['SCARD', OK]]);
-        if (isRep && n < MAXOK) await pipe([['SADD', OK, w], ['SREM', REP, w]]);
-        res.status(200).json({ ok: 1 });
-        return;
-      }
-      if (b.aksi === 'del') { await pipe([['SREM', REP, w]]); res.status(200).json({ ok: 1 }); return; }
       res.status(400).json({ error: 'aksi' });
       return;
     }
