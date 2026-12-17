@@ -1,12 +1,16 @@
-// OPAL: game "Kata ICONNET" — progres per agent, peringkat, dan laporan kata. Tidak ada data pelanggan.
+// OPAL: game "Jalinan Kata" (Indonesia dan English) — progres per pemain, peringkat, dan laporan kata. Tidak ada data pelanggan.
 // Penyimpanan: Redis (Upstash) yang sama dengan db.js / voice.js / hadir.js.
 const RURL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
 const RTOK = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
 const HK = 'opal:kata:p', OK = 'opal:kata:ok';
 const NL = 300, PER = 30, NEED = 25;
 const MAXP = 2000, MAXOK = 500, RAPAT = 3;
+const DENY_EN = /(fuck|shit|cunt|bitch|dick|cock|pussy|slut|whore|nigg|fag|rape|nazi|porn|sex|damn|bastard|asshole|piss|crap|kill|suicide)/;
 const DENY = /(anjing|bangsat|kontol|memek|ngentot|jancok|asu$|bajingan|brengsek|kampret|goblok|tolol|bodoh|bego|setan|iblis|babi|bangkai|sial$|judi|narkoba|sex|porn)/;
-const OKFORM = w => w.length >= 4 && /[aeiou]/.test(w) && !/[^aeiou]{4,}/.test(w) && !/(.)\1\1/.test(w) && !DENY.test(w);
+const OKFORM = (w, lg) => lg === 'en'
+  ? w.length >= 4 && /[aeiouy]/.test(w) && !/[^aeiouy]{5,}/.test(w) && !/(.)\1\1/.test(w) && !DENY_EN.test(w)
+  : w.length >= 4 && /[aeiou]/.test(w) && !/[^aeiou]{4,}/.test(w) && !/(.)\1\1/.test(w) && !DENY.test(w);
+const okKey = lg => lg === 'en' ? OK + ':en' : OK;
 const MAXF = 3, INTV = 30 * 60000;
 // petunjuk gratis: jam server yang menentukan, supaya tidak bisa diubah dari perangkat.
 function accr(fh, ft, now) {
@@ -76,11 +80,11 @@ module.exports = async function handler(req, res) {
         if (!k) { res.status(400).json({ error: 'nama' }); return; }
         const [v] = await pipe([['HGET', HK, k]]);
         const o = pj(v);
-        if (o) { const nw = Date.now(), a2 = accr(o.fh != null ? o.fh : null, o.ft, nw); res.status(200).json({ p: o.p, c: o.c || 0, fh: a2.fh, fe: nw - a2.ft }); }
-        else res.status(200).json({ p: '', c: 0, fh: null });
+        if (o) { const nw = Date.now(), a2 = accr(o.fh != null ? o.fh : null, o.ft, nw); res.status(200).json({ p: o.p, q: o.q || '', c: o.c || 0, fh: a2.fh, fe: nw - a2.ft }); }
+        else res.status(200).json({ p: '', q: '', c: 0, fh: null });
         return;
       }
-      if (q.aksi === 'ok') { const [m] = await pipe([['SMEMBERS', OK]]); res.status(200).json({ ok: m || [] }); return; }
+      if (q.aksi === 'ok') { const [m] = await pipe([['SMEMBERS', okKey(q.lg === 'en' ? 'en' : 'id')]]); res.status(200).json({ ok: m || [] }); return; }
       res.status(400).json({ error: 'aksi' });
       return;
     }
@@ -94,17 +98,17 @@ module.exports = async function handler(req, res) {
         const [old, cnt] = await pipe([['HGET', HK, k], ['HLEN', HK]]);
         const o = pj(old);
         if (!o && cnt >= MAXP) { res.status(429).json({ error: 'penuh' }); return; }
-        const a = digits(o && o.p), c = digits(b.p);
+        const a = digits(o && o.p), c = digits(b.p), a2 = digits(o && o.q), c2 = digits(b.q);
         // pemain baru boleh membawa sampai 240 bintang sekaligus, sisanya menyusul seiring waktu.
         const secs = o && o.t ? Math.max(0, (Date.now() - o.t) / 1000) : 1e9;
         const allow = o ? Math.min(900, 24 + Math.floor(secs / 15)) : 240;
-        const m = sequential(a, c, allow);
-        const t = sum(m);
+        const m = sequential(a, c, allow), m2 = sequential(a2, c2, allow);
+        const t1 = sum(m), t2 = sum(m2), t = { s: t1.s + t2.s, l: t1.l + t2.l };
         const now = Date.now(), s0 = accr(o && o.fh != null ? o.fh : null, o && o.ft, now);
         let nf = s0.fh;
         if (b.fh != null) nf = Math.max(0, Math.min(s0.fh, Math.floor(+b.fh) || 0));
         const nft = (nf < s0.fh && s0.fh >= MAXF) ? now : s0.ft;
-        const row = { n, d: clean(b.d, 30) || n, r: b.r, s: t.s, l: t.l, c: Math.max((o && +o.c) || 0, Math.min(+b.c || 0, 99999)), fh: nf, ft: nft, p: m, t: (m !== a || !o || !o.t) ? Date.now() : o.t };
+        const row = { n, d: clean(b.d, 30) || n, r: b.r, s: t.s, l: t.l, c: Math.max((o && +o.c) || 0, Math.min(+b.c || 0, 99999)), fh: nf, ft: nft, p: m, q: m2, t: (m !== a || m2 !== a2 || !o || !o.t) ? Date.now() : o.t };
         await pipe([['HSET', HK, k, JSON.stringify(row)]]);
         res.status(200).json({ ok: 1, s: row.s, l: row.l, fh: nf, fe: now - nft });
         return;
@@ -114,12 +118,13 @@ module.exports = async function handler(req, res) {
       if (b.aksi === 'lapor') {
         // diterima otomatis setelah RAPAT pelapor berbeda; tidak ada layar moderasi.
         const k = nkey(b.n) || 'anon';
-        if (!OKFORM(w) || !(await limit(k, 'lapor', 15, 86400))) { res.status(429).json({ error: 'terlalu-sering' }); return; }
-        const rk = 'opal:kata:rp:' + w;
-        const [inOk, , cnt] = await pipe([['SISMEMBER', OK, w], ['SADD', rk, k], ['SCARD', rk], ['EXPIRE', rk, 2592000]]).then(r => [r[0], r[1], r[2]]);
+        const lg = b.lg === 'en' ? 'en' : 'id', OKS = okKey(lg);
+        if (!OKFORM(w, lg) || !(await limit(k, 'lapor', 15, 86400))) { res.status(429).json({ error: 'terlalu-sering' }); return; }
+        const rk = 'opal:kata:rp:' + lg + ':' + w;
+        const [inOk, , cnt] = await pipe([['SISMEMBER', OKS, w], ['SADD', rk, k], ['SCARD', rk], ['EXPIRE', rk, 2592000]]).then(r => [r[0], r[1], r[2]]);
         if (!inOk && cnt >= RAPAT) {
-          const [n] = await pipe([['SCARD', OK]]);
-          if (n < MAXOK) await pipe([['SADD', OK, w], ['DEL', rk]]);
+          const [n] = await pipe([['SCARD', OKS]]);
+          if (n < MAXOK) await pipe([['SADD', OKS, w], ['DEL', rk]]);
         }
         res.status(200).json({ ok: 1 });
         return;
