@@ -5,6 +5,16 @@ const RTOK = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOK
 const HK = 'opal:kata:p', REP = 'opal:kata:rep', OK = 'opal:kata:ok';
 const NL = 300, PER = 30, NEED = 25;
 const MAXP = 2000, MAXREP = 200, MAXOK = 500;
+const MAXF = 3, INTV = 30 * 60000;
+// petunjuk gratis: jam server yang menentukan, supaya tidak bisa diubah dari perangkat.
+function accr(fh, ft, now) {
+  if (fh == null) return { fh: 2, ft: now };
+  fh = +fh || 0; ft = +ft || now; if (ft > now) ft = now;
+  if (fh >= MAXF) return { fh: MAXF, ft: now };
+  const k = Math.floor((now - ft) / INTV);
+  if (k > 0) { fh = Math.min(MAXF, fh + k); ft += k * INTV; if (fh >= MAXF) ft = now; }
+  return { fh, ft };
+}
 const day = () => Math.floor(Date.now() / 86400000);
 
 async function pipe(cmds) {
@@ -64,7 +74,8 @@ module.exports = async function handler(req, res) {
         if (!k) { res.status(400).json({ error: 'nama' }); return; }
         const [v] = await pipe([['HGET', HK, k]]);
         const o = pj(v);
-        res.status(200).json(o ? { p: o.p, c: o.c || 0 } : { p: '', c: 0 });
+        if (o) { const nw = Date.now(), a2 = accr(o.fh != null ? o.fh : null, o.ft, nw); res.status(200).json({ p: o.p, c: o.c || 0, fh: a2.fh, fe: nw - a2.ft }); }
+        else res.status(200).json({ p: '', c: 0, fh: null });
         return;
       }
       if (q.aksi === 'ok') { const [m] = await pipe([['SMEMBERS', OK]]); res.status(200).json({ ok: m || [] }); return; }
@@ -88,9 +99,13 @@ module.exports = async function handler(req, res) {
         const allow = o ? Math.min(900, 24 + Math.floor(secs / 15)) : 240;
         const m = sequential(a, c, allow);
         const t = sum(m);
-        const row = { n, d: clean(b.d, 30) || n, r: b.r, s: t.s, l: t.l, c: Math.max((o && +o.c) || 0, Math.min(+b.c || 0, 99999)), p: m, t: (m !== a || !o || !o.t) ? Date.now() : o.t };
+        const now = Date.now(), s0 = accr(o && o.fh != null ? o.fh : null, o && o.ft, now);
+        let nf = s0.fh;
+        if (b.fh != null) nf = Math.max(0, Math.min(s0.fh, Math.floor(+b.fh) || 0));
+        const nft = (nf < s0.fh && s0.fh >= MAXF) ? now : s0.ft;
+        const row = { n, d: clean(b.d, 30) || n, r: b.r, s: t.s, l: t.l, c: Math.max((o && +o.c) || 0, Math.min(+b.c || 0, 99999)), fh: nf, ft: nft, p: m, t: (m !== a || !o || !o.t) ? Date.now() : o.t };
         await pipe([['HSET', HK, k, JSON.stringify(row)]]);
-        res.status(200).json({ ok: 1, s: row.s, l: row.l });
+        res.status(200).json({ ok: 1, s: row.s, l: row.l, fh: nf, fe: now - nft });
         return;
       }
       const w = String(b.w || '').toLowerCase();
