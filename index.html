@@ -3096,7 +3096,7 @@ window.__tsOpen=openStory;
   }
 })();
 
-const SEED_REV=530; // naikkan angka ini setiap kali isi bawaan berubah, agar hasil edit lama di browser tidak menimpa versi baru
+const SEED_REV=531; // naikkan angka ini setiap kali isi bawaan berubah, agar hasil edit lama di browser tidak menimpa versi baru
 const TDK_BERLAKU=['pr-iconplay']; // produk sudah tidak berlaku: kartu tetap bisa dibaca, diberi label
 const mk=(o)=>Object.assign({group:'gangguan',status:'berlaku',trending:false,v:1,rev:SEED_REV,priority:0,updatedAt:null,updatedBy:'seed',short:''},o);
 
@@ -4228,7 +4228,7 @@ function emUI(root,doc,win,T){
   const refreshTabs=()=>{const t=Q('.tbs');if(t){t.outerHTML=tabsH();const a=Q('.tbs .tab.on');if(a&&a.scrollIntoView)a.scrollIntoView({inline:'nearest',block:'nearest'})}};
   const fl=()=>{const q=T.q.trim().toLowerCase(),on=root.querySelector('.chips button.on'),ct=on&&!q?on.dataset.cat:'';let n=0;root.querySelectorAll('.rw[data-q]').forEach(b=>{b.dataset.h=q&&!b.dataset.q.includes(q)?'1':'';b.style.display=b.dataset.h?'none':'flex'});root.querySelectorAll('.gp').forEach(g=>{const v=(!ct||g.dataset.grp===ct)&&[...g.querySelectorAll('.rw')].some(b=>!b.dataset.h);g.style.display=v?'':'none';if(v)n++});const f=root.querySelector('[data-dl="tf"]');if(f){const v=!ct&&[...f.querySelectorAll('.rw')].some(b=>!b.dataset.h);f.style.display=v?'':'none';f.previousElementSibling.style.display=v?'':'none';if(v)n++}const z=root.querySelector('#fz');if(z)z.hidden=!(q&&!n)};
   const noteListV=()=>{const L=npL(),fv=L.filter(n=>n.fav),rs=L.filter(n=>!n.fav);
-    const row=n=>`<div class="rw" data-id="${E(n.id)}" data-k="n" data-q="${E((n.t+' '+n.b).toLowerCase())}"><button class="nr" data-open="${E(n.id)}">${n.fav?'📌 ':''}${E(lab(n))}<small>${E(String(n.b).replace(/\s+/g,' ').slice(0,70))}</small></button><button class="cp" data-cp="${E(n.id)}">Salin</button></div>`;
+    const row=n=>`<div class="rw" data-id="${E(n.id)}" data-k="n" data-q="${E((n.t+' '+n.b).toLowerCase())}"><button class="nr" data-open="${E(n.id)}">${n.fav?'📌 ':''}${E(lab(n))}<small>${E(String(n.b).replace(/\s+/g,' ').slice(0,70))}</small></button></div>`;
     const tr=npTrash();root.innerHTML=`<div class="hd">${tabsH()}<input id="fq" autocomplete="off" placeholder="Cari catatan" value="${E(T.q)}">${fv.length?`<div class="g">Disematkan (${fv.length})</div><div data-dl="nf" class="pinbx">${fv.map(row).join('')}</div>`:''}</div><div class="g">Catatan (${L.length}/${NP_MAX})</div><div data-dl="n">${rs.map(row).join('')||(fv.length?'':'<p>Belum ada catatan. Klik + untuk membuat catatan atau template pribadi.</p>')}</div><div class="hint">Klik kanan untuk ubah, favorit, duplikat atau hapus. Tahan lalu geser untuk mengubah urutan.</div>${tr.length?`<div style="margin-top:10px"><button data-trash="1">Terhapus (${tr.length})</button></div>${T.trash?tr.map(x=>`<div class="rw"><span style="flex:1;align-self:center;min-width:0">${E(lab(x.n))}<small style="display:block;opacity:.6">Hilang permanen ${trashLeft(x.at)} hari lagi</small></span><button data-undel="${E(x.n.id)}">Pulihkan</button></div>`).join(''):''}`:''}`;fl()};
   const noteEdV=id=>{const n=noteOf(id);if(!n){T.tab='n';view();return}
     const txt=(n.t?n.t+(n.b?'\n':''):'')+(n.b||'');
