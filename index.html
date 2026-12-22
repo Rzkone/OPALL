@@ -1946,7 +1946,7 @@ C.doll=doll;C.scissors=scissors;C.spool=spool;C.cushion=cushion;C.face=face;
     +'#gpOv .lg button.on{background:linear-gradient(180deg,#f2d88f,#c99a3c);color:#1b1407;box-shadow:0 2px 10px rgba(217,179,106,.35)}#gpOv .lg button:focus-visible{outline:2px solid #e6c27a}'
     +'#gpOv .gr{display:flex;gap:28px;flex-wrap:wrap;justify-content:center;perspective:1100px}'
     +'#gpOv .gc{all:unset;box-sizing:border-box;cursor:pointer;position:relative;width:268px;height:500px;border-radius:20px;display:flex;flex-direction:column;overflow:hidden;transform-style:preserve-3d;transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s;animation:gpu .7s both;box-shadow:0 30px 60px -20px #000c,0 0 0 1px rgba(255,255,255,.09)}'
-    +'#gpOv .gc:nth-child(1){animation-delay:.15s;background:#0c1220;--sh:#0c1220;--gl:#7a8cc888}#gpOv .gc:nth-child(2){animation-delay:.27s;background:#1a1030;--sh:#1a1030;--gl:#b46cff88}#gpOv .gc:nth-child(3){animation-delay:.39s;background:#2a2420;--sh:#2a2420;--gl:#d9a35a88}'
+    +'#gpOv .gc:nth-child(1){animation-delay:.15s;background:#0c1220;--sh:#0c1220;--gl:#7a8cc888}#gpOv .gc:nth-child(2){animation-delay:.27s;background:#1a1030;--sh:#1a1030;--gl:#b46cff88}#gpOv .gc:nth-child(3){animation-delay:.39s;background:#2b1a33;--sh:#2b1a33;--gl:#d9a35a88}#gpOv .gc:nth-child(3) .gi::before{top:-130px;background:linear-gradient(180deg,rgba(43,26,51,0) 0,rgba(43,26,51,.12) 14%,rgba(43,26,51,.4) 28%,rgba(43,26,51,.78) 41%,#2b1a33 50%)}'
     +'#gpOv .fr{position:absolute;inset:7px;border-radius:14px;border:1px solid rgba(255,244,214,.2);pointer-events:none;z-index:4}'
     +'#gpOv .fr::before,#gpOv .fr::after{content:"";position:absolute;width:7px;height:7px;background:#d9b36a;transform:rotate(45deg);top:-4px;left:calc(50% - 3.5px)}#gpOv .fr::after{top:auto;bottom:-4px}'
     +'#gpOv .ga{position:relative;flex:none;height:330px;overflow:hidden}#gpOv .ga canvas,#gpOv .ga img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}'
@@ -1983,9 +1983,10 @@ C.doll=doll;C.scissors=scissors;C.spool=spool;C.cushion=cushion;C.face=face;
         for(let i=0;i<8;i++){const p=(T*.7+i/8)%1,x=164+(40-p*130),y=208+Math.sin(p*9+i)*10;g.fillStyle='rgba(95,240,255,'+(1-p)+')';g.fillRect(x,y,3,3)}
         requestAnimationFrame(fr)}requestAnimationFrame(fr)})();
 
-    const cl=()=>{document.removeEventListener('keydown',kd,true);ov.remove()};
+    let od=null;const cl=()=>{document.removeEventListener('keydown',kd,true);if(od)document.removeEventListener('click',od,true);ov.remove()};
     const go=g=>{cl();if(g==='stack')stkOpen();else if(g==='kata'){if(window.__kataOpen)window.__kataOpen()}else if(window.__tdOpen)window.__tdOpen()};
     const kd=e=>{if(e.key==='Escape'){e.stopPropagation();cl()}else if(e.key==='1'){e.stopPropagation();go('stack')}else if(e.key==='2'){e.stopPropagation();go('td')}else if(e.key==='3'){e.stopPropagation();go('kata')}};document.addEventListener('keydown',kd,true);
+    {const xb=document.createElement('button');xb.type='button';xb.setAttribute('aria-label','Close');xb.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>';xb.style.cssText='position:fixed;top:calc(4vh + 14px);right:calc(10vw + 14px);z-index:3;width:34px;height:34px;border-radius:50%;border:1px solid rgba(217,179,106,.5);background:rgba(10,8,20,.6);color:#e8d4a2;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0';xb.onclick=e=>{e.stopPropagation();cl()};ov.appendChild(xb);od=e=>{if(!ov.contains(e.target))cl()};setTimeout(()=>{if(document.body.contains(ov))document.addEventListener('click',od,true)},0)}
     ov.addEventListener('click',e=>{const lb=e.target.closest('[data-lang]');if(lb){window.__gSet(lb.dataset.lang);cl();gamePick();return}const b=e.target.closest('[data-g]');if(b)go(b.dataset.g);else if(e.target===ov||e.target.classList.contains('gw'))cl()});
     document.body.appendChild(ov)}
   let taps=0,tt=0;
@@ -3026,7 +3027,7 @@ window.__tsOpen=openStory;
   }
 })();
 
-const SEED_REV=478; // naikkan angka ini setiap kali isi bawaan berubah, agar hasil edit lama di browser tidak menimpa versi baru
+const SEED_REV=481; // naikkan angka ini setiap kali isi bawaan berubah, agar hasil edit lama di browser tidak menimpa versi baru
 const TDK_BERLAKU=['pr-iconplay']; // produk sudah tidak berlaku: kartu tetap bisa dibaca, diberi label
 const mk=(o)=>Object.assign({group:'gangguan',status:'berlaku',trending:false,v:1,rev:SEED_REV,priority:0,updatedAt:null,updatedBy:'seed',short:''},o);
 
