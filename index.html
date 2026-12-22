@@ -714,7 +714,7 @@ div.txt .kv b{flex:none;font-weight:600;color:var(--tx)}div.txt .kv span{color:v
 .chhd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 6px}
 .chhd .lb{background:color-mix(in srgb,var(--panel) 80%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:999px;padding:3px 10px}
 .chhr{display:flex;align-items:center;gap:4px;background:color-mix(in srgb,var(--panel) 80%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:999px;padding:2px 4px 2px 10px;font-size:12px;color:var(--tx)}.chhr b{color:var(--acc);max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chhr button{background:none;border:0;color:var(--mut);font:inherit;font-size:12px;cursor:pointer;padding:2px 6px;border-radius:8px}.chhr button:hover{color:var(--tx);background:var(--accbg)}
-.chdock .chl{flex:none;height:auto;max-height:min(320px,44vh);min-height:0;border:0;background:transparent;padding:0 2px;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 36px);mask-image:linear-gradient(to bottom,transparent,#000 36px);}
+.chdock .chl{flex:none;height:auto;max-height:min(320px,44vh);min-height:0;border:0;background:transparent;padding:0 2px;-webkit-mask-image:none;mask-image:none;}
 .chdock .chl>*{flex:none}.chdock .chn{margin:auto;background:color-mix(in srgb,var(--panel) 80%,transparent);border-radius:12px}
 .chdock .chm{background:color-mix(in srgb,var(--panel) 78%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-color:color-mix(in srgb,var(--line) 70%,transparent)}
 .chdock .chm.me{background:color-mix(in srgb,var(--accbg) 100%,var(--panel) 40%)}
@@ -3096,7 +3096,7 @@ window.__tsOpen=openStory;
   }
 })();
 
-const SEED_REV=528; // naikkan angka ini setiap kali isi bawaan berubah, agar hasil edit lama di browser tidak menimpa versi baru
+const SEED_REV=529; // naikkan angka ini setiap kali isi bawaan berubah, agar hasil edit lama di browser tidak menimpa versi baru
 const TDK_BERLAKU=['pr-iconplay']; // produk sudah tidak berlaku: kartu tetap bisa dibaca, diberi label
 const mk=(o)=>Object.assign({group:'gangguan',status:'berlaku',trending:false,v:1,rev:SEED_REV,priority:0,updatedAt:null,updatedBy:'seed',short:''},o);
 
