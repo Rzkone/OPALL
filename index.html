@@ -189,7 +189,7 @@ html.tabhid *,html.tabhid *::before,html.tabhid *::after{animation-play-state:pa
 .gm .gmtop{display:flex;justify-content:flex-end;margin-top:8px}
 @media(max-width:700px){.gm .gmr .gv::before{content:attr(data-l);display:block;font-size:11px;font-weight:600;color:var(--mut)}.gm .gmhd{display:none}.gm .gmr{grid-template-columns:1fr 1fr}.gm .gmr .gt,.gm .gmr .gx{grid-column:auto}}
 .hx{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;margin-top:22px;align-items:start}
-.hx .box{margin:0}
+.hx .box{margin:0}.tnbx{min-width:0}.tnbx #emHome{height:460px;overflow:auto;padding-right:4px}
 @media(max-width:900px){.hx{display:none}}
 .hx .lb{font-size:10.5px;letter-spacing:.16em;color:var(--mut);font-weight:600}
 .qzhd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px}
@@ -780,6 +780,8 @@ div.txt .kv b{flex:none;font-weight:600;color:var(--tx)}div.txt .kv span{color:v
 .cpt .steps{padding-left:22px}
 @media print{html:not(.pdark) .cpt{background:#fff;border:1px solid #d9d2bd;border-left:4px solid #1f6a53}}
 .skl{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 14px;border:0;padding:0;margin:4px 0;min-width:0}.skl legend{font-size:12px;margin-bottom:4px;padding:0}.skl label{display:inline-flex!important;align-items:center;gap:6px;margin:0!important;font-weight:400;cursor:pointer}.skl input{width:auto!important;margin:0!important}
+/* bentuk tombol selalu sama, terbuka maupun tertutup */
+#chdock .chfab,#chdock.open .chfab{flex:none;width:max-content!important;min-width:max-content;height:32px!important;min-height:32px;padding:0 12px!important;white-space:nowrap}#chdock .chfab .chlbl{display:inline!important;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -3094,7 +3096,7 @@ window.__tsOpen=openStory;
   }
 })();
 
-const SEED_REV=519; // naikkan angka ini setiap kali isi bawaan berubah, agar hasil edit lama di browser tidak menimpa versi baru
+const SEED_REV=526; // naikkan angka ini setiap kali isi bawaan berubah, agar hasil edit lama di browser tidak menimpa versi baru
 const TDK_BERLAKU=['pr-iconplay']; // produk sudah tidak berlaku: kartu tetap bisa dibaca, diberi label
 const mk=(o)=>Object.assign({group:'gangguan',status:'berlaku',trending:false,v:1,rev:SEED_REV,priority:0,updatedAt:null,updatedBy:'seed',short:''},o);
 
@@ -7350,11 +7352,15 @@ function chPlace(){
 })();
 function chDot(){const b=document.getElementById('chdot');if(!b)return;const seen=+favPref('opal.chseen','0')||0,me=chName();const n=CH.m.filter(x=>x.t>seen&&x.n!==me).length;b.hidden=!n;b.textContent=n>9?'9+':n}
 function chSeen(){const t=CH.m.reduce((a,x)=>Math.max(a,x.t),0);if(t)favPut('opal.chseen',String(t));chDot()}
+/* tutup otomatis setelah 1 menit tanpa aktivitas di panel live chat; ketikan yang belum terkirim disimpan */
+CH.act=Date.now();
+['keydown','input','pointerdown','pointermove','wheel','paste'].forEach(ev=>document.addEventListener(ev,e=>{if(e.target&&e.target.closest&&e.target.closest('#chdock'))CH.act=Date.now()},{capture:true,passive:true}));
+function chDraftBack(){const i=document.getElementById('chIn');if(i&&CH.draft){i.value=CH.draft;CH.draft=''}}
+setInterval(()=>{if(favPref('opal.chopen','0')!=='1'||!document.querySelector('#chdock.open'))return;if(VC.state){CH.act=Date.now();return}if(Date.now()-CH.act<60000)return;const i=document.getElementById('chIn');if(i)CH.draft=i.value;favPut('opal.chopen','0');chDock()},5000);
 function chDock(){
   let d=document.getElementById('chdock');
   if(!S.role||!DESK()){if(d)d.remove();return}
-  if(S.role==='agent'){if(d)d.remove();chStart();if(document.getElementById('chbx'))qzMount();chPoll();return}
-  if(!d){d=document.createElement('div');d.id='chdock';document.body.appendChild(d)}
+    if(!d){d=document.createElement('div');d.id='chdock';document.body.appendChild(d)}
   const open=favPref('opal.chopen','0')==='1';
   d.className='chdock'+(open?' open':'');
   d.innerHTML=`<button type="button" class="chfab" data-a="chtoggle" aria-expanded="${open}" title="Live chat" aria-label="Live chat"><span class="chlbl">LIVE CHAT</span><span class="chlive"></span><i id="chdot" hidden></i></button>`+(open?`<div class="chp">${chHTML()}</div>`:'');
@@ -7605,7 +7611,12 @@ window.__pr={PR,prSt,prBeat};
 setInterval(()=>{if(GH()||(S.role!=='agent'&&S.role!=='admin'))return;const k=S.role+'|'+prKey();if(prKey()&&(PR.k!==k||Date.now()-PR.b>55000))prBeat()},10000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&prKey())prBeat()});window.addEventListener('pageshow',()=>{if(prKey())prBeat()});
 function vcNext(){const L=Object.values(CALL.active).sort((p,q)=>p.t-q.t);if(!L.length)return;vcEnd('',1);callOk(L[0].id,1)}
-function qzMount(){const el=document.getElementById('hx');if(!el)return;if(!DESK()){el.innerHTML='';return}el.innerHTML=qzHTML()+(S.role==='agent'?chBoxHTML():'');if(S.role==='agent')chMount()}
+function qzMount(){const el=document.getElementById('hx');if(!el)return;if(!DESK()){el.innerHTML='';return}const old=document.getElementById('emHome');el.innerHTML=qzHTML()+(S.role==='agent'?'<section class="box tnbx"><div style="display:flex;align-items:center;gap:10px;margin:0 0 10px"><h3 style="margin:0">Template dan Catatan</h3><button type="button" class="btn" data-a="emfloat" title="Buka di jendela melayang" style="margin-left:auto">Pop-up</button></div><div id="emHome"></div></section>':'');if(S.role==='agent')tnMount(old)}
+let EMU_HOME={};
+function tnMount(old){const h=document.getElementById('emHome');if(!h)return;if(old&&old.dataset.on){h.replaceWith(old);return}h.dataset.on=1;h.style.setProperty('--nbh','330px');try{emUI(h,document,window,EMU_HOME)}catch(e){console.error(e)}}
+/* segarkan isi setelah diubah lewat popup atau jendela melayang */
+function tnRefresh(){const o=document.getElementById('emHome');if(!o||o.contains(document.activeElement))return;const n=document.createElement('div');n.id='emHome';o.replaceWith(n);tnMount()}
+window.addEventListener('focus',tnRefresh);
 
 /* ====================== RENDER: BERANDA & PANEL ====================== */
 function gmNum(x){const m=String((x&&x.p)||'').match(/\d[\d.,]*/);return m?parseInt(m[0].replace(/[.,]/g,''),10)||0:-1}
@@ -8650,11 +8661,12 @@ function frmDep(){const m=S.modal;if(!m||m.type!=='frm')return;const F=FRMS[m.ke
   if(F.auto){const ta=document.getElementById('fr_'+F.auto[0]);if(ta){const nv=F.auto[1](val);if(ta.value===''||ta.value===(ta.dataset.auto||'')){ta.value=nv;ta.dataset.auto=nv}}}}
 document.addEventListener('change',e=>{if(e.target.closest&&e.target.closest('.frmrow'))frmDep()});
 /* kotak pilihan nama: bisa diketik atau dipilih dari daftar */
-const ADM_NAMES=()=>["AZARIA.SAFIRA", "SANDHIKA.PRIMA", "AHMAD.MUHTAR", "CHOIRUL.RIZKIE", "TOMMY.SYAPUTRA", "RULLY.FAUZAN", "DITA.ANGGRAINI", "FIANDRA.RAMADHANTY", "ADINDA.RAHMA", "ADINDA.SOLIHAT", "RAKHMAT.HIDAYAT", "FADLY.RACHMAN", "PERWIRA.ADI", "RAIHAN.PUTRA", "ABDULLAH.MUBAROK", "RIZKY.AWALUDIN", "DENY.SUCIPTO", "MUHAMAD.GUNAWAN", "SRI.DEVI", "DIAN.SAPUTRA", "NOVAL.BAREGSI", "ALANG.ANDREINA", "NIA DITASARI", "ARSSYE.LULUANA", "DARUS.JAYANUDIN", "ADIKA.SAKOKO", "MAULA.KHUZAIFAH"];
+const ADM_NAMES=()=>["AZARIA.SAFIRA", "SANDHIKA.PRIMA", "AHMAD.MUHTAR", "CHOIRUL.RIZKIE", "TOMMY.SYAPUTRA", "RULLY.FAUZAN", "DITA.ANGGRAINI", "FIANDRA.RAMADHANTY", "ADINDA.RAHMA", "ADINDA.SOLIHAT", "RAKHMAT.HIDAYAT", "FADLY.RACHMAN", "PERWIRA.ADI", "RAIHAN.PUTRA", "ABDULLAH.MUBAROK", "RIZKY.AWALUDIN", "DENY.SUCIPTO", "MUHAMAD.GUNAWAN", "SRI.DEVI", "DIAN.SAPUTRA", "NOVAL.BAREGSI", "ALANG.ANDREINA", "NIA DITASARI", "ARSSYE.LULUANA", "DARUS.JAYANUDIN", "ADIKA.SAKOKO", "MAULA.KHUZAIFAH", "ELSA.LAKSITA", "RULY.NASUTION", "WIAN.ANGGONO"];
 const admWords=x=>String(x).replace(/\./g,' ').trim().split(/\s+/).filter(Boolean);
 const admShort=n=>{const w=admWords(n),f=w[0]||'',cnt=ADM_NAMES().filter(x=>(admWords(x)[0]||'').toLowerCase()===f.toLowerCase()).length;return chCap(w.length>1&&cnt>1?w[w.length-1]:f)};
 const AG_DEL=['ALANG ANDREINA'];
-const AG_NAMES=()=>{const l=DB.agents;return (Array.isArray(l)&&l.length?l:FRMS.mut.f[0].o).filter(x=>!AG_DEL.includes(String(x).toUpperCase()))};
+const AG_ADD=['DESI INDRA WATI'];
+const AG_NAMES=()=>{const l=DB.agents,a=(Array.isArray(l)&&l.length?l:FRMS.mut.f[0].o);return a.concat(AG_ADD.filter(x=>!a.some(y=>String(y).toUpperCase()===x))).filter(x=>!AG_DEL.includes(String(x).toUpperCase()))};
 const lgLast=()=>''; // nama sebelumnya tidak menempel di layar login
 const lgMatch=(v,role)=>{const nz=x=>String(x||'').trim().toLowerCase().replace(/[.\s]+/g,' ');v=nz(v);return(role==='admin'?ADM_NAMES():AG_NAMES()).find(x=>nz(x)===v)||''};
 function lgSync(){ // Agent: pilih nama, PIN terisi otomatis. Admin: isi PIN manual.
@@ -8714,7 +8726,7 @@ function themeHint(){let seen=false;try{seen=localStorage.getItem('opal.hint.the
     const tm=setTimeout(hide,7000);o.addEventListener('pointerdown',done)},900)}
 function renderModal(){
   const ov=$('#ov'),m=S.modal;
-  if(!m){ov.hidden=true;ov.innerHTML='';ov.className='ov';return}
+  if(!m){const was=!ov.hidden;ov.hidden=true;ov.innerHTML='';ov.className='ov';if(was)tnRefresh();return}
   ov.className='ov'+(m.type==='login'?' solid':'');
   let h='';
   if(m.type==='login')h=`<div class="lgwrap"><div class="modal sm f login"><div class="brand"><button type="button" class="orb" data-a="theme" title="Klik untuk ganti mode terang atau gelap" aria-label="Ganti mode terang atau gelap" style="cursor:pointer;border:0;background:none;padding:0">${$('#orb').innerHTML}</button><div><b aria-label="OPAL"><span class="oeye" aria-hidden="true"><i><em></em></i><u></u><s></s></span>PAL</b><small>ONE PLATFORM FOR ALL</small></div></div><h2>Masuk</h2><label for="loginRole">Peran</label><select id="loginRole">${Object.keys(ROLE_SHORT).map(r=>`<option value="${r}">${esc(ROLES[r])}</option>`).join('')}</select><div id="lgAg"><label for="lgNm">Nama</label><div class="frmrow" data-k="n" style="margin:0"><div class="cbx"><input id="lgNm" type="text" autocomplete="off" role="combobox" aria-expanded="false" placeholder="Ketik atau pilih nama" value="${esc(lgLast())}"><button type="button" class="cbx-x" aria-label="Hapus pilihan" title="Hapus"${lgLast()?'':' hidden'}>&times;</button><button type="button" class="cbx-dd" aria-label="Buka daftar" title="Buka daftar">&#9662;</button><div class="cbx-l" role="listbox" hidden></div></div></div></div><label for="pinIn">PIN</label><input type="text" id="pinIn" name="opal-pin-code" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore><div id="pinErr" class="hint" style="color:var(--bad);min-height:22px"></div><div class="foot"><button class="btn pri" data-a="pinok" style="width:100%;justify-content:center">Masuk</button></div><div class="lic" style="text-align:center;margin-top:12px;color:var(--mut)"><b>Hak Cipta (c) 2026 Rizkiawan. Seluruh hak cipta dilindungi.</b><br>OPAL (One Platform for All) dikembangkan oleh Rizkiawan. Dilarang menyalin, memodifikasi, mendistribusikan, atau mengklaim karya ini sebagai milik pihak lain tanpa izin tertulis dari pengembang.</div></div>${showHTML()}</div>`;
@@ -8859,7 +8871,7 @@ const H={
   callgo:t=>callGo(t.dataset.k,t.dataset.l),callok:t=>callOk(t.dataset.id),callall:()=>{Object.keys(CALL.active).forEach(i=>callOk(i,1))},vcnext:()=>vcNext(),callsnd:()=>callSnd(),callwin:()=>callWinToggle(),vcmute:()=>vcMute(),vcend:()=>vcSelf(),vcdial:t=>vcDial(t.dataset.n),icok:t=>icOk(t.dataset.id),icno:t=>icNo(t.dataset.id),
   chname:()=>{const v=(document.getElementById('chNm')||{value:''}).value.trim().slice(0,40),er=document.getElementById('chErr');if(v.length<2){if(er)er.textContent='Isi username minimal 2 huruf.';return}qSet('opal.chnama',v);chDock()},
   chrename:()=>{qSet('opal.chnama','');chDock()},
-  chtoggle:()=>{if(Date.now()-(CH.dragEnd||0)<350)return;favPut('opal.chopen',favPref('opal.chopen','0')==='1'?'0':'1');chDock()},
+  chtoggle:()=>{if(Date.now()-(CH.dragEnd||0)<350)return;favPut('opal.chopen',favPref('opal.chopen','0')==='1'?'0':'1');CH.act=Date.now();chDock();chDraftBack()},
   chside:()=>{favPut('opal.chside',favPref('opal.chside','r')==='l'?'r':'l');chDock()},
   chsend:()=>chSend(),
   chunsend:t=>{if(!CHAT_URL)return;if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Yakin tarik? Klik lagi';return}chMenuClose();const id=t.dataset.id;CH.gone[id]=Date.now();CH.m=CH.m.filter(x=>x.id!==id);chRender();fetch(CHAT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({k:CHAT_KEY,aksi:'tarik',id,n:chName()})})},
@@ -9396,7 +9408,7 @@ function roleMenu(open){
   m=document.createElement('div');m.id='roleMenu';m.setAttribute('role','menu');
   m.style.top=(r.bottom+6)+'px';m.style.right=Math.max(8,innerWidth-r.right)+'px';m.style.minWidth=Math.max(r.width,170)+'px';
   if(!document.getElementById('roleMenuCss')){const st=document.createElement('style');st.id='roleMenuCss';st.textContent='#roleMenu a{display:block;padding:10px 14px;border-radius:11px;color:inherit;text-decoration:none;font:inherit}#roleMenu a:hover,#roleMenu a:focus-visible{background:color-mix(in srgb,var(--acc) 14%,transparent);outline:0}#roleMenu .rmh{font-size:11px;letter-spacing:.06em;text-transform:uppercase;opacity:.6;padding:8px 14px 4px}#roleMenu .rms{height:1px;background:var(--line);margin:6px 4px}';document.head.appendChild(st)}
-  const APPS=[['SIP','http://10.14.151.76/sip_iconnet/login'],['ICRM+','https://icrmplus.iconpln.co.id/icrm/pages/login?redirect=xWJ0J4Hxtt6ntJFxB0yU0mpojg%3D%3D'],['Ganti password ICRM+','https://mail.iconpln.co.id/owa/auth/logon.aspx?replaceCurrent=1&url=https%3a%2f%2fmail.iconpln.co.id%2fowa'],['Syssca','https://10.14.151.72/agentdesktop/#'],['ACS','https://acs.iconpln.co.id/auth/login?url=%2F'],['Iconpay','http://10.14.157.70:5030/login'],['Ichat','https://ichat.iconpln.co.id/login']];
+  const APPS=[['SIP','http://10.14.151.76/sip_iconnet/login'],['ICRM+','https://icrmplus.iconpln.co.id/icrm/pages/login?redirect=xWJ0J4Hxtt6ntJFxB0yU0mpojg%3D%3D'],['Syssca','https://10.14.151.72/agentdesktop/#'],['ACS','https://acs.iconpln.co.id/auth/login?url=%2F'],['Iconpay','http://10.14.157.70:5030/login'],['Ichat','https://ichat.iconpln.co.id/login'],['Formulir Aux','https://docs.google.com/forms/d/e/1FAIpQLSeqn30BY9vvxZs-zg6SzbxInzhsAsiNcFs22EOQpgvon4e7UQ/viewform?pli=1'],['Ganti password ICRM+','https://mail.iconpln.co.id/owa/auth/logon.aspx?replaceCurrent=1&url=https%3a%2f%2fmail.iconpln.co.id%2fowa']];
   m.innerHTML='<div class="rmh">Aplikasi kerja</div>'+APPS.map(a=>'<a role="menuitem" href="'+a[1]+'" target="_blank" rel="noopener noreferrer" data-rl="1">'+a[0]+'</a>').join('')+'<div class="rms"></div>'+(S.role==='agent'?'<button type="button" role="menuitem" data-rm="pw">Ganti PIN</button>':'')+'<button type="button" role="menuitem" data-rm="acc">Ganti tema</button>'+'<button type="button" role="menuitem" data-rm="out">Keluar</button>';
   m.addEventListener('click',e=>{if(e.target.closest('[data-rl]'))setTimeout(()=>m.remove(),0)});
   document.body.appendChild(m);const f=m.querySelector('button');if(f)f.focus({preventScroll:true});
