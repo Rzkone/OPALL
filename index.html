@@ -189,7 +189,7 @@ html.tabhid *,html.tabhid *::before,html.tabhid *::after{animation-play-state:pa
 .gm .gmtop{display:flex;justify-content:flex-end;margin-top:8px}
 @media(max-width:700px){.gm .gmr .gv::before{content:attr(data-l);display:block;font-size:11px;font-weight:600;color:var(--mut)}.gm .gmhd{display:none}.gm .gmr{grid-template-columns:1fr 1fr}.gm .gmr .gt,.gm .gmr .gx{grid-column:auto}}
 .hx{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;margin-top:22px;align-items:start}
-.hx .box{margin:0}.tnbx{min-width:0}.tnbx #emHome{height:460px;overflow:auto;padding-right:4px}
+.hx .box{margin:0}.tnbx{min-width:0}.tnbx #emHome{height:460px;overflow:auto;padding-right:4px}.tnbx #emHome{--emubg:var(--panel)!important}
 @media(max-width:900px){.hx{display:none}}
 .hx .lb{font-size:10.5px;letter-spacing:.16em;color:var(--mut);font-weight:600}
 .qzhd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px}
@@ -3096,7 +3096,7 @@ window.__tsOpen=openStory;
   }
 })();
 
-const SEED_REV=526; // naikkan angka ini setiap kali isi bawaan berubah, agar hasil edit lama di browser tidak menimpa versi baru
+const SEED_REV=527; // naikkan angka ini setiap kali isi bawaan berubah, agar hasil edit lama di browser tidak menimpa versi baru
 const TDK_BERLAKU=['pr-iconplay']; // produk sudah tidak berlaku: kartu tetap bisa dibaca, diberi label
 const mk=(o)=>Object.assign({group:'gangguan',status:'berlaku',trending:false,v:1,rev:SEED_REV,priority:0,updatedAt:null,updatedBy:'seed',short:''},o);
 
