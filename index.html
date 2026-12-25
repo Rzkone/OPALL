@@ -804,6 +804,7 @@ div.txt .kv b{flex:none;font-weight:600;color:var(--tx)}div.txt .kv span{color:v
   <div class="navq" id="tools" role="toolbar" aria-label="Navigasi cepat"></div>
   <select class="ctl role" id="roleSel" aria-label="Peran"></select>
 </header>
+<div id="demoBand" hidden style="position:sticky;top:0;z-index:950;background:#7a2b2b;color:#fff;text-align:center;font:700 12.5px/1.6 system-ui,sans-serif;padding:5px 10px;letter-spacing:.02em">MODE DEMO / PELATIHAN — data contoh, bukan data pelanggan asli</div>
 <div class="layout">
   <aside class="side" id="side"><h6>MAIN WORKSPACE MENU</h6><div id="nav"></div><div class="sidefoot" id="sidefoot"></div></aside>
   <main class="main" id="main"></main>
@@ -835,7 +836,8 @@ const CONFIG={
   KB_URL:'knowledge.json',            // jika file ini ada di folder yang sama, dipakai sebagai basis pengetahuan terbit
   // PERINGATAN: PIN di bawah hanya pembatas tampilan (client-side), BUKAN keamanan. Ganti sebelum dibagikan,
   // dan jangan anggap cukup untuk melindungi data. Keamanan nyata butuh login di sisi server.
-  PINS:{agent:'0000',admin:'3333'}
+  PINS:{agent:'0000',admin:'3333'},
+  DEMO_PIN:'101001'
 };
 const GROUPS={pendaftaran:'Pendaftaran',produk:'Produk',myicon:'MyICON+',pembayaran:'Pembayaran',perubahan:'Perubahan Layanan',setting:'Setting ONT',gangguan:'Gangguan',mitra:'Mitra'};
 const GROUPS_HIDDEN={mitra:true}; // grup disembunyikan dari menu dan beranda, kartunya tetap bisa dicari
@@ -3101,7 +3103,7 @@ window.__tsOpen=openStory;
   }
 })();
 
-const SEED_REV=539; // naikkan angka ini setiap kali isi bawaan berubah, agar hasil edit lama di browser tidak menimpa versi baru
+const SEED_REV=541; // naikkan angka ini setiap kali isi bawaan berubah, agar hasil edit lama di browser tidak menimpa versi baru
 const TDK_BERLAKU=['pr-iconplay']; // produk sudah tidak berlaku: kartu tetap bisa dibaca, diberi label
 const mk=(o)=>Object.assign({group:'gangguan',status:'berlaku',trending:false,v:1,rev:SEED_REV,priority:0,updatedAt:null,updatedBy:'seed',short:''},o);
 
@@ -3781,7 +3783,7 @@ if(DB.crev!==85){delete DB.contacts;DB.crev=85}
 DB.cards=DB.cards||{};DB.drafts=[];DB.log=(DB.log||[]).filter(l=>Date.now()-(l.t||0)<90*864e5);DB.unmatched=DB.unmatched||{};DB.trUnk=DB.trUnk||{};
 let BASE={cards:SEED_CARDS,contacts:SEED_CONTACTS};
 var SYNC={on:false,rev:0,snap:null,busy:false,timer:null};
-const save=()=>{try{localStorage.setItem(CONFIG.KEY,JSON.stringify(DB));if(typeof UIREADY!=='undefined'&&UIREADY)pulse('Tercatat','ok')}catch(e){}try{syncPush()}catch(e){}};
+const save=()=>{if(DEMO())return;try{localStorage.setItem(CONFIG.KEY,JSON.stringify(DB));if(typeof UIREADY!=='undefined'&&UIREADY)pulse('Tercatat','ok')}catch(e){}try{syncPush()}catch(e){}};
 const clone=o=>JSON.parse(JSON.stringify(o));
 const S={tab:{},role:null,view:'home',caseId:null,ans:{},fields:{},checks:{},open:{pendaftaran:false,gangguan:false,produk:false,myicon:false,pembayaran:false,perubahan:false,setting:false,mitra:false},pr:{region:'sumkal'},bt:{prog:'extra',region:'jawabali'},bz:{region:'jawabali'},pk:{prog:'tb'},gw:{prog:'nobar'},bh:{prog:'reg',region:'sumatera'},ao:{prog:'sh'},pe:{prog:'new',region:'sumkal'},sg:{type:'pre',t:[]},kn:{g:'bank',c:'mandiri',a:0,t:[]},kd:{c:'tidak',r:'ok',t:[]},showUsang:false,tr:{inp:'',out:'',unk:[]},navOpen:false,modal:null,hit:0,results:[]};
 S.pl={c:{},d:'',t:[]};
@@ -4043,7 +4045,7 @@ const AGO={};function agOnce(a,k,r){const n=Date.now();if(AGO[a+k]&&n-AGO[a+k]<6
 var APINS={},AACT=[],AGRT=0;
 async function agRead(){
   try{
-    if(S.role==='agent'){const r=await agPost([],true);if(r.ok){const j=await r.json();AGS=j.ags||{};AGLD=1;agLoad();if(!S.modal)try{renderAll()}catch(e){}}}
+    if(S.role==='agent'){if(GH())return;const r=await agPost([],true);if(r.ok){const j=await r.json();AGS=j.ags||{};AGLD=1;agLoad();if(!S.modal)try{renderAll()}catch(e){}}}
     else if(S.role==='admin'){const pin=sessionStorage.getItem('opal.pin')||'';if(!pin)return;const r=await fetch('/api/db',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:'admin',pin,ops:[],read:1})});if(r.ok){const j=await r.json();AGS=j.ags||{};APINS=j.pins||{};AACT=j.act||[];const ae=document.activeElement;if(S.view==='admin'&&!S.modal&&!(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)))renderMain()}}
   }catch(e){}
 }
@@ -4444,7 +4446,9 @@ function getCard(id){
   if(id.startsWith('draft:')){const d=DB.drafts.find(x=>x.id===id.slice(6));return d?d.card:null}
   return cards().find(c=>c.id===id)||null;
 }
-const GH=()=>{try{return sessionStorage.getItem('opal.ghost')==='1'}catch(e){return false}};
+const GH=()=>{try{return sessionStorage.getItem('opal.ghost')==='1'||sessionStorage.getItem('opal.demo')==='1'}catch(e){return false}};
+const DEMO=()=>{try{return sessionStorage.getItem('opal.demo')==='1'}catch(e){return false}};
+const DEMO_CONTACTS=[{id:'dmc1',kind:'dc',label:'Contoh TL On-Duty',wa:'081200000000',h24:true,shift:'',from:'',to:'',date:'',days:[]},{id:'dmc2',kind:'ts',label:'Contoh Team Support',wa:'081200000001',h24:true,shift:'',from:'',to:'',date:'',days:[]}];
 function logAct(act,ref){if(GH())return;DB.log.unshift({t:Date.now(),role:S.role,act,ref:ref||''});DB.log=DB.log.filter(l=>Date.now()-(l.t||0)<90*864e5).slice(0,300);save()}
 const can={
   edit:()=>S.role==='admin',
@@ -4808,9 +4812,10 @@ function hGo(d){
   renderTools();
 }
 function renderRole(){
+  const db=document.getElementById('demoBand');if(db)db.hidden=!DEMO();
   const sel=$('#roleSel');
-  const an=GH()?'Dev':(S.role===('agent')||S.role==='admin'?chName():'');
-  sel.innerHTML=`<option value="${S.role}" selected>${esc(an&&an!==ROLES[S.role]?an+(S.role==='admin'?' · Admin':''):ROLES[S.role])}</option>`;
+  const an=DEMO()?'Demo':sessionStorage.getItem('opal.ghost')==='1'?'Dev':(S.role===('agent')||S.role==='admin'?chName():'');
+  sel.innerHTML=`<option value="${S.role}" selected>${esc(an&&an!==ROLES[S.role]?an+(S.role==='admin'?' · Admin':(S.role==='agent'?' · Agent':'')):ROLES[S.role])}</option>`;
 }
 function rtCloseAll(){const g=S.gmOpen,n=S.ntOpen;S.ntOpen=false;S.gmOpen=false;const p=document.getElementById('ntPanel');if(p)p.classList.remove('open');document.querySelectorAll('#ntBar .mnb').forEach(b=>b.setAttribute('aria-expanded','false'));if(g)renderMain()}
 document.addEventListener('click',e=>{if(!(S.ntOpen||S.gmOpen))return;if(e.target.closest&&(e.target.closest('.rtw')||e.target.closest('.modal,.ov,#pop')))return;rtCloseAll()});
@@ -8721,12 +8726,12 @@ function frmDep(){const m=S.modal;if(!m||m.type!=='frm')return;const F=FRMS[m.ke
   if(F.auto){const ta=document.getElementById('fr_'+F.auto[0]);if(ta){const nv=F.auto[1](val);if(ta.value===''||ta.value===(ta.dataset.auto||'')){ta.value=nv;ta.dataset.auto=nv}}}}
 document.addEventListener('change',e=>{if(e.target.closest&&e.target.closest('.frmrow'))frmDep()});
 /* kotak pilihan nama: bisa diketik atau dipilih dari daftar */
-const ADM_NAMES=()=>["AZARIA.SAFIRA", "SANDHIKA.PRIMA", "AHMAD.MUHTAR", "CHOIRUL.RIZKIE", "TOMMY.SYAPUTRA", "RULLY.FAUZAN", "DITA.ANGGRAINI", "FIANDRA.RAMADHANTY", "ADINDA.RAHMA", "ADINDA.SOLIHAT", "RAKHMAT.HIDAYAT", "FADLY.RACHMAN", "PERWIRA.ADI", "RAIHAN.PUTRA", "ABDULLAH.MUBAROK", "RIZKY.AWALUDIN", "DENY.SUCIPTO", "MUHAMAD.GUNAWAN", "SRI.DEVI", "DIAN.SAPUTRA", "NOVAL.BAREGSI", "ALANG.ANDREINA", "NIA DITASARI", "ARSSYE.LULUANA", "DARUS.JAYANUDIN", "ADIKA.SAKOKO", "MAULA.KHUZAIFAH", "ELSA.LAKSITA", "RULY.NASUTION", "WIAN.ANGGONO"];
+const ADM_NAMES=()=>{if(DEMO())return ['ADMIN DEMO'];return ["AZARIA.SAFIRA", "SANDHIKA.PRIMA", "AHMAD.MUHTAR", "CHOIRUL.RIZKIE", "TOMMY.SYAPUTRA", "RULLY.FAUZAN", "DITA.ANGGRAINI", "FIANDRA.RAMADHANTY", "ADINDA.RAHMA", "ADINDA.SOLIHAT", "RAKHMAT.HIDAYAT", "FADLY.RACHMAN", "PERWIRA.ADI", "RAIHAN.PUTRA", "ABDULLAH.MUBAROK", "RIZKY.AWALUDIN", "DENY.SUCIPTO", "MUHAMAD.GUNAWAN", "SRI.DEVI", "DIAN.SAPUTRA", "NOVAL.BAREGSI", "ALANG.ANDREINA", "NIA DITASARI", "ARSSYE.LULUANA", "DARUS.JAYANUDIN", "ADIKA.SAKOKO", "MAULA.KHUZAIFAH", "ELSA.LAKSITA", "RULY.NASUTION", "WIAN.ANGGONO"]};
 const admWords=x=>String(x).replace(/\./g,' ').trim().split(/\s+/).filter(Boolean);
 const admShort=n=>{const w=admWords(n),f=w[0]||'',cnt=ADM_NAMES().filter(x=>(admWords(x)[0]||'').toLowerCase()===f.toLowerCase()).length;return chCap(w.length>1&&cnt>1?w[w.length-1]:f)};
 const AG_DEL=['ALANG ANDREINA'];
 const AG_ADD=['DESI INDRA WATI'];
-const AG_NAMES=()=>{const l=DB.agents,a=(Array.isArray(l)&&l.length?l:FRMS.mut.f[0].o);return a.concat(AG_ADD.filter(x=>!a.some(y=>String(y).toUpperCase()===x))).filter(x=>!AG_DEL.includes(String(x).toUpperCase()))};
+const AG_NAMES=()=>{if(DEMO())return ['AGENT DEMO'];const l=DB.agents,a=(Array.isArray(l)&&l.length?l:FRMS.mut.f[0].o);return a.concat(AG_ADD.filter(x=>!a.some(y=>String(y).toUpperCase()===x))).filter(x=>!AG_DEL.includes(String(x).toUpperCase()))};
 const lgLast=()=>''; // nama sebelumnya tidak menempel di layar login
 const lgMatch=(v,role)=>{const nz=x=>String(x||'').trim().toLowerCase().replace(/[.\s]+/g,' ');v=nz(v);return(role==='admin'?ADM_NAMES():AG_NAMES()).find(x=>nz(x)===v)||''};
 function lgSync(){ // Agent: pilih nama, PIN terisi otomatis. Admin: isi PIN manual.
@@ -9320,21 +9325,27 @@ const H={
   pinok:async()=>{
     try{const AC_=window.AudioContext||window.webkitAudioContext;if(AC_){CALL.ctx=CALL.ctx||new AC_();CALL.ctx.resume().catch(()=>{})}}catch(e){}
     const m=S.modal;const r=m.type==='login'?$('#loginRole').value:m.role;let pin=$('#pinIn').value;let agn='',ghost=false;
-    if(r==='agent'&&m.type==='login'){agn=lgMatch($('#lgNm').value);if(!agn){$('#pinErr').textContent='Pilih nama Anda dari daftar.';$('#lgNm').focus();return}}
-    else if(r==='admin'&&$('#lgNm')&&!$('#lgNm').value.trim()&&pin==='9999'){ghost=true;pin=CONFIG.PINS.admin}
+    let demo=false;
+    if(m.type==='login'&&$('#lgNm')&&!$('#lgNm').value.trim()&&pin===CONFIG.DEMO_PIN){demo=true}
+    else if(r==='agent'&&m.type==='login'&&$('#lgNm')&&!$('#lgNm').value.trim()&&pin==='9999'){ghost=true;pin=CONFIG.PINS.agent}
+    else if(r==='agent'&&m.type==='login'){agn=lgMatch($('#lgNm').value);if(!agn){$('#pinErr').textContent='Pilih nama Anda dari daftar.';$('#lgNm').focus();return}}
+    else if(r==='admin'&&$('#lgNm')&&!$('#lgNm').value.trim()&&pin==='9999'&&!demo){ghost=true;pin=CONFIG.PINS.admin}
     else if(r==='admin'&&$('#lgNm')){agn=lgMatch($('#lgNm').value,'admin');if(!agn&&ADM_NAMES().length){$('#pinErr').textContent='Pilih nama Admin dari daftar.';$('#lgNm').focus();return}}
     let ok=false;
-    if(r==='agent'){
+    if(demo){ok=true}
+    else if(r==='agent'&&ghost){ok=(pin===CONFIG.PINS.agent)}
+    else if(r==='agent'){
       const dp=CONFIG.PINS.agent;
       try{const x=await fetch('/api/db',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:'agent',name:agn||agNm(),pin,ops:[]})});ok=x.ok?true:(x.status===401?false:pin===dp);if(x.status===401&&$('#pinIn')&&$('#pinIn').readOnly){PCH=(PCH||[]).concat([String(agn).toUpperCase()]);lgSync();$('#pinErr').textContent='PIN Anda sudah diganti. Masukkan PIN Anda.';$('#pinIn').focus();return}}catch(e){ok=pin===dp}
     }else if(SYNC.on&&r!=='agent'){
       try{const x=await fetch('/api/db',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:r,pin,ops:[]})});ok=x.ok;if(ok){const j=await x.json().catch(()=>({}));if(j.open)ok=pin===CONFIG.PINS[r]}}catch(e){ok=false;$('#pinErr').textContent='Server tidak terjangkau. Coba lagi.';return}
     }else ok=pin===CONFIG.PINS[r];
     if(ok){
-      try{sessionStorage.setItem('opal.t0',String(Date.now()));sessionStorage.setItem('opal.act',String(Date.now()));sessionStorage.setItem('opal.role',r);if(r!=='agent')sessionStorage.setItem('opal.pin',pin);else sessionStorage.removeItem('opal.pin');if(agn){sessionStorage.setItem('opal.agname',agn)}else if(r!=='agent')sessionStorage.removeItem('opal.agname');if(ghost)sessionStorage.setItem('opal.ghost','1');else sessionStorage.removeItem('opal.ghost');if(r==='agent')sessionStorage.setItem('opal.apin',pin);else sessionStorage.removeItem('opal.apin')}catch(e){}
+      try{sessionStorage.setItem('opal.t0',String(Date.now()));sessionStorage.setItem('opal.act',String(Date.now()));sessionStorage.setItem('opal.role',r);if(r!=='agent')sessionStorage.setItem('opal.pin',pin);else sessionStorage.removeItem('opal.pin');if(agn){sessionStorage.setItem('opal.agname',agn)}else if(r!=='agent')sessionStorage.removeItem('opal.agname');if(ghost)sessionStorage.setItem('opal.ghost','1');else sessionStorage.removeItem('opal.ghost');if(demo)sessionStorage.setItem('opal.demo','1');else sessionStorage.removeItem('opal.demo');if(r==='agent')sessionStorage.setItem('opal.apin',pin);else sessionStorage.removeItem('opal.apin')}catch(e){}
       if(agn){try{sessionStorage.removeItem('opal.vs')}catch(e){}}
       S.modal=null;
-      if(m.type==='login'){S.role=r;S.view='home';S.caseId=null;CHS=null;agLoad();renderAll();if(r==='admin'){try{callMuteSync(false)}catch(e){}}if(r==='agent'){if(dayOnce('in'))agAct('masuk','');agRead()}toast('Masuk sebagai '+(ghost?'Dev (Admin)':r==='admin'&&agn?agn+' (Admin)':ROLE_SHORT[r]));if(SYNC.on)syncPush()}
+      if(demo){SYNC.on=false;DB={cards:{},drafts:[],unmatched:{},trUnk:{},gm:{},brk:{},crev:85,contacts:DEMO_CONTACTS.map(c=>Object.assign({},c)),log:[]}}
+      if(m.type==='login'){S.role=r;S.view='home';S.caseId=null;CHS=null;agLoad();renderAll();if(r==='admin'){try{callMuteSync(false)}catch(e){}}if(r==='agent'){if(dayOnce('in'))agAct('masuk','');agRead()}toast('Masuk sebagai '+(demo?('Demo ('+ROLE_SHORT[r]+')'):ghost?('Dev ('+ROLE_SHORT[r]+')'):r==='admin'&&agn?agn+' (Admin)':ROLE_SHORT[r]));if(SYNC.on)syncPush()}
       else{renderModal();setRole(r);if(SYNC.on)syncPush()}
     }else{$('#pinErr').textContent='PIN salah.';$('#pinIn').select()}
   },
@@ -9347,7 +9358,7 @@ const H={
     try{r.start();toast('Mulai bicara…')}catch(e){btn.classList.remove('rec')}
   },
   clear:()=>{const q=$('#q');q.value='';syncSearch();showResults(false);q.focus()},
-  logout:()=>{prBeat(1);try{sessionStorage.removeItem('opal.t0');sessionStorage.removeItem('opal.role');sessionStorage.removeItem('opal.pin');sessionStorage.removeItem('opal.apin');sessionStorage.removeItem('opal.ghost');sessionStorage.removeItem('opal.agname');localStorage.removeItem('opal.agname')}catch(e){}
+  logout:()=>{prBeat(1);try{sessionStorage.removeItem('opal.t0');sessionStorage.removeItem('opal.role');sessionStorage.removeItem('opal.pin');sessionStorage.removeItem('opal.apin');sessionStorage.removeItem('opal.ghost');sessionStorage.removeItem('opal.demo');sessionStorage.removeItem('opal.agname');localStorage.removeItem('opal.agname')}catch(e){}
     try{vcEnd('',1);CALL.inc={};icRender()}catch(e){}CALL.own={};CALL.active={};CALL.note='';CH.m=[];CH.first=0;CH.reply=null;CH.att=null;CH.edit=null;CH.pop='';S.role=null;try{callRender()}catch(e){}S.view='home';S.caseId=null;S.modal=null;S.navOpen=false;['#nav','#main','#sidefoot','#trend'].forEach(x=>$(x).innerHTML='');renderAll()},
   navtoggle:()=>{
     S.navOpen=!S.navOpen;
