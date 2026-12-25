@@ -3101,7 +3101,7 @@ window.__tsOpen=openStory;
   }
 })();
 
-const SEED_REV=537; // naikkan angka ini setiap kali isi bawaan berubah, agar hasil edit lama di browser tidak menimpa versi baru
+const SEED_REV=538; // naikkan angka ini setiap kali isi bawaan berubah, agar hasil edit lama di browser tidak menimpa versi baru
 const TDK_BERLAKU=['pr-iconplay']; // produk sudah tidak berlaku: kartu tetap bisa dibaca, diberi label
 const mk=(o)=>Object.assign({group:'gangguan',status:'berlaku',trending:false,v:1,rev:SEED_REV,priority:0,updatedAt:null,updatedBy:'seed',short:''},o);
 
@@ -5039,8 +5039,8 @@ function viewCard(c,preview){
   return h.slice(0,e)+tr+stampHTML(c,preview)+fv+tdk+h.slice(e);
 }
 const AN_T={
- ok:'Pelanggan lapor tidak ada internet, lampu LOS tidak merah. Layanan sedang dalam pemeliharaan sistem/jaringan (ANDOP), WO xxxxxx. Pelanggan sudah diedukasi estimasi 1-2 jam. Bukti notifikasi terlampir.\n#PemeliharaanJaringan',
- los:'Pelanggan lapor tidak ada internet, lampu LOS merah, saat ada pekerjaan ANDOP dengan WO xxxxxx. Mohon dibantu pengecekannya. Bukti notifikasi terlampir.\nNomor alternatif: 08xxxxxx',
+ ok:'Pelanggan mengeluhkan internet down/slow/intermittent (pilih salah satu), indikator modem hijau. Layanan sedang dalam pemeliharaan sistem/jaringan (ANDOP), WO xxxxxx. Pelanggan sudah diedukasi estimasi 1-2 jam. Bukti notifikasi terlampir.\n#PemeliharaanJaringan',
+ los:'Pelanggan lapor tidak ada internet, indikator modem merah (link loss), saat ada pekerjaan ANDOP dengan WO xxxxxx. Mohon dibantu pengecekannya. Bukti notifikasi terlampir.\nNomor alternatif: 08xxxxxx',
  say:'Mohon maaf atas ketidaknyamanannya, Bapak/Ibu. Saat ini sedang dilakukan pemeliharaan jaringan sehingga layanan internet terganggu, dengan estimasi 1-2 jam.'};
 function viewAndop(c){
   const g=GROUPS[c.group]||'';const A=S.an||(S.an={l:'ok',t:'baru'});const los=A.l==='los',ada=A.t==='ada';
@@ -5050,11 +5050,13 @@ function viewAndop(c){
   const act=los?(ada?'Mutasi tiket ke <b>Keluhan — Pemeliharaan</b>, kirim ke <b>CM Ritel Pusat</b>.':'Buat tiket <b>Keluhan — Pemeliharaan</b> ke <b>CM Ritel Pusat</b>.'):(ada?'Update tiket yang sudah open, lalu tutup <b>Closed by CSO</b>.':'Buat tiket <b>Informasi — Pemeliharaan</b>, tutup <b>Closed by CSO</b>.');
   const tk_=los?tk('Keluhan — Pemeliharaan','CM Ritel Pusat'):tk('Informasi — Pemeliharaan','Closed by CSO','tutup');
   return `<div class="head"><div><div class="titlerow">${icoTile(c,'lg')}<h1>${esc(g)} — ${esc(c.title)}</h1></div>
-    <div class="meta">QOS UP2DATE 15 Desember 2026, diperbarui dengan kategori tiket Informasi — Pemeliharaan</div></div></div>
-  <div class="prio" role="note">${ic('alert',20)}<div><b>Kapan dipakai.</b> Pelanggan lapor tidak ada internet, lalu saat membuat tiket muncul notifikasi "ID Pelanggan xxxxxx masih dalam pengerjaan andop dengan nomor WO xxxxxx" atau notifikasi tiket proaktif ONT.</div></div>
-  <div class="box"><h3>Cek dulu</h3><ol class="steps"><li>Tanyakan status lampu indikator modem/ONT.</li><li>Cek ICRM+: berlangganan <b>Aktif</b>, layanan <b>Aktif/Unisolir</b>, billing <b>Lunas</b>.</li></ol></div>
-  <div class="box"><div class="q" style="margin:0 0 12px"><b>Lampu LOS</b><div class="pills">${pill('l','ok','Tidak merah (non loss)')}${pill('l','los','Merah (loss)')}</div></div><div class="q" style="margin:0"><b>Tiket</b><div class="pills">${pill('t','baru','Belum ada tiket open')}${pill('t','ada','Sudah ada tiket open')}</div></div></div>
-  <div class="box gr"><h3>Tindakan</h3><p style="margin:0 0 12px">${act}</p>${ada&&!los?'':tkHTML(tk_)}${cp('Deskripsi tiket',AN_T[A.l])}${los?'':cp('Kalimat untuk pelanggan',AN_T.say)}</div>`;
+    <div class="meta">QOS UP2DATE 15 Desember 2026, diperbarui 25 Desember 2026</div></div></div>
+  <div class="prio" role="note">${ic('alert',20)}<div><b>Kapan dipakai.</b> Pelanggan lapor gangguan internet, lalu saat membuat tiket muncul notifikasi "ID Pelanggan xxxxxx masih dalam pengerjaan andop dengan nomor WO xxxxxx" atau notifikasi tiket proaktif ONT.</div></div>
+  <div class="box"><h3>Cek dulu</h3><ol class="steps"><li>Lakukan probing seperti biasa.</li><li>Tanyakan warna lampu indikator modem/ONT.</li><li>Cek ICRM+: berlangganan <b>Aktif</b>, layanan <b>Aktif/Unisolir</b>, billing <b>Lunas</b>.</li></ol></div>
+  <div class="box"><div class="q" style="margin:0 0 12px"><b>Indikator modem</b><div class="pills">${pill('l','ok','Hijau (down, slow, intermittent)')}${pill('l','los','Merah (link loss)')}</div></div><div class="q" style="margin:0"><b>Tiket</b><div class="pills">${pill('t','baru','Belum ada tiket open')}${pill('t','ada','Sudah ada tiket open')}</div></div></div>
+  <div class="box gr"><h3>Tindakan</h3><p style="margin:0 0 12px">${act}</p>${ada&&!los?'':tkHTML(tk_)}${cp('Deskripsi tiket',AN_T[A.l])}${los?'':cp('Kalimat untuk pelanggan',AN_T.say)}</div>
+  <div class="box"><h3>Tiket self service</h3><ol class="steps"><li>Pelanggan sudah mendapat notifikasi pemeliharaan di aplikasi dan <b>tidak bisa</b> membuat tiket gangguan sendiri.</li><li>Pelanggan <b>masih bisa</b> membuat tiket keluhan sendiri.</li></ol></div>
+  <div class="box"><h3>Khusus Back Office</h3><p style="margin:0">Jika tiket keluhan terkait pemeliharaan ini masuk bucket BO, langsung mutasi ke <b>Keluhan — Pemeliharaan</b>, kirim ke <b>CM Ritel Pusat</b>, <b>tanpa konfirmasi ke OB</b>.</p></div>`;
 }
 function viewCardRaw(c,preview){
   if(c.tool==='andop')return viewAndop(c);
