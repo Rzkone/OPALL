@@ -3101,7 +3101,7 @@ window.__tsOpen=openStory;
   }
 })();
 
-const SEED_REV=538; // naikkan angka ini setiap kali isi bawaan berubah, agar hasil edit lama di browser tidak menimpa versi baru
+const SEED_REV=539; // naikkan angka ini setiap kali isi bawaan berubah, agar hasil edit lama di browser tidak menimpa versi baru
 const TDK_BERLAKU=['pr-iconplay']; // produk sudah tidak berlaku: kartu tetap bisa dibaca, diberi label
 const mk=(o)=>Object.assign({group:'gangguan',status:'berlaku',trending:false,v:1,rev:SEED_REV,priority:0,updatedAt:null,updatedBy:'seed',short:''},o);
 
@@ -7896,7 +7896,6 @@ function viewAdmin(){
   if(!can.admin())return'<p>Akses ditolak.</p>';
   const um=Object.entries(DB.unmatched).sort((a,b)=>b[1]-a[1]).slice(0,15);
   return `<div class="head"><div><h1>Kelola OPAL</h1><div class="meta">Khusus Koordinator / Admin</div></div></div>
-  <div class="box f"><h3>Kartu terhapus (${delCards().length})</h3>${delCards().length?`<ul class="steps">${delCards().map(c=>`<li style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span>${esc(c.title)}</span><button class="btn" data-a="crestore" data-id="${esc(c.id)}">Pulihkan</button></li>`).join('')}</ul>`:'<p class="hint" style="margin:0">Tidak ada kartu yang dihapus.</p>'}</div>
   <div class="box f"><h3>Roster Agent (untuk login)</h3><p class="hint" style="margin-top:0">Nama lengkap ditulis sama seperti di formulir eskal dan mutasi. Nama panggilan tampil di dropdown peran pojok kanan atas dan di chat. Kalau panggilan dikosongkan, dipakai nama pendek otomatis. Perubahan tersimpan di browser ini saja. Pilihan di formulir Google tetap mengikuti formulirnya sendiri.</p>${agUI()}</div>
   <div class="box f"><h3>Kontak On-Duty (tampil di header untuk semua peran)</h3><p class="hint" style="margin-top:0">Tambahkan kontak, lalu kontak masuk ke daftar di bawah dan bisa diedit atau dihapus. Kontak bertanda <b>Tampil 24 jam</b> (Desk Control dan Team Support) selalu tampil tanpa shift dan tanpa break. Kontak lain hanya tampil selama jam shift-nya berjalan (WIB), isi shift-nya setiap hari di Jadwal hari ini. Jenis <b>Team Support</b> dipakai CSO untuk kendala teknis operasional.</p>${ctUI()}</div>
   <div class="box f"><h3>Daftar tanggal merah dan cuti bersama (dipakai simulasi estimasi kliring)</h3>
@@ -7908,8 +7907,11 @@ function viewAdmin(){
    <p class="hint">Perubahan tersimpan di browser ini saja. Agar semua CSO melihat versi terbaru, <b>ekspor</b> lalu taruh file <code>knowledge.json</code> di folder yang sama dengan <code>index.html</code> pada hosting. Versi kartu yang lebih tinggi otomatis menang.</p>
    <div class="tools"><button class="btn pri" data-a="export">Ekspor knowledge.json</button><label class="btn" style="cursor:pointer">Impor JSON<input type="file" id="impFile" accept="application/json,.json" hidden></label><button class="btn bad" data-a="resetall">Reset data lokal</button></div></div>`:''}
   <div class="box"><h3>Riwayat panggilan</h3>${callHistHTML()}</div>
-  <div class="box"><h3>Log perubahan (300 terakhir)</h3>${DB.log.length?`<table><tr><th>Waktu</th><th>Peran</th><th>Aksi</th><th>Rujukan</th></tr>${DB.log.slice(0,40).map(l=>`<tr><td>${fmt(l.t)}</td><td>${esc(ROLE_SHORT[l.role]||l.role)}</td><td>${esc(l.act)}</td><td>${esc(l.ref)}</td></tr>`).join('')}</table>`:'<span class="hint">Kosong.</span>'}</div>`;
+  <div class="box"><h3>Log perubahan (300 terakhir)</h3>${DB.log.length?`<table><tr><th>Waktu</th><th>Peran</th><th>Aksi</th><th>Rujukan</th></tr>${DB.log.slice(0,40).map(l=>`<tr><td>${fmt(l.t)}</td><td>${esc(ROLE_SHORT[l.role]||l.role)}</td><td>${esc(l.act)}</td><td>${esc(l.ref)}</td></tr>`).join('')}</table>`:'<span class="hint">Kosong.</span>'}</div>
+  ${delBoxHTML()}`;
 }
+function delBoxHTML(){const L=delCards().filter(c=>!c.purged);
+  return `<div class="box f" id="delBox"><h3>Kartu terhapus (${L.length})</h3>${L.length?`<ul class="steps">${L.map(c=>`<li style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><span style="margin-right:auto">${esc(c.title)}</span><button class="btn" data-a="crestore" data-id="${esc(c.id)}">Pulihkan</button><button class="btn bad" data-a="cpurge" data-id="${esc(c.id)}">Hapus permanen</button></li>`).join('')}</ul>`:'<p class="hint" style="margin:0">Tidak ada kartu yang dihapus.</p>'}</div>`}
 function callHistHTML(){const L=Array.isArray(DB.calls)?DB.calls:[];
   if(!L.length)return '<p class="hint">Belum ada panggilan tercatat. Panggilan dicatat saat Admin membuka OPAL dan menerima data chat.</p>';
   return `<div style="max-height:340px;overflow:auto"><table><tr><th>Waktu</th><th>Dari</th><th>Dipanggil</th><th>Status</th></tr>${L.slice(0,60).map(x=>`<tr><td>${esc(dJam(new Date(x.t+7*36e5).toISOString().slice(0,19).replace('T',' ')))}</td><td>${esc(x.d)}</td><td>${esc(x.l)}</td><td>${x.a?'Diterima oleh <b>'+esc(x.a)+'</b> ('+x.s+' detik)':'<span class="hint" style="margin:0">Belum diterima</span>'}</td></tr>`).join('')}</table></div><p class="hint" style="margin:6px 0 0">Tersimpan di OPAL, 60 terbaru. Tidak memakai Apps Script.</p>`}
@@ -9265,6 +9267,11 @@ const H={
       logAct('hapus-kartu',c.title);save();S.view='home';S.caseId=null;renderAll();toast('Kartu dihapus')}};renderModal()},
   crestore:t=>{if(S.role!=='admin')return;const c0=delCards().find(x=>x.id===t.dataset.id);if(!c0)return;
     const c=clone(c0);delete c.deleted;c.v=(c.v||1)+1;c.updatedAt=Date.now();c.updatedBy=ROLE_SHORT[S.role];putCard(c);logAct('pulihkan-kartu',c.title);save();renderAll();toast('Kartu dipulihkan')},
+  cpurge:t=>{if(S.role!=='admin')return;const c0=delCards().find(x=>x.id===t.dataset.id);if(!c0)return;
+    S.modal={type:'confirm',msg:'Hapus permanen kartu “'+c0.title+'”? Kartu tidak bisa dipulihkan lagi.',act:()=>{
+      const id=c0.id;delete DB.cards['ov_'+id];
+      if(BASE.cards.some(x=>x.id===id)){DB.cards[id]={id,title:c0.title,group:c0.group,deleted:true,purged:true,v:c0.v||1,rev:c0.rev||0}}else delete DB.cards[id];
+      logAct('hapus-permanen',c0.title);save();renderAll();toast('Kartu dihapus permanen')}};renderModal()},
   confirmok:()=>{const a=S.modal.act;S.modal=null;renderModal();a&&a()},
   gmtoggle:()=>{S.gmOpen=!S.gmOpen;if(S.gmOpen)S.ntOpen=false;renderMain()},
   nttoggle:()=>{S.ntOpen=!S.ntOpen;if(S.ntOpen&&S.gmOpen){S.gmOpen=false;renderMain();return}const p=document.getElementById('ntPanel');if(p)p.classList.toggle('open',!!S.ntOpen);document.querySelectorAll('#ntBar .mnb').forEach(b=>b.setAttribute('aria-expanded',!!S.ntOpen))},
