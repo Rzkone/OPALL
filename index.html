@@ -3106,7 +3106,7 @@ window.__tsOpen=openStory;
   }
 })();
 
-const SEED_REV=556; // naikkan angka ini setiap kali isi bawaan berubah, agar hasil edit lama di browser tidak menimpa versi baru
+const SEED_REV=557; // naikkan angka ini setiap kali isi bawaan berubah, agar hasil edit lama di browser tidak menimpa versi baru
 const TDK_BERLAKU=['pr-iconplay']; // produk sudah tidak berlaku: kartu tetap bisa dibaca, diberi label
 const mk=(o)=>Object.assign({group:'gangguan',status:'berlaku',trending:false,v:1,rev:SEED_REV,priority:0,updatedAt:null,updatedBy:'seed',short:''},o);
 
@@ -4478,10 +4478,10 @@ async function qgFloat(hostWin){
     const clusters=[],ci={};
     items.forEach(x=>{const g=qgGrpOf(x.id);if(!(g in ci)){ci[g]=clusters.length;clusters.push({g,its:[]})}clusters[ci[g]].its.push(x)});
     const multi=clusters.length>1;
-    const grpNames=[...new Set(clusters.map(c=>c.g).filter(Boolean))];
+    const grpNames=[...EMS_G].sort((a,b)=>a.localeCompare(b,'id'));
     h+='<div class="qgg">'+clusters.map(c=>(multi?'<div class="qgghdr">'+esc(c.g||'Umum')+'</div>':'')+c.its.map(x=>{const col=grpColor(x.kind==='n'?'Catatan':(x.g!=null?EMS_G[x.g]:'')),lab=esc(x.t||'');
       if(mode==='edit'){const cg=qgGrpOf(x.id);
-        const opts='<option value=""'+(cg===''?' selected':'')+'>Umum</option>'+grpNames.map(n=>'<option value="'+esc(n)+'"'+(n===cg?' selected':'')+'>'+esc(n)+'</option>').join('')+'<option value="__new__">+ Grup baru…</option>';
+        const opts='<option value=""'+(cg===''?' selected':'')+'>Umum</option>'+grpNames.map(n=>'<option value="'+esc(n)+'"'+(n===cg?' selected':'')+'>'+esc(n)+'</option>').join('');
         return '<div class="qgitem" draggable="true" data-dragid="'+esc(x.id)+'" style="background:'+col.bg+';color:'+col.fg+'"><span class="qghandle">⠿</span><span class="qglabel">'+lab+'</span><select class="qggrpin" data-grpid="'+esc(x.id)+'">'+opts+'</select><button type="button" class="qgdel" data-delid="'+esc(x.id)+'" aria-label="Hapus">✕</button></div>';
       }
       return '<button type="button" style="background:'+col.bg+';color:'+col.fg+'" data-id="'+esc(x.id)+'">'+lab+'</button>';
@@ -4498,7 +4498,7 @@ async function qgFloat(hostWin){
     let ok=false;try{await w.navigator.clipboard.writeText(x.b);ok=true}catch(err){try{const ta=d.createElement('textarea');ta.value=x.b;d.body.appendChild(ta);ta.select();ok=d.execCommand('copy');ta.remove()}catch(e2){ok=false}}
     const t0=b.textContent;b.textContent=ok?'✔ Tersalin':'Gagal menyalin';setTimeout(()=>{b.textContent=t0},900)});
   host.addEventListener('change',e=>{const cb=e.target.closest('[data-addid]');if(cb){qgToggle(cb.dataset.addid);return}
-    const gi=e.target.closest('[data-grpid]');if(gi){let v=gi.value;if(v==='__new__')v=(w.prompt('Nama grup baru:')||'').trim().slice(0,24);qgSetGrp(gi.dataset.grpid,v);render()}});
+    const gi=e.target.closest('[data-grpid]');if(gi){qgSetGrp(gi.dataset.grpid,gi.value);render()}});
   host.addEventListener('input',e=>{if(e.target.id!=='qgaddq')return;const q=e.target.value.trim().toLowerCase();
     host.querySelectorAll('.qgaddrow').forEach(l=>{l.style.display=q&&!l.dataset.q.includes(q)?'none':'flex'});
     host.querySelectorAll('.qgaddg').forEach(g=>{g.hidden=![...g.querySelectorAll('.qgaddrow')].some(l=>l.style.display!=='none')})});
