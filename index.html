@@ -3106,7 +3106,7 @@ window.__tsOpen=openStory;
   }
 })();
 
-const SEED_REV=554; // naikkan angka ini setiap kali isi bawaan berubah, agar hasil edit lama di browser tidak menimpa versi baru
+const SEED_REV=556; // naikkan angka ini setiap kali isi bawaan berubah, agar hasil edit lama di browser tidak menimpa versi baru
 const TDK_BERLAKU=['pr-iconplay']; // produk sudah tidak berlaku: kartu tetap bisa dibaca, diberi label
 const mk=(o)=>Object.assign({group:'gangguan',status:'berlaku',trending:false,v:1,rev:SEED_REV,priority:0,updatedAt:null,updatedBy:'seed',short:''},o);
 
@@ -4159,7 +4159,13 @@ function qgRes(ref){
   const x=emFind(ref);return x?{id:ref,t:x.t,b:x.b,g:x.g,kind:'t'}:null;
 }
 function themeHue(){const v=(getComputedStyle(document.documentElement).getPropertyValue('--accfill')||getComputedStyle(document.documentElement).getPropertyValue('--acc')||'').trim().replace('#','');if(v.length!==6)return 160;const r=parseInt(v.slice(0,2),16)/255,g=parseInt(v.slice(2,4),16)/255,b=parseInt(v.slice(4,6),16)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let hue=0;if(d){if(mx===r)hue=((g-b)/d)%6;else if(mx===g)hue=(b-r)/d+2;else hue=(r-g)/d+4;hue*=60;if(hue<0)hue+=360}return hue}
-function grpColor(g){let h=0;const s=String(g||'');for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;const hue=themeHue(),L=32+(h%5)*5,S=50+(h%3)*10;return 'hsl('+Math.round(hue)+','+S+'%,'+L+'%)'}
+function hsl2rgb(h,s,l){s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));return[255*f(0),255*f(8),255*f(4)]}
+function relLum(r,g,b){const f=c=>{c/=255;return c<=0.04045?c/12.92:Math.pow((c+0.055)/1.055,2.4)};return 0.2126*f(r)+0.7152*f(g)+0.0722*f(b)}
+function grpColor(g){let h=0;const s=String(g||'');for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;const hue=Math.round(themeHue()),S=55+(h%3)*10;let L=22+(h%5)*4;
+  for(let i=0;i<30;i++){const[r,gg,b]=hsl2rgb(hue,S,L),lb=relLum(r,gg,b),cW=1.05/(lb+0.05),cD=(lb+0.05)/0.0671;
+    if(cW>=4.5||cD>=4.5)return{bg:'hsl('+hue+','+S+'%,'+L+'%)',fg:cW>=cD?'#fff':'#1a1a1a'};
+    L=L>50?L+3:L-3;if(L<4)L=4;if(L>96)L=96}
+  return{bg:'hsl('+hue+','+S+'%,20%)',fg:'#fff'}}
 function emFavs(sv){const ids=tfL(),ls=emList().filter(x=>emVis(x,sv)&&ids.includes(x.id));return ls.sort((a,b)=>ids.indexOf(a.id)-ids.indexOf(b.id))}
 document.addEventListener('change',e=>{const k=e.target&&{agf:'font',ags:'fstyle',agz:'fsize'}[e.target.id];if(k){prefPut(k,e.target.value);['emHost','emHome'].forEach(i=>agFontApply(document.getElementById(i)))}});
 document.addEventListener('mousedown',e=>{if(e.target.closest&&e.target.closest('[data-agl]'))e.preventDefault()});
@@ -4450,7 +4456,7 @@ async function qgFloat(hostWin){
   const d=w.document,pl0=emFloatPal(),bg=pl0.bg,fg=pl0.fg;
   if(!d.body){d.open();d.write('<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Salin Cepat OPAL</title></head><body></body></html>');d.close()}
   d.title='Salin Cepat OPAL';
-  if(!d.getElementById('opalQgStyle')){const st=d.createElement('style');st.id='opalQgStyle';st.textContent=`*{box-sizing:border-box}body{margin:0;padding:10px;font:13px/1.35 system-ui,-apple-system,Segoe UI,sans-serif;background:${bg};color:${fg}}.qgg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.qgg button{border:0;border-radius:8px;padding:10px 8px;color:#fff;font:inherit;font-weight:600;cursor:pointer;text-align:left;min-height:40px}.qgg button:active{filter:brightness(1.15)}.qgh{font-size:12px;opacity:.65;margin-bottom:8px}.qgtop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.qgtop .qgh{margin:0}.qgset{border:1px solid rgba(128,128,128,.45);background:transparent;color:inherit;border-radius:8px;padding:5px 9px;font:12px/1 inherit;cursor:pointer;white-space:nowrap}.qgitem{display:flex;align-items:center;gap:6px;border-radius:8px;padding:8px;color:#fff;font-weight:600;min-height:40px;cursor:grab;grid-column:1/-1}.qgitem.drag{opacity:.4}.qgitem .qghandle{opacity:.7;cursor:grab}.qgitem .qglabel{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.qgitem .qgdel{flex:none;border:0;background:rgba(0,0,0,.25);color:#fff;border-radius:6px;width:22px;height:22px;cursor:pointer;font:12px/1 inherit}.qgghdr{font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;opacity:.6;margin:10px 0 4px;grid-column:1/-1}.qgghdr:first-child{margin-top:0}.qggrpin{flex:none;width:86px;min-width:0;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.2);color:#fff;border-radius:6px;padding:3px 5px;font:11px/1.2 inherit}.qggrpin::placeholder{color:rgba(255,255,255,.7)}.qgaddq{width:100%;margin-bottom:8px;padding:7px 9px;border-radius:8px;border:1px solid rgba(128,128,128,.45);background:transparent;color:inherit;font:inherit}.qgaddrow{display:flex;align-items:center;gap:8px;padding:6px 2px;cursor:pointer}.qgaddrow input{flex:none}.qgback{border:0;background:transparent;color:inherit;cursor:pointer;font:12px/1 inherit;padding:0;text-decoration:underline}`;d.head.appendChild(st)}
+  if(!d.getElementById('opalQgStyle')){const st=d.createElement('style');st.id='opalQgStyle';st.textContent=`*{box-sizing:border-box}body{margin:0;padding:10px;font:13px/1.35 system-ui,-apple-system,Segoe UI,sans-serif;background:${bg};color:${fg}}.qgg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.qgg button{border:0;border-radius:8px;padding:10px 8px;color:#fff;font:inherit;font-weight:600;cursor:pointer;text-align:left;min-height:40px}.qgg button:active{filter:brightness(1.15)}.qgh{font-size:12px;opacity:.65;margin-bottom:8px}.qgtop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.qgtop .qgh{margin:0}.qgset{border:1px solid rgba(128,128,128,.45);background:transparent;color:inherit;border-radius:8px;padding:5px 9px;font:12px/1 inherit;cursor:pointer;white-space:nowrap}.qgitem{display:flex;align-items:center;gap:6px;border-radius:8px;padding:8px;color:#fff;font-weight:600;min-height:40px;cursor:grab;grid-column:1/-1}.qgitem.drag{opacity:.4}.qgitem .qghandle{opacity:.7;cursor:grab}.qgitem .qglabel{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.qgitem .qgdel{flex:none;border:0;background:rgba(128,128,128,.35);color:inherit;border-radius:6px;width:22px;height:22px;cursor:pointer;font:12px/1 inherit}.qgghdr{font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;opacity:.6;margin:10px 0 4px;grid-column:1/-1}.qgghdr:first-child{margin-top:0}.qggrpin{flex:none;max-width:92px;min-width:0;border:1px solid rgba(128,128,128,.6);background:rgba(128,128,128,.2);color:inherit;border-radius:6px;padding:3px 4px;font:11px/1.2 inherit;cursor:pointer}.qgaddq{width:100%;margin-bottom:8px;padding:7px 9px;border-radius:8px;border:1px solid rgba(128,128,128,.45);background:transparent;color:inherit;font:inherit}.qgaddrow{display:flex;align-items:center;gap:8px;padding:6px 2px;cursor:pointer}.qgaddrow input{flex:none}.qgback{border:0;background:transparent;color:inherit;cursor:pointer;font:12px/1 inherit;padding:0;text-decoration:underline}`;d.head.appendChild(st)}
   d.body.innerHTML='';
   const host=d.createElement('div');d.body.appendChild(host);
   let mode='view';
@@ -4472,11 +4478,13 @@ async function qgFloat(hostWin){
     const clusters=[],ci={};
     items.forEach(x=>{const g=qgGrpOf(x.id);if(!(g in ci)){ci[g]=clusters.length;clusters.push({g,its:[]})}clusters[ci[g]].its.push(x)});
     const multi=clusters.length>1;
-    if(mode==='edit'){const names=[...new Set(clusters.map(c=>c.g).filter(Boolean))];h+='<datalist id="qgGrpList">'+names.map(n=>'<option value="'+esc(n)+'">').join('')+'</datalist>'}
+    const grpNames=[...new Set(clusters.map(c=>c.g).filter(Boolean))];
     h+='<div class="qgg">'+clusters.map(c=>(multi?'<div class="qgghdr">'+esc(c.g||'Umum')+'</div>':'')+c.its.map(x=>{const col=grpColor(x.kind==='n'?'Catatan':(x.g!=null?EMS_G[x.g]:'')),lab=esc(x.t||'');
-      return mode==='edit'
-        ?'<div class="qgitem" draggable="true" data-dragid="'+esc(x.id)+'" style="background:'+col+'"><span class="qghandle">⠿</span><span class="qglabel">'+lab+'</span><input type="text" class="qggrpin" data-grpid="'+esc(x.id)+'" list="qgGrpList" maxlength="24" value="'+esc(qgGrpOf(x.id))+'" placeholder="Grup"><button type="button" class="qgdel" data-delid="'+esc(x.id)+'" aria-label="Hapus">✕</button></div>'
-        :'<button type="button" style="background:'+col+'" data-id="'+esc(x.id)+'">'+lab+'</button>';
+      if(mode==='edit'){const cg=qgGrpOf(x.id);
+        const opts='<option value=""'+(cg===''?' selected':'')+'>Umum</option>'+grpNames.map(n=>'<option value="'+esc(n)+'"'+(n===cg?' selected':'')+'>'+esc(n)+'</option>').join('')+'<option value="__new__">+ Grup baru…</option>';
+        return '<div class="qgitem" draggable="true" data-dragid="'+esc(x.id)+'" style="background:'+col.bg+';color:'+col.fg+'"><span class="qghandle">⠿</span><span class="qglabel">'+lab+'</span><select class="qggrpin" data-grpid="'+esc(x.id)+'">'+opts+'</select><button type="button" class="qgdel" data-delid="'+esc(x.id)+'" aria-label="Hapus">✕</button></div>';
+      }
+      return '<button type="button" style="background:'+col.bg+';color:'+col.fg+'" data-id="'+esc(x.id)+'">'+lab+'</button>';
     }).join('')).join('')+'</div>';
     host.innerHTML=h;
   }
@@ -4490,7 +4498,7 @@ async function qgFloat(hostWin){
     let ok=false;try{await w.navigator.clipboard.writeText(x.b);ok=true}catch(err){try{const ta=d.createElement('textarea');ta.value=x.b;d.body.appendChild(ta);ta.select();ok=d.execCommand('copy');ta.remove()}catch(e2){ok=false}}
     const t0=b.textContent;b.textContent=ok?'✔ Tersalin':'Gagal menyalin';setTimeout(()=>{b.textContent=t0},900)});
   host.addEventListener('change',e=>{const cb=e.target.closest('[data-addid]');if(cb){qgToggle(cb.dataset.addid);return}
-    const gi=e.target.closest('[data-grpid]');if(gi){qgSetGrp(gi.dataset.grpid,gi.value);render()}});
+    const gi=e.target.closest('[data-grpid]');if(gi){let v=gi.value;if(v==='__new__')v=(w.prompt('Nama grup baru:')||'').trim().slice(0,24);qgSetGrp(gi.dataset.grpid,v);render()}});
   host.addEventListener('input',e=>{if(e.target.id!=='qgaddq')return;const q=e.target.value.trim().toLowerCase();
     host.querySelectorAll('.qgaddrow').forEach(l=>{l.style.display=q&&!l.dataset.q.includes(q)?'none':'flex'});
     host.querySelectorAll('.qgaddg').forEach(g=>{g.hidden=![...g.querySelectorAll('.qgaddrow')].some(l=>l.style.display!=='none')})});
