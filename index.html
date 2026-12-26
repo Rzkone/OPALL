@@ -3106,7 +3106,7 @@ window.__tsOpen=openStory;
   }
 })();
 
-const SEED_REV=558; // naikkan angka ini setiap kali isi bawaan berubah, agar hasil edit lama di browser tidak menimpa versi baru
+const SEED_REV=559; // naikkan angka ini setiap kali isi bawaan berubah, agar hasil edit lama di browser tidak menimpa versi baru
 const TDK_BERLAKU=['pr-iconplay']; // produk sudah tidak berlaku: kartu tetap bisa dibaca, diberi label
 const mk=(o)=>Object.assign({group:'gangguan',status:'berlaku',trending:false,v:1,rev:SEED_REV,priority:0,updatedAt:null,updatedBy:'seed',short:''},o);
 
@@ -4429,7 +4429,7 @@ function emUI(root,doc,win,T){
     else if(t.id==='ar'){T.arah=t.value;T.vals={};view()}});
   view();
 }
-function emFloatPal(){const lt=document.documentElement.getAttribute('data-theme')==='light',cs=getComputedStyle(document.body);return lt?{bg:'#ffffff',fg:'#1a1d21'}:{bg:cs.backgroundColor,fg:cs.color}}
+function emFloatPal(){const cs=getComputedStyle(document.body);return {bg:cs.backgroundColor,fg:cs.color}}
 async function emFloat(){
   let w=null;
   try{if(window.documentPictureInPicture&&!(documentPictureInPicture.window&&window.__opalPipRole&&window.__opalPipRole!=='em')){w=await documentPictureInPicture.requestWindow({width:420,height:640});window.__opalPipRole='em'}}catch(e){w=null}
