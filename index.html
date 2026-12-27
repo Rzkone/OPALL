@@ -3106,7 +3106,7 @@ window.__tsOpen=openStory;
   }
 })();
 
-const SEED_REV=559; // naikkan angka ini setiap kali isi bawaan berubah, agar hasil edit lama di browser tidak menimpa versi baru
+const SEED_REV=560; // naikkan angka ini setiap kali isi bawaan berubah, agar hasil edit lama di browser tidak menimpa versi baru
 const TDK_BERLAKU=['pr-iconplay']; // produk sudah tidak berlaku: kartu tetap bisa dibaca, diberi label
 const mk=(o)=>Object.assign({group:'gangguan',status:'berlaku',trending:false,v:1,rev:SEED_REV,priority:0,updatedAt:null,updatedBy:'seed',short:''},o);
 
@@ -4456,11 +4456,12 @@ async function qgFloat(hostWin){
   const d=w.document,pl0=emFloatPal(),bg=pl0.bg,fg=pl0.fg;
   if(!d.body){d.open();d.write('<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Salin Cepat OPAL</title></head><body></body></html>');d.close()}
   d.title='Salin Cepat OPAL';
-  if(!d.getElementById('opalQgStyle')){const st=d.createElement('style');st.id='opalQgStyle';st.textContent=`*{box-sizing:border-box}body{margin:0;padding:10px;font:13px/1.35 system-ui,-apple-system,Segoe UI,sans-serif;background:${bg};color:${fg}}.qgg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.qgg button{border:0;border-radius:8px;padding:10px 8px;color:#fff;font:inherit;font-weight:600;cursor:pointer;text-align:left;min-height:40px}.qgg button:active{filter:brightness(1.15)}.qgh{font-size:12px;opacity:.65;margin-bottom:8px}.qgtop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.qgtop .qgh{margin:0}.qgset{border:1px solid rgba(128,128,128,.45);background:transparent;color:inherit;border-radius:8px;padding:5px 9px;font:12px/1 inherit;cursor:pointer;white-space:nowrap}.qgitem{display:flex;align-items:center;gap:6px;border-radius:8px;padding:8px;color:#fff;font-weight:600;min-height:40px;cursor:grab;grid-column:1/-1}.qgitem.drag{opacity:.4}.qgitem .qghandle{opacity:.7;cursor:grab}.qgitem .qglabel{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.qgitem .qgdel{flex:none;border:0;background:rgba(128,128,128,.35);color:inherit;border-radius:6px;width:22px;height:22px;cursor:pointer;font:12px/1 inherit}.qgghdr{font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;opacity:.6;margin:10px 0 4px;grid-column:1/-1}.qgghdr:first-child{margin-top:0}.qggrpin{flex:none;max-width:92px;min-width:0;border:1px solid rgba(128,128,128,.6);background:rgba(128,128,128,.2);color:inherit;border-radius:6px;padding:3px 4px;font:11px/1.2 inherit;cursor:pointer}.qgaddq{width:100%;margin-bottom:8px;padding:7px 9px;border-radius:8px;border:1px solid rgba(128,128,128,.45);background:transparent;color:inherit;font:inherit}.qgaddrow{display:flex;align-items:center;gap:8px;padding:6px 2px;cursor:pointer}.qgaddrow input{flex:none}.qgback{border:0;background:transparent;color:inherit;cursor:pointer;font:12px/1 inherit;padding:0;text-decoration:underline}`;d.head.appendChild(st)}
+  if(!d.getElementById('opalQgStyle')){const st=d.createElement('style');st.id='opalQgStyle';st.textContent=`*{box-sizing:border-box}body{margin:0;padding:10px;font:13px/1.35 system-ui,-apple-system,Segoe UI,sans-serif;background:${bg};color:${fg}}.qgg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.qgg button{border:0;border-radius:8px;padding:10px 8px;color:#fff;font:inherit;font-weight:600;cursor:pointer;text-align:left;min-height:40px}.qgg button:active{filter:brightness(1.15)}.qgh{font-size:12px;opacity:.65;margin-bottom:8px}.qgtop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.qgtop .qgh{margin:0}.qgset{border:1px solid rgba(128,128,128,.45);background:transparent;color:inherit;border-radius:8px;padding:5px 9px;font:12px/1 inherit;cursor:pointer;white-space:nowrap}.qgitem{display:flex;align-items:center;gap:6px;border-radius:8px;padding:8px;color:#fff;font-weight:600;min-height:40px;cursor:grab;grid-column:1/-1}.qgitem.drag{opacity:.4}.qgitem .qghandle{opacity:.7;cursor:grab}.qgitem .qglabel{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.qgitem .qgdel{flex:none;border:0;background:rgba(128,128,128,.35);color:inherit;border-radius:6px;width:22px;height:22px;cursor:pointer;font:12px/1 inherit}.qgghdr{font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;opacity:.6;margin:10px 0 4px;grid-column:1/-1}.qgghdr:first-child{margin-top:0}.qggrpin{flex:none;max-width:104px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1px solid rgba(128,128,128,.6);background:rgba(128,128,128,.2);color:inherit;border-radius:6px;padding:3px 6px;font:11px/1.2 inherit;cursor:pointer}.qgm{position:fixed;z-index:99999;min-width:160px;max-height:60vh;overflow-y:auto;border:1px solid rgba(128,128,128,.5);border-radius:10px;padding:4px;box-shadow:0 10px 30px rgba(0,0,0,.35);font:12px system-ui,sans-serif}.qgm button{display:block;width:100%;text-align:left;border:0;background:transparent;color:inherit;padding:7px 10px;border-radius:6px;cursor:pointer;font:inherit}.qgm button:hover{background:rgba(128,128,128,.22)}.qgaddq{width:100%;margin-bottom:8px;padding:7px 9px;border-radius:8px;border:1px solid rgba(128,128,128,.45);background:transparent;color:inherit;font:inherit}.qgaddrow{display:flex;align-items:center;gap:8px;padding:6px 2px;cursor:pointer}.qgaddrow input{flex:none}.qgback{border:0;background:transparent;color:inherit;cursor:pointer;font:12px/1 inherit;padding:0;text-decoration:underline}`;d.head.appendChild(st)}
   d.body.innerHTML='';
   const host=d.createElement('div');d.body.appendChild(host);
   let mode='view';
   function render(){
+    try{qgMenuClose()}catch(e){}
     const ids=qgL(),items=ids.map(id=>qgRes(id)).filter(Boolean);
     if(mode==='add'){
       const gs=emGroups(),notes=npL();
@@ -4481,24 +4482,37 @@ async function qgFloat(hostWin){
     const grpNames=[...EMS_G].sort((a,b)=>a.localeCompare(b,'id'));
     h+='<div class="qgg">'+clusters.map(c=>(multi?'<div class="qgghdr">'+esc(c.g||'Umum')+'</div>':'')+c.its.map(x=>{const col=grpColor(x.kind==='n'?'Catatan':(x.g!=null?EMS_G[x.g]:'')),lab=esc(x.t||'');
       if(mode==='edit'){const cg=qgGrpOf(x.id);
-        const opts='<option value=""'+(cg===''?' selected':'')+'>Umum</option>'+grpNames.map(n=>'<option value="'+esc(n)+'"'+(n===cg?' selected':'')+'>'+esc(n)+'</option>').join('');
-        return '<div class="qgitem" draggable="true" data-dragid="'+esc(x.id)+'" style="background:'+col.bg+';color:'+col.fg+'"><span class="qghandle">⠿</span><span class="qglabel">'+lab+'</span><select class="qggrpin" data-grpid="'+esc(x.id)+'">'+opts+'</select><button type="button" class="qgdel" data-delid="'+esc(x.id)+'" aria-label="Hapus">✕</button></div>';
+        return '<div class="qgitem" draggable="true" data-dragid="'+esc(x.id)+'" style="background:'+col.bg+';color:'+col.fg+'"><span class="qghandle">⠿</span><span class="qglabel">'+lab+'</span><button type="button" class="qggrpin" data-grpbtn="'+esc(x.id)+'">'+esc(cg||'Umum')+' ▾</button><button type="button" class="qgdel" data-delid="'+esc(x.id)+'" aria-label="Hapus">✕</button></div>';
       }
       return '<button type="button" style="background:'+col.bg+';color:'+col.fg+'" data-id="'+esc(x.id)+'">'+lab+'</button>';
     }).join('')).join('')+'</div>';
     host.innerHTML=h;
+  }
+  function qgMenuClose(){const m=d.getElementById('qgm');if(m)m.remove()}
+  function qgMenu(items,x,y){qgMenuClose();const pal=emFloatPal();
+    const m=d.createElement('div');m.id='qgm';m.className='qgm';m.style.background=pal.bg;m.style.color=pal.fg;
+    m.innerHTML=items.map(it=>'<button type="button" data-qgv="'+esc(it.v)+'">'+(it.on?'✓ ':'')+esc(it.l)+'</button>').join('');
+    d.body.appendChild(m);
+    const w2=m.offsetWidth,h2=m.offsetHeight,vw=w.innerWidth,vh=w.innerHeight;
+    m.style.left=Math.max(4,Math.min(x,vw-w2-4))+'px';m.style.top=Math.max(4,Math.min(y,vh-h2-4))+'px';
+    m.addEventListener('click',e=>{const b=e.target.closest('[data-qgv]');if(!b)return;const it=items.find(i=>i.v===b.dataset.qgv);if(it)it.fn();qgMenuClose()});
+    setTimeout(()=>{d.addEventListener('click',function off(e){if(e.target.closest('#qgm'))return;qgMenuClose();d.removeEventListener('click',off)});
+      d.addEventListener('keydown',function esc2(e){if(e.key==='Escape'){qgMenuClose();d.removeEventListener('keydown',esc2)}})},0);
   }
   render();
   host.addEventListener('click',async e=>{
     const mb=e.target.closest('[data-mode]');if(mb){mode=mb.dataset.mode;render();return}
     const bk=e.target.closest('[data-back]');if(bk){mode='edit';render();return}
     const dl=e.target.closest('[data-delid]');if(dl){qgToggle(dl.dataset.delid);render();return}
+    const gb=e.target.closest('[data-grpbtn]');if(gb){const id=gb.dataset.grpbtn,cg=qgGrpOf(id),r=gb.getBoundingClientRect();
+      const grpNames=[...EMS_G].sort((a,b2)=>a.localeCompare(b2,'id'));
+      const items=[{v:'',l:'Umum',on:cg==='',fn:()=>{qgSetGrp(id,'');render()}}].concat(grpNames.map(n=>({v:n,l:n,on:n===cg,fn:()=>{qgSetGrp(id,n);render()}})));
+      qgMenu(items,r.left,r.bottom+4);return}
     const b=e.target.closest('.qgg button[data-id]');if(!b||mode!=='view')return;
     const x=qgRes(b.dataset.id);if(!x)return;
     let ok=false;try{await w.navigator.clipboard.writeText(x.b);ok=true}catch(err){try{const ta=d.createElement('textarea');ta.value=x.b;d.body.appendChild(ta);ta.select();ok=d.execCommand('copy');ta.remove()}catch(e2){ok=false}}
     const t0=b.textContent;b.textContent=ok?'✔ Tersalin':'Gagal menyalin';setTimeout(()=>{b.textContent=t0},900)});
-  host.addEventListener('change',e=>{const cb=e.target.closest('[data-addid]');if(cb){qgToggle(cb.dataset.addid);return}
-    const gi=e.target.closest('[data-grpid]');if(gi){qgSetGrp(gi.dataset.grpid,gi.value);render()}});
+  host.addEventListener('change',e=>{const cb=e.target.closest('[data-addid]');if(cb){qgToggle(cb.dataset.addid)}});
   host.addEventListener('input',e=>{if(e.target.id!=='qgaddq')return;const q=e.target.value.trim().toLowerCase();
     host.querySelectorAll('.qgaddrow').forEach(l=>{l.style.display=q&&!l.dataset.q.includes(q)?'none':'flex'});
     host.querySelectorAll('.qgaddg').forEach(g=>{g.hidden=![...g.querySelectorAll('.qgaddrow')].some(l=>l.style.display!=='none')})});
