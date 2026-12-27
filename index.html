@@ -3106,7 +3106,7 @@ window.__tsOpen=openStory;
   }
 })();
 
-const SEED_REV=560; // naikkan angka ini setiap kali isi bawaan berubah, agar hasil edit lama di browser tidak menimpa versi baru
+const SEED_REV=562; // naikkan angka ini setiap kali isi bawaan berubah, agar hasil edit lama di browser tidak menimpa versi baru
 const TDK_BERLAKU=['pr-iconplay']; // produk sudah tidak berlaku: kartu tetap bisa dibaca, diberi label
 const mk=(o)=>Object.assign({group:'gangguan',status:'berlaku',trending:false,v:1,rev:SEED_REV,priority:0,updatedAt:null,updatedBy:'seed',short:''},o);
 
@@ -3313,6 +3313,9 @@ const SEED_CARDS=[
   probing:[],icrm:[],questions:[],branches:[]}),
  mk({id:'pr-pleks',group:'produk',tool:'peks',icon:'archive',order:26,code:'R7',color:'slate',title:'PL Eksisting',short:'PL Eksisting',tujuan:'Informasi produk',
   keywords:['pl eksisting','price list eksisting','pricelist eksisting','pelanggan eksisting','harga eksisting','harga pelanggan lama','harga reguler eksisting','harga hebat eksisting','upgrade harga'],
+  probing:[],icrm:[],questions:[],branches:[]}),
+ mk({id:'pr-pening',group:'produk',tool:'pening',icon:'calendar',order:32,code:'R12',color:'green',title:'Program Peningkatan Pelanggan Aktif',short:'Peningkatan Pelanggan Aktif',tujuan:'Informasi produk',rilis:'27 Desember 2026',
+  keywords:['program peningkatan pelanggan aktif','perpanjangan masa aktif','pelanggan pasif','prepaid','koreksi billing','pembayaran akhir tahun','masa aktif sampai januari'],
   probing:[],icrm:[],questions:[],branches:[]}),
  mk({id:'pb-siklus',group:'pembayaran',tool:'siklus',icon:'calendar',order:30,code:'P1',color:'cyan',title:'Siklus Tagihan',short:'Siklus Tagihan',tujuan:'Informasi tagihan',
   keywords:['siklus tagihan','prepaid','postpaid','pra pembayaran','paska pembayaran','fixed date billing','fixed date','tagihan','jatuh tempo','isolir','terisolir','telat bayar','terlambat bayar','masa tenggang','kompensasi','hard complaint','#fixeddatebilling'],
@@ -5172,7 +5175,21 @@ function viewAndop(c){
   <div class="box"><h3>Tiket self service</h3><ol class="steps"><li>Pelanggan sudah mendapat notifikasi pemeliharaan di aplikasi dan <b>tidak bisa</b> membuat tiket gangguan sendiri.</li><li>Pelanggan <b>masih bisa</b> membuat tiket keluhan sendiri.</li></ol></div>
   <div class="box"><h3>Khusus Back Office</h3><p style="margin:0">Jika tiket keluhan terkait pemeliharaan ini masuk bucket BO, langsung mutasi ke <b>Keluhan — Pemeliharaan</b>, kirim ke <b>CM Ritel Pusat</b>, <b>tanpa konfirmasi ke OB</b>.</p></div>`;
 }
+function viewPeningkatan(c){
+  const g=GROUPS[c.group]||'';
+  const rows=PA_PROG.map((p,i)=>`<div class="box${i===0?' gr':''}"><h3>${esc(p.bln)}${i===0?' <span class="pill on" style="pointer-events:none">Berlaku bulan ini</span>':''}</h3>
+    <ol class="steps">${p.syarat.map(x=>'<li>'+esc(x)+'</li>').join('')}</ol>
+    <p style="margin:10px 0 0">${esc(p.manfaat)}</p>
+    <p class="hint" style="margin-top:8px">${esc(p.koreksi)}</p>
+    <p class="hint" style="margin-top:8px">Sumber: ${esc(p.sumber)}</p>
+    <div class="tools" style="margin-top:10px"><button class="btn pri" data-a="pacopy" data-i="${i}" title="Salin syarat dan ketentuan ${esc(p.bln)}">Salin syarat ${esc(p.bln)}</button></div></div>`).join('');
+  return `<div class="head"><div><div class="titlerow">${icoTile(c,'lg')}<h1>${esc(g)} — ${esc(c.title)}</h1></div>
+    <div class="meta">Diperbarui ${esc(PA_PROG[0].sumber.split(', ').pop())} · program berganti setiap bulan, riwayat bulan sebelumnya tetap disimpan di bawah</div></div></div>
+  <div class="prio" role="note">${ic('alert',20)}<div><b>Kapan dipakai.</b> Pelanggan pasif tipe billing prepaid bertanya tentang perpanjangan masa aktif setelah melakukan pembayaran menjelang akhir bulan.</div></div>
+  ${rows}`;
+}
 function viewCardRaw(c,preview){
+  if(c.tool==='pening')return viewPeningkatan(c);
   if(c.tool==='andop')return viewAndop(c);
   if(PL_DATA[c.tool])return viewPL(c);
   if(c.tool==='pdft')return viewPdfTool(c);
@@ -5277,6 +5294,19 @@ function prText(rg){
   const L=['Price list ICONNET — '+rg.l,'Harga belum termasuk PPN dan admin kanal pembayaran (update '+PR_META.upd+') khusus bandwidth 150 Mbps gratis instalasi baik reguler dan paket hebat',''];
   PR_PKT.forEach(([k])=>{L.push(PR_LAB[k]);L.push('Biaya Instalasi: '+PR_OTC[k]);PR_SPD.forEach((sp,i)=>{if(rg[k][i]!=null)L.push('- '+sp+' Mbps: '+prRp(rg[k][i]))});L.push('')});
   return L.join('\n').trim();
+}
+// Program Peningkatan Pelanggan Aktif: array riwayat per bulan, entri terbaru di index 0.
+// Setiap bulan tambahkan entri baru di awal array; entri bulan lama JANGAN dihapus, cukup dibiarkan sebagai riwayat.
+const PA_PROG=[
+ {bln:'Desember 2026',
+  syarat:['Berlaku khusus untuk semua pelanggan pasif dengan tipe billing prepaid.','Pelanggan pada poin di atas yang melakukan pembayaran pada tanggal 22–31 Desember 2026.'],
+  manfaat:'Pelanggan mendapatkan perpanjangan masa aktif hingga 31 Januari 2027.',
+  koreksi:'Koreksi billing untuk perpanjangan masa aktif dilakukan pada tanggal 1 Januari 2027.',
+  sumber:'Management Operational, 27 Desember 2026'}
+];
+function paText(p){
+  return ['Program Peningkatan Pelanggan Aktif — '+p.bln,'','Syarat dan ketentuan:',
+    ...p.syarat.map((x,i)=>(i+1)+'. '+x),'',p.manfaat,p.koreksi].join('\n');
 }
 const PR_TPI_SHOW=false; // promo Tanjung Pinang kedaluwarsa (1-31 Okt 2025): data disimpan, panel disembunyikan. Ubah ke true untuk menampilkan lagi.
 const PR_TPI={periode:'1 sampai 31 Oktober 2025',spd:[10,20,35,50,100],
@@ -9296,6 +9326,7 @@ const H={
   prreg:t=>{S.pr.region=t.dataset.v;renderMain()},
   prcopytpi:async t=>{toast(await copyText(prTpiText())?'Tersalin ✔':'Gagal menyalin — blok teks lalu salin manual')},
   prcopy:async t=>{const rg=PR_REG.find(x=>x.id===S.pr.region)||PR_REG[0];toast(await copyText(prText(rg))?'Tersalin ✔':'Gagal menyalin — blok teks lalu salin manual')},
+  pacopy:async t=>{const p=PA_PROG[+t.dataset.i]||PA_PROG[0];toast(await copyText(paText(p))?'Tersalin ✔':'Gagal menyalin — blok teks lalu salin manual')},
   trcopy:async t=>{const o=$('#trOut');if(!o||!o.value.trim())return;if(S.tr.state==='unknown'&&!S.tr.okUnk){S.tr.okUnk=true;toast('Teks belum dikenali kamus. Periksa isinya, lalu tekan Salin sekali lagi jika yakin.');return}S.tr.unk.forEach(k=>{DB.trUnk[k]=(DB.trUnk[k]||0)+1});if(S.tr.unk.length)save();toast(await copyText(o.value.trim())?'Tersalin ✔':'Gagal menyalin — blok teks lalu salin manual')},
   trcat:t=>{S.tr.cat=+t.dataset.i;trResPaint()},
   trq:t=>{S.tr.q=t.dataset.q;const i=$('#trQ');if(i){i.value=S.tr.q;i.focus()}trResPaint()},
