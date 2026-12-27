@@ -842,7 +842,7 @@ const CONFIG={
   PINS:{agent:'0000',admin:'3333'},
   DEMO_PIN:'852963'
 };
-const GROUPS={pendaftaran:'Pendaftaran',produk:'Produk',myicon:'Aplikasi',pembayaran:'Pembayaran',perubahan:'Perubahan Layanan',setting:'Setting ONT',gangguan:'Gangguan',mitra:'Mitra'};
+const GROUPS={pendaftaran:'Pendaftaran',produk:'Produk',myicon:'MyICON+',pembayaran:'Pembayaran',perubahan:'Perubahan Layanan',setting:'Setting ONT',gangguan:'Gangguan',mitra:'Mitra'};
 const GROUPS_HIDDEN={mitra:true}; // grup disembunyikan dari menu dan beranda, kartunya tetap bisa dicari
 const ROLES={agent:'Agent',admin:'Admin'};
 const ROLE_SHORT={agent:'Agent',admin:'Admin'};
@@ -8329,7 +8329,13 @@ function dashCSS(){if(_dcss)return;_dcss=1;const st=document.createElement('styl
 .dsvg{width:100%;height:auto;color:var(--tx);display:block}.dlg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:6px}.dlg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
 .dbars{display:grid;gap:8px}.dbr{display:grid;grid-template-columns:minmax(90px,38%) 1fr auto;gap:10px;align-items:center;font-size:12.5px}.dbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dbt{height:10px;border-radius:6px;background:var(--line);overflow:hidden}.dbf{height:100%;border-radius:6px}.dbn{font-weight:700;min-width:28px;text-align:right}
-.ddn{display:flex;gap:18px;align-items:center;flex-wrap:wrap}`;document.head.appendChild(st)}
+.ddn{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.dh select{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:3px 22px 3px 8px;font-size:12px;color:var(--tx);cursor:pointer}
+.dh select:hover{border-color:var(--acc)}`;document.head.appendChild(st)}
+let _dashRangeDays=30;
+const DASH_RANGE_OPTS=[[3,'3 hari'],[7,'1 minggu'],[14,'2 minggu'],[30,'1 bulan'],[90,'3 bulan'],[180,'6 bulan'],[365,'1 tahun']];
+function dashRangeSel(){return '<select id="dashRange" aria-label="Rentang hari">'+DASH_RANGE_OPTS.map(([v,l])=>`<option value="${v}"${v===_dashRangeDays?' selected':''}>${esc(l)}</option>`).join('')+'</select>'}
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='dashRange'){_dashRangeDays=Number(e.target.value)||30;dashDecor(false)}});
 async function dashLoad(force){
   if(!FB_URL)return null;const c=S._dash;if(!force&&c&&Date.now()-c.t<90000)return c.d;
   const u=k=>FB_URL+(FB_URL.includes('?')?'&':'?')+'aksi='+k+'&k='+encodeURIComponent(FB_KEY);
@@ -8350,7 +8356,8 @@ async function dashDecor(force){
   const tr=x&&x.terakhir||null;
   let h='<div class="dash"><div class="dlast">'+dLast('Terakhir diakses OPAL',tr&&tr.akses,DC.g)+dLast('Terakhir dipakai (buka kartu)',tr&&tr.pakai,DC.b)+'</div><div class="dtiles">'+dTile(dfmt(v.today),'akses hari ini')+dTile(dfmt(u.users.today),'pengguna hari ini',DC.g)+dTile(dfmt(u.users.d7),'pengguna 7 hari')+dTile(dfmt(v.avg),'rata-rata akses/hari')+dTile(dfmt(v.total),'total akses')+dTile((ya+td)?Math.round(ya/(ya+td)*100)+'%':'—','kartu membantu',DC.g)+'</div>';
   h+='<div class="dgrid">';
-  if(x)h+=dCard('Akses harian','30 hari terakhir',dLine(x.days,[{n:'Akses',v:x.visits,c:DC.g},{n:'Pengguna unik',v:x.users,c:DC.b}]),'wide');
+  if(x){const _n=Math.min(_dashRangeDays,x.days.length),_limited=_dashRangeDays>x.days.length;
+    h+=dCard('Akses harian',dashRangeSel(),dLine(x.days.slice(-_n),[{n:'Akses',v:x.visits.slice(-_n),c:DC.g},{n:'Pengguna unik',v:x.users.slice(-_n),c:DC.b}])+(_limited?`<p class="hint" style="margin:6px 0 0">Data tersedia hanya ${x.days.length} hari, menampilkan semua yang ada.</p>`:''),'wide')}
   if(x&&x.orang&&x.orang.length){const rw=x.orang.slice(0,40).map(o=>`<tr><td>${esc(o.n)}${o.r==='Admin'?' <span class="badge mut" style="margin-left:4px">Admin</span>':''}</td><td>${esc(dJam(o.a))}<br><small class="hint" style="margin:0">${esc(dAgo(o.a))}</small></td><td>${esc(dJam(o.p))}<br><small class="hint" style="margin:0">${esc(dAgo(o.p))}</small></td></tr>`).join('');
     h+=dCard('Aktivitas terakhir per nama','terbaru di atas',`<div style="max-height:320px;overflow:auto"><table class="dtb" style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="text-align:left"><th>Nama</th><th>Terakhir diakses</th><th>Terakhir dipakai</th></tr></thead><tbody>${rw}</tbody></table></div><p class="hint" style="margin:6px 0 0">Diakses = masuk ke OPAL. Dipakai = membuka kartu. Hanya yang masuk dengan nama (sejak versi login nama). Admin diberi tanda Admin.</p>`,'wide')}
   h+=dCard('Kartu paling sering dibuka','7 hari',dBars(top,DC.g,'×'));
