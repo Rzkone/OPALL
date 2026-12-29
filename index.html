@@ -5641,7 +5641,7 @@ function tlKli(){
   const st='margin-top:6px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--tx);font:inherit;width:100%';
   const r=knSim(ch,S.kn.d);let out='<div class="hint">Simulasi tidak bisa dihitung.</div>';
   if(r){const tx=knSimTxt(ch,r);S.tlTx=tx;out='<div class="lab"><span>Salin penjelasan untuk pelanggan</span><button class="btn pri chip" data-a="tlcopy">Salin</button></div><div class="txt" style="white-space:pre-line">'+esc(tx)+'</div>'}
-  return `<div class="box"><h3>Simulasi estimasi kliring</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 12px"><div class="q" style="margin:0"><b>Kanal pembayaran</b><select data-tlk="1" style="${st}">${KN_G.map(([g,l])=>{const o=L.filter(x=>x.g===g);return o.length?'<optgroup label="'+esc(l)+'">'+o.map(x=>'<option value="'+esc(x.id)+'"'+(x.id===ch.id?' selected':'')+'>'+esc(x.n)+'</option>').join('')+'</optgroup>':''}).join('')}</select></div><div class="q" style="margin:0"><b>Tanggal bayar</b><input type="date" data-kd="1" value="${esc(S.kn.d)}" style="${st}"></div></div>${out}</div>`;
+  return `<div class="box"><h3>Simulasi estimasi kliring</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 12px"><div class="q" style="margin:0"><b>Kanal pembayaran</b><select data-tlk="1" style="${st}">${KN_G.map(([g,l])=>{const o=L.filter(x=>x.g===g);return o.length?'<optgroup label="'+esc(l)+'">'+o.map(x=>'<option value="'+esc(x.id)+'"'+(x.id===ch.id?' selected':'')+'>'+esc(x.n)+'</option>').join('')+'</optgroup>':''}).join('')}</select></div><div class="q" style="margin:0"><b>Tanggal bayar</b><input type="date" lang="id-ID" data-kd="1" value="${esc(S.kn.d)}" style="${st}"></div></div>${out}</div>`;
 }
 const TL_TAB=[['pro','Prorata upgrade'],['kli','Simulasi kliring'],['rel','Estimasi relokasi']];
 function tlHTML(m){
@@ -5680,7 +5680,7 @@ function viewKanal(c){
   const sum=KN_G.map(([id,l])=>{const r=KN.filter(x=>x.g===id).map(x=>'<tr><td>'+esc(x.n)+'</td><td>'+(x.e?esc(x.e):'—')+'</td><td>'+(x.f?x.f.map(([a,v])=>esc(v)).join(' / '):'—')+'</td></tr>').join('');return '<tr><td colspan="3"><b>'+esc(l)+'</b></td></tr>'+r}).join('');
   let sim='';
   {const r=knSim(ch,S.kn.d);
-   const inp=`<div class="q" style="margin:0 0 12px"><b>Tanggal pelanggan membayar</b><input type="date" id="knDate" data-kd="1" value="${esc(S.kn.d)}" style="margin-top:6px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--tx);font:inherit"></div>`;
+   const inp=`<div class="q" style="margin:0 0 12px"><b>Tanggal pelanggan membayar</b><input type="date" lang="id-ID" id="knDate" data-kd="1" value="${esc(S.kn.d)}" style="margin-top:6px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--tx);font:inherit"></div>`;
    if(!r)sim=`<div class="box"><h3>Simulasi estimasi kliring</h3>${inp}<div class="hint">Estimasi kliring kanal ini belum tersedia di tabel kanal, jadi simulasi tidak bisa dihitung.</div></div>`;
    else{
     const u=r.kal?'hari kalender':'hari kerja';
@@ -6459,7 +6459,7 @@ function plProrata(){
 function plSim(){
   const iso=S.pl.d||(S.pl.d=knISO(new Date()));
   const r=knSim({e:'10 hari kerja',u:'HK'},iso);
-  const inp=`<div class="q" style="margin:0 0 12px"><b>Tanggal email persetujuan (ID Rxxxxx) diterima</b><input type="date" data-pl="1" value="${esc(iso)}" style="margin-top:6px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--tx);font:inherit"></div>`;
+  const inp=`<div class="q" style="margin:0 0 12px"><b>Tanggal email persetujuan (ID Rxxxxx) diterima</b><input type="date" lang="id-ID" data-pl="1" value="${esc(iso)}" style="margin-top:6px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--tx);font:inherit"></div>`;
   if(!r)return `<div class="box"><h3>Simulasi estimasi SLA relokasi</h3>${inp}<div class="hint">Tanggal tidak valid.</div></div>`;
   const rows=[['Tanggal mulai',esc(knFmt(r.pay))],['Estimasi selesai','Paling lambat '+esc(knFmt(r.a))+' <span class="hint">(maksimal 10 hari kerja)</span>']];
   const hol=[...new Set(r.skipped.map(x=>knFmt(x)+' — '+knHM()[knISO(x)]))];
@@ -7993,7 +7993,7 @@ function ovModal(m){
   if(m.type==='ovcard'){const x=ovCardC(c)||{};
     return `<div class="modal sm f"><h2>Pengaturan kartu</h2><p class="hint" style="margin:0 0 8px">${esc(c.title)}. Berlaku langsung untuk semua agent.</p>
     <label class="ck"><input type="checkbox" id="ocOff" ${x.off?'checked':''}> Nonaktifkan kartu (disembunyikan dari agent, admin tetap melihat)</label>
-    <div class="frmrow"><div><label for="ocF">Tampil mulai</label><input id="ocF" type="date" value="${esc(x.from||'')}"></div><div><label for="ocT">Tampil sampai</label><input id="ocT" type="date" value="${esc(x.to||'')}"></div></div>
+    <div class="frmrow"><div><label for="ocF">Tampil mulai</label><input id="ocF" type="date" lang="id-ID" value="${esc(x.from||'')}"></div><div><label for="ocT">Tampil sampai</label><input id="ocT" type="date" lang="id-ID" value="${esc(x.to||'')}"></div></div>
     <label for="ocO">Urutan di menu (angka kecil tampil lebih dulu, kosong = bawaan)</label><input id="ocO" type="number" min="1" max="999" value="${x.ord!=null&&x.ord!==''?esc(x.ord):''}">
     <label class="ck"><input type="checkbox" id="ocB" ${x.badge?'checked':''}> Tandai "Baru diperbarui" selama 14 hari</label>
     <label for="ocBt">Catatan perubahan (tampil di atas kartu)</label><input id="ocBt" maxlength="160" value="${esc(x.bt||'')}" placeholder="Contoh: biaya relokasi diperbarui">
@@ -8008,7 +8008,7 @@ function ovModal(m){
   <label for="ovH">Judul panel</label><input id="ovH" maxlength="120" value="${esc(m.h||'')}" ${m.built&&!m.canTitle?'':''}>
   <label for="ovN">Catatan di bawah judul (opsional)</label><input id="ovN" maxlength="240" value="${esc(m.note||'')}">
   <label for="ovT">Isi panel</label><textarea id="ovT" rows="7" placeholder="Satu butir per baris. Awali dengan 1. 2. 3. untuk daftar bernomor, atau tanda - untuk poin. Baris biasa menjadi paragraf. Tulis xxxxxx untuk bagian yang harus diganti. **tebal** untuk menebalkan.">${esc(m.txt||'')}</textarea>
-  <div class="frmrow"><div><label for="ovF">Tampil mulai (opsional)</label><input id="ovF" type="date" value="${esc(m.from||'')}"></div><div><label for="ovTo">Tampil sampai (opsional)</label><input id="ovTo" type="date" value="${esc(m.to||'')}"></div></div>
+  <div class="frmrow"><div><label for="ovF">Tampil mulai (opsional)</label><input id="ovF" type="date" lang="id-ID" value="${esc(m.from||'')}"></div><div><label for="ovTo">Tampil sampai (opsional)</label><input id="ovTo" type="date" lang="id-ID" value="${esc(m.to||'')}"></div></div>
   <label>Tampil di kondisi</label><div class="ovsc-l">${ckb}</div><p class="hint" id="ovErr" style="color:var(--bad)"></p>
   <div class="foot"><button class="btn" data-a="mclose">Batal</button><button class="btn pri" data-a="ovsave">Simpan ke draf</button></div></div>`}
 
@@ -9551,9 +9551,9 @@ function holUI(){
   const ys=[...new Set(list.map(h=>String(h.d).slice(0,4)))];const cy=String(new Date(Date.now()+7*36e5).getUTCFullYear());
   const yr=S.holYear||(ys.includes(cy)?cy:'all');
   const shown=yr==='all'?list:list.filter(h=>String(h.d).startsWith(yr));
-  return `<form id="holAddForm" onsubmit="return false" class="holadd"><div><label>Tanggal</label><input type="date" id="hdNew"></div><div><label>Nama libur / cuti bersama</label><input id="hnNew" placeholder="mis. Hari Raya Waisak" maxlength="80"></div><button type="button" class="btn pri" data-a="holadd">Tambah</button></form>
+  return `<form id="holAddForm" onsubmit="return false" class="holadd"><div><label>Tanggal</label><input type="date" lang="id-ID" id="hdNew"></div><div><label>Nama libur / cuti bersama</label><input id="hnNew" placeholder="mis. Hari Raya Waisak" maxlength="80"></div><button type="button" class="btn pri" data-a="holadd">Tambah</button></form>
   <div class="holbar"><label for="holYr">Tahun</label><select id="holYr" data-hy="1"><option value="all"${yr==='all'?' selected':''}>Semua</option>${ys.map(y=>`<option value="${y}"${yr===y?' selected':''}>${y}</option>`).join('')}</select><span class="hint">${shown.length} tanggal</span></div>
-  <div class="hollist">${shown.length?shown.map(h=>S.holEdit===h.d?`<div class="holrow ed"><input type="date" id="hdEd" value="${esc(h.d)}"><input id="hnEd" value="${esc(h.n)}" maxlength="80"><div class="acts"><button class="btn pri" data-a="holupd" data-d="${esc(h.d)}">Simpan</button><button class="btn" data-a="holcancel">Batal</button></div></div>`:`<div class="holrow"><div class="hd">${esc(holFmt(h.d))}</div><div class="hn">${esc(h.n)}</div><div class="acts"><button class="btn" data-a="holedit" data-d="${esc(h.d)}">Edit</button><button class="btn bad" data-a="holdel" data-d="${esc(h.d)}">Hapus</button></div></div>`).join(''):'<p class="hint" style="padding:12px">Belum ada tanggal pada tahun ini.</p>'}</div>`;
+  <div class="hollist">${shown.length?shown.map(h=>S.holEdit===h.d?`<div class="holrow ed"><input type="date" lang="id-ID" id="hdEd" value="${esc(h.d)}"><input id="hnEd" value="${esc(h.n)}" maxlength="80"><div class="acts"><button class="btn pri" data-a="holupd" data-d="${esc(h.d)}">Simpan</button><button class="btn" data-a="holcancel">Batal</button></div></div>`:`<div class="holrow"><div class="hd">${esc(holFmt(h.d))}</div><div class="hn">${esc(h.n)}</div><div class="acts"><button class="btn" data-a="holedit" data-d="${esc(h.d)}">Edit</button><button class="btn bad" data-a="holdel" data-d="${esc(h.d)}">Hapus</button></div></div>`).join(''):'<p class="hint" style="padding:12px">Belum ada tanggal pada tahun ini.</p>'}</div>`;
 }
 function holCommit(list,act,msg){list.sort((a,b)=>String(a.d).localeCompare(String(b.d)));DB.holidays=list;DB.holAt=Date.now();knHolReset();logAct(act,msg);save();renderMain();toast(msg)}
 const ctShiftOpts=sel=>`<option value="">Tanpa shift (selalu tampil)</option>`+Object.keys(SHIFTS).map(k=>`<option value="${k}"${sel===k?' selected':''}>${k} (${SHIFTS[k][0].replace(':','.')}–${SHIFTS[k][1].replace(':','.')})</option>`).join('');
