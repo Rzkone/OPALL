@@ -5576,7 +5576,7 @@ function viewSiklus(c){
     <div class="trw" role="note" style="margin:0 0 12px"><b>Internal — jangan ditawarkan ke pelanggan.</b> Kompensasi hanya diberikan kepada pelanggan prepaid, jika pelanggan sangat keberatan. Besarannya sesuai kebijakan SBU masing-masing.</div>
     <div class="subt">Patokan hard complaint</div>${'<ul class="steps">'+SG_HC.kriteria.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>'}
     <div class="subt" style="margin-top:12px">Langkah CSO</div>${ol(SG_HC.langkah)}
-    ${tkHTML(tk('Keluhan — Billing','Collection SBU'))}
+    ${tkHTML(tk('Keluhan — Billing','Billing Ritel Pusat'))}
     ${cp('Kalimat untuk pelanggan',SG_HC.kal)}
     ${cp('Deskripsi pertama',SG_HC.d1)}
     ${cp('Deskripsi kedua',SG_HC.d2)}</div>`
@@ -5699,8 +5699,8 @@ function viewKanal(c){
   ${top}${steps}${sim}${ring}`;
 }
 
-const KD=[{"id": "tidak", "n": "Tidak bisa bayar", "ciri": "Pelanggan tidak bisa melakukan pembayaran.", "steps": ["Tanyakan metode pembayaran yang dipakai dan sejak kapan kendala terjadi.", "Edukasi pelanggan memakai metode bayar lain.", "Edukasi pelanggan mengirim foto kendala bayar pada Live Chat MyICON+.", "Jika kendala tetap ada, buat tiket."], "tiket": [{"k": "Keluhan — Billing", "t": "Billing Ritel Pusat"}], "d1": "Pelanggan kendala pembayaran sejak xxxxxx.", "d2": "Pelanggan menggunakan metode xxxxxx, mohon dibantu pengecekannya.\n- Sudah edukasi menggunakan metode bayar lain\n- Sudah edukasi kirim foto kendala bayar pada Live Chat MyICON+\n- Nomor alternatif: 08xxxxx"}, {"id": "tunggu", "n": "Belum melewati estimasi kliring", "ciri": "ICRM+ belum lunas, tetapi pembayaran belum melewati estimasi kliring (SLA). Berlaku baik transaksinya sudah ada di Thorpay maupun belum.", "steps": ["Cek Thorpay.", "Pastikan estimasi kliring belum terlewati.", "Edukasi pelanggan untuk menunggu sesuai estimasi kliring.", "Buat tiket Informasi Billing, ditutup Closed by CSO."], "tiket": [{"k": "Informasi — Billing", "t": "Closed by CSO", "m": "tutup"}], "d1": "Pelanggan menanyakan pembayaran yang belum lunas, masih dalam estimasi kliring. Sudah diedukasi untuk menunggu.", "d2": ""}, {"id": "belum", "n": "Melewati estimasi kliring", "ciri": "Transaksi tidak ada di Thorpay dan ICRM+ belum lunas. Pelanggan punya bukti pembayaran yang sah, estimasi kliring (SLA) sudah terlewati, dan tidak ada reversal dana.", "steps": ["Pastikan ada bukti pembayaran yang sah.", "Cek Thorpay: transaksi tidak ditemukan.", "Hitung estimasi kliring kanal tersebut lewat simulasi di Kanal Pembayaran, dan pastikan sudah terlewati.", "Pastikan tidak ada reversal dana (dana kembali).", "Edukasi pelanggan mengirim foto bukti pembayaran melalui Live Chat MyICON+.", "Buat tiket ke ICONDIGI untuk cek status transaksi."], "tiket": [{"k": "Keluhan — Billing", "t": "ICONDIGI"}], "d1": "Pelanggan kendala pembayaran sejak xxxxxx.", "d2": "Pelanggan melakukan pembayaran menggunakan metode xxxxxx, pada tanggal xxxxxx. Transaksi tidak ditemukan di Thorpay, ICRM+ belum lunas, sudah melewati estimasi kliring dan tidak ada reversal dana. Mohon dibantu pengecekan status transaksinya.\n- Sudah edukasi kirim foto bukti pembayaran pada Live Chat MyICON+\n- Nomor alternatif: 08xxxxx"}, {"id": "mtn", "n": "Pemeliharaan sistem kanal pembayaran", "ciri": "Pelanggan tidak bisa membayar karena kanal pembayaran sedang pemeliharaan sistem. Terjadi setiap pergantian hari, dan khusus BCA setiap pukul 20.55 sampai 00.15 WIB.", "steps": ["Pilih kanal pembayaran yang dipakai pelanggan.", "Ikuti urutan tiket dan edukasi sesuai kanal."], "tiket": [{"k": "Keluhan — Billing", "t": "Billing Ritel Pusat"}], "d1": "", "d2": ""}, {"id": "icrm", "n": "Sudah bayar, ada di Thorpay, ICRM+ belum lunas", "ciri": "Transaksi ada di Thorpay, sudah melebihi SLA, tetapi billing di ICRM+ belum lunas.", "steps": ["Pastikan ada bukti transaksi pembayaran.", "Cek Thorpay: transaksi ditemukan.", "Pastikan sudah melebihi SLA.", "Cek ICRM+: billing belum lunas.", "Buat tiket ke Billing Ritel Pusat untuk flagging lunas."], "tiket": [{"k": "Keluhan — Billing", "t": "Billing Ritel Pusat"}], "d1": "Pelanggan sudah melakukan pembayaran namun internetnya masih mengalami kendala.", "d2": "Transaksi pelanggan sudah ada di Thorpay dan sudah melebihi SLA, namun pada ICRM+ belum lunas. Mohon dibantu flagging lunas pada ICRM+, terima kasih.\nNomor alternatif: 08xxxxx"}, {"id": "isolir", "n": "Billing ICRM+ lunas, status layanan isolir", "ciri": "Pelanggan sudah membayar dan billing di ICRM+ sudah lunas, tetapi status layanan di ICRM+ masih isolir.", "steps": ["Cek billing ICRM+: sudah lunas.", "Cek status layanan ICRM+: masih isolir.", "CSO open isolir melalui ICRM+.", "Lihat hasilnya, lalu buat tiket sesuai hasil open isolir."], "hasil": {"ok": {"n": "Open isolir berhasil", "tiket": [{"k": "Keluhan — Isolir", "t": "Closed by CSO", "m": "tutup"}], "d": ["Pelanggan sudah melakukan pembayaran namun internetnya masih mengalami kendala. Pada billing ICRM+ sudah lunas namun masih terisolir, CSO bantu open isolir berhasil."]}, "gagal": {"n": "Open isolir tidak berhasil", "tiket": [{"k": "Keluhan — Isolir", "t": "CM Ritel Pusat"}], "d": ["Pelanggan sudah melakukan pembayaran namun internetnya masih mengalami kendala.", "Pada billing ICRM+ sudah lunas namun status layanan masih terisolir, CSO bantu open isolir namun tidak berhasil, mohon dibantu open isolir pelanggan tersebut, terima kasih.\nNomor alternatif: 08xxxxx"]}}}];
-const KD_TB=[["Ada", "Sudah lewat", "Belum lunas", "Keluhan — Billing ke Billing Ritel Pusat (flagging lunas)"], ["Ada", "Belum lewat", "Belum lunas", "Edukasi menunggu, Informasi — Billing Closed by CSO"], ["Tidak ada", "Sudah lewat, tidak ada reversal", "Belum lunas", "Keluhan — Billing ke ICONDIGI (cek status transaksi)"], ["Tidak ada", "Belum lewat, belum cek reversal", "Belum lunas", "Edukasi, Informasi — Billing Closed by CSO"]];
+const KD=[{"id": "tidak", "n": "Tidak bisa bayar", "ciri": "Pelanggan tidak bisa melakukan pembayaran.", "steps": ["Tanyakan metode pembayaran yang dipakai dan sejak kapan kendala terjadi.", "Edukasi pelanggan memakai metode bayar lain.", "Edukasi pelanggan mengirim foto kendala bayar pada Live Chat MyICON+.", "Jika kendala tetap ada, buat tiket."], "tiket": [{"k": "Keluhan — Billing", "t": "Billing Ritel Pusat"}], "d1": "Pelanggan kendala pembayaran sejak xxxxxx.", "d2": "Pelanggan menggunakan metode xxxxxx, mohon dibantu pengecekannya.\n- Sudah edukasi menggunakan metode bayar lain\n- Sudah edukasi kirim foto kendala bayar pada Live Chat MyICON+\n- Nomor alternatif: 08xxxxx"}, {"id": "tunggu", "n": "Belum melewati estimasi kliring", "ciri": "ICRM+ belum lunas, tetapi pembayaran belum melewati estimasi kliring (SLA). Berlaku baik transaksinya sudah ada di Thorpay maupun belum.", "steps": ["Cek Thorpay.", "Pastikan estimasi kliring belum terlewati.", "Edukasi pelanggan untuk menunggu sesuai estimasi kliring.", "Buat tiket Informasi Billing, ditutup Closed by CSO."], "tiket": [{"k": "Informasi — Billing", "t": "Closed by CSO", "m": "tutup"}], "d1": "Pelanggan menanyakan pembayaran yang belum lunas, masih dalam estimasi kliring. Sudah diedukasi untuk menunggu.", "d2": ""}, {"id": "belum", "n": "Melewati estimasi kliring", "ciri": "Transaksi tidak ada di Thorpay dan ICRM+ belum lunas. Pelanggan punya bukti pembayaran yang sah, estimasi kliring (SLA) sudah terlewati, dan tidak ada reversal dana.", "steps": ["Pastikan ada bukti pembayaran yang sah.", "Cek Thorpay: transaksi tidak ditemukan.", "Hitung estimasi kliring kanal tersebut lewat simulasi di Kanal Pembayaran, dan pastikan sudah terlewati.", "Pastikan tidak ada reversal dana (dana kembali).", "Edukasi pelanggan mengirim foto bukti pembayaran melalui Live Chat MyICON+.", "Buat tiket ke Billing Ritel Pusat untuk cek status transaksi."], "tiket": [{"k": "Keluhan — Billing", "t": "Billing Ritel Pusat"}], "d1": "Pelanggan kendala pembayaran sejak xxxxxx.", "d2": "Pelanggan melakukan pembayaran menggunakan metode xxxxxx, pada tanggal xxxxxx. Transaksi tidak ditemukan di Thorpay, ICRM+ belum lunas, sudah melewati estimasi kliring dan tidak ada reversal dana. Mohon dibantu pengecekan status transaksinya.\n- Sudah edukasi kirim foto bukti pembayaran pada Live Chat MyICON+\n- Nomor alternatif: 08xxxxx"}, {"id": "mtn", "n": "Pemeliharaan sistem kanal pembayaran", "ciri": "Pelanggan tidak bisa membayar karena kanal pembayaran sedang pemeliharaan sistem. Terjadi setiap pergantian hari, dan khusus BCA setiap pukul 20.55 sampai 00.15 WIB.", "steps": ["Pilih kanal pembayaran yang dipakai pelanggan.", "Ikuti urutan tiket dan edukasi sesuai kanal."], "tiket": [{"k": "Keluhan — Billing", "t": "Billing Ritel Pusat"}], "d1": "", "d2": ""}, {"id": "icrm", "n": "Sudah bayar, ada di Thorpay, ICRM+ belum lunas", "ciri": "Transaksi ada di Thorpay, sudah melebihi SLA, tetapi billing di ICRM+ belum lunas.", "steps": ["Pastikan ada bukti transaksi pembayaran.", "Cek Thorpay: transaksi ditemukan.", "Pastikan sudah melebihi SLA.", "Cek ICRM+: billing belum lunas.", "Buat tiket ke Billing Ritel Pusat untuk flagging lunas."], "tiket": [{"k": "Keluhan — Billing", "t": "Billing Ritel Pusat"}], "d1": "Pelanggan sudah melakukan pembayaran namun internetnya masih mengalami kendala.", "d2": "Transaksi pelanggan sudah ada di Thorpay dan sudah melebihi SLA, namun pada ICRM+ belum lunas. Mohon dibantu flagging lunas pada ICRM+, terima kasih.\nNomor alternatif: 08xxxxx"}, {"id": "isolir", "n": "Billing ICRM+ lunas, status layanan isolir", "ciri": "Pelanggan sudah membayar dan billing di ICRM+ sudah lunas, tetapi status layanan di ICRM+ masih isolir.", "steps": ["Cek billing ICRM+: sudah lunas.", "Cek status layanan ICRM+: masih isolir.", "CSO open isolir melalui ICRM+.", "Lihat hasilnya, lalu buat tiket sesuai hasil open isolir."], "hasil": {"ok": {"n": "Open isolir berhasil", "tiket": [{"k": "Keluhan — Isolir", "t": "Closed by CSO", "m": "tutup"}], "d": ["Pelanggan sudah melakukan pembayaran namun internetnya masih mengalami kendala. Pada billing ICRM+ sudah lunas namun masih terisolir, CSO bantu open isolir berhasil."]}, "gagal": {"n": "Open isolir tidak berhasil", "tiket": [{"k": "Keluhan — Isolir", "t": "CM Ritel Pusat"}], "d": ["Pelanggan sudah melakukan pembayaran namun internetnya masih mengalami kendala.", "Pada billing ICRM+ sudah lunas namun status layanan masih terisolir, CSO bantu open isolir namun tidak berhasil, mohon dibantu open isolir pelanggan tersebut, terima kasih.\nNomor alternatif: 08xxxxx"]}}}];
+const KD_TB=[["Ada", "Sudah lewat", "Belum lunas", "Keluhan — Billing ke Billing Ritel Pusat (flagging lunas)"], ["Ada", "Belum lewat", "Belum lunas", "Edukasi menunggu, Informasi — Billing Closed by CSO"], ["Tidak ada", "Sudah lewat, tidak ada reversal", "Belum lunas", "Keluhan — Billing ke Billing Ritel Pusat (cek status transaksi)"], ["Tidak ada", "Belum lewat, belum cek reversal", "Belum lunas", "Edukasi, Informasi — Billing Closed by CSO"]];
 const KD_BCA='Mohon maaf Bapak/Ibu, mulai 25 November 2026 pembayaran tagihan melalui BCA tidak dapat digunakan setiap pukul 20.55 sampai 00.15 WIB karena pemeliharaan sistem. Mohon melakukan pembayaran di luar jam tersebut atau menggunakan kanal pembayaran lain. Terima kasih.';
 const KD_MTN=['Pelanggan kendala pembayaran xxxxxx.','Pelanggan sudah diedukasi bahwa kendala pembayaran bisa terjadi karena adanya pemeliharaan sistem.'];
 function viewKendala(c){
@@ -8042,6 +8042,7 @@ function viewAdmin(){
   return `<div class="head"><div><h1>Kelola OPAL</h1><div class="meta">Khusus Koordinator / Admin</div></div></div>
   <div class="box f"><h3>Roster Agent (untuk login)</h3><p class="hint" style="margin-top:0">Nama lengkap ditulis sama seperti di formulir eskal dan mutasi. Nama panggilan tampil di dropdown peran pojok kanan atas dan di chat. Kalau panggilan dikosongkan, dipakai nama pendek otomatis. Perubahan tersimpan di browser ini saja. Pilihan di formulir Google tetap mengikuti formulirnya sendiri.</p>${agUI()}</div>
   <div class="box f"><h3>Kontak On-Duty (tampil di header untuk semua peran)</h3><p class="hint" style="margin-top:0">Tambahkan kontak, lalu kontak masuk ke daftar di bawah dan bisa diedit atau dihapus. Kontak bertanda <b>Tampil 24 jam</b> (Desk Control dan Team Support) selalu tampil tanpa shift dan tanpa break. Kontak lain hanya tampil selama jam shift-nya berjalan (WIB), isi shift-nya setiap hari di Jadwal hari ini. Jenis <b>Team Support</b> dipakai CSO untuk kendala teknis operasional.</p>${ctUI()}</div>
+  <div class="box f"><h3>Jadwal Bulanan Agent (dari foto)</h3><p class="hint" style="margin-top:0">Unggah foto jadwal shift bulanan, lalu klik <b>Baca otomatis dari foto</b> untuk mencoba mengisi sel lewat OCR di browser (gratis, tanpa server tambahan) — hasilnya belum tentu 100% benar, periksa dan betulkan dulu sebelum <b>Simpan</b>. Kalau tidak mau pakai OCR, isi sel manual saja sambil lihat fotonya. Tersimpan di browser ini saja.</p>${jadwalUI()}</div>
   <div class="box f"><h3>Daftar tanggal merah dan cuti bersama (dipakai simulasi estimasi kliring)</h3>
    <p class="hint" style="margin-top:0">Sumber aktif: ${esc(knHolSrc())}.${DB.holAt?' Terakhir diubah '+esc(fmt(DB.holAt))+'.':''} Simulasi melewati Sabtu, Minggu, dan tanggal di daftar ini.</p>
    ${holUI()}
@@ -8336,6 +8337,11 @@ let _dashRangeDays=30;
 const DASH_RANGE_OPTS=[[3,'3 hari'],[7,'1 minggu'],[14,'2 minggu'],[30,'1 bulan'],[90,'3 bulan'],[180,'6 bulan'],[365,'1 tahun']];
 function dashRangeSel(){return '<select id="dashRange" aria-label="Rentang hari">'+DASH_RANGE_OPTS.map(([v,l])=>`<option value="${v}"${v===_dashRangeDays?' selected':''}>${esc(l)}</option>`).join('')+'</select>'}
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='dashRange'){_dashRangeDays=Number(e.target.value)||30;dashDecor(false)}});
+document.addEventListener('change',e=>{
+  if(e.target&&e.target.id==='jYM'){S.jadwalYM=e.target.value;S.jadwalImg=null;renderMain();return}
+  if(e.target&&e.target.id==='jFile'){const f=e.target.files&&e.target.files[0];if(!f)return;
+    const rd=new FileReader();rd.onload=()=>{S.jadwalImg=rd.result;renderMain()};rd.readAsDataURL(f)}
+});
 async function dashLoad(force){
   if(!FB_URL)return null;const c=S._dash;if(!force&&c&&Date.now()-c.t<90000)return c.d;
   const u=k=>FB_URL+(FB_URL.includes('?')?'&':'?')+'aksi='+k+'&k='+encodeURIComponent(FB_KEY);
@@ -9516,6 +9522,27 @@ const H={
     if(S.navOpen)Object.keys(GROUPS).forEach(g=>S.open[g]=false);
     renderNav();
     if(S.navOpen)requestAnimationFrame(()=>{const sd=$('#side');if(sd)sd.scrollIntoView({behavior:'smooth',block:'start'})});
+  },
+  jimgclear:()=>{S.jadwalImg=null;S.jadwalOcrBusy=false;renderMain()},
+  jocr:async()=>{
+    if(!S.jadwalImg||S.jadwalOcrBusy)return;S.jadwalOcrBusy=true;
+    const msg=document.getElementById('jOcrMsg');if(msg)msg.textContent='Memuat mesin OCR…';
+    try{
+      await jLoadTesseract();
+      if(msg)msg.textContent='Membaca foto, bisa 10–30 detik…';
+      const big=await jUpscale(S.jadwalImg,3);
+      const {data}=await Tesseract.recognize(big,'eng');
+      const n=jFillFromOcr(data.words||[]);
+      if(msg)msg.textContent=n?`Berhasil mengisi ${n} sel. Periksa dan betulkan sel yang salah baca sebelum menyimpan.`:'Tidak ada sel terbaca. Isi manual di bawah.';
+    }catch(e){if(msg)msg.textContent='Gagal membaca foto: '+(e&&e.message||e)}
+    S.jadwalOcrBusy=false;renderMain()
+  },
+  jsave:()=>{
+    const ym=S.jadwalYM||wibNow().date.slice(0,7);
+    DB.jadwalBulanan=DB.jadwalBulanan||{};const m=DB.jadwalBulanan[ym]=DB.jadwalBulanan[ym]||{};
+    document.querySelectorAll('.jCell').forEach(sel=>{const n=sel.dataset.n,d=sel.dataset.d,v=sel.value;
+      m[n]=m[n]||{};if(v)m[n][d]=v;else delete m[n][d]});
+    logAct('jadwal-bulanan','Jadwal '+ym+' disimpan');save();toast('Jadwal bulan '+ym+' disimpan')
   }
 };
 const holFmt=d=>{try{return new Date(d+'T00:00:00Z').toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})}catch(e){return d}};
@@ -9538,6 +9565,67 @@ function schedUI(){
   const grp=KINDS.map(([k,nm])=>{const g=all.filter(c=>kindOf(c)===k);if(!g.length)return '';
     return `<div class="pgh">${nm}</div>`+g.map(c=>`<div class="ctrow sch"><div><b>${esc(c.label)}</b><br><small class="hint">${c.wa?esc(c.wa):'belum ada nomor'}</small></div><div><select class="schS" data-id="${esc(c.id)}" data-last="${esc(c.shift||'')}" aria-label="Shift ${esc(c.label)}">${shOpts(c.date===n.date?(c.shift||''):'')}</select></div></div>`).join('')}).join('');
   return `<div class="holbar"><b>Jadwal hari ini: ${esc(dl)}</b></div><p class="hint" style="margin:0 0 8px">Pilih shift tiap orang. Yang dibiarkan Libur tidak tampil di header. Besok semua otomatis Libur sampai jadwal diisi lagi.</p>${grp||'<p class="hint">Belum ada nama di roster.</p>'}<div class="acts" style="margin:10px 0 4px"><button class="btn" data-a="schlast">Isi dari jadwal terakhir</button><button class="btn pri" data-a="schsave">Simpan jadwal hari ini</button></div>`;
+}
+/* ---- Jadwal bulanan dari foto: opsi 1 (isi/koreksi manual) + opsi 2 (baca otomatis OCR, beta) ---- */
+const J_CODES=Object.keys(SHIFTS);
+const jOpts=sel=>`<option value="">Libur</option>`+J_CODES.map(k=>`<option value="${k}"${sel===k?' selected':''}>${k} (${SHIFTS[k][0].replace(':','.')}–${SHIFTS[k][1].replace(':','.')})</option>`).join('')+`<option value="CUTI"${sel==='CUTI'?' selected':''}>Cuti</option>`;
+const jDaysInMonth=ym=>{const[y,m]=ym.split('-').map(Number);return new Date(y,m,0).getDate()};
+function jUpscale(dataUrl,f){
+  return new Promise(res=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=img.width*f;c.height=img.height*f;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(img,0,0,c.width,c.height);res(c.toDataURL('image/png'))};img.onerror=()=>res(dataUrl);img.src=dataUrl})
+}
+function jLoadTesseract(){
+  if(window.Tesseract)return Promise.resolve();
+  if(!jLoadTesseract._p)jLoadTesseract._p=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';s.onload=res;s.onerror=()=>rej(new Error('CDN tidak terjangkau'));document.head.appendChild(s)});
+  return jLoadTesseract._p;
+}
+/* Mengisi grid dari hasil OCR: nama baris dicocokkan ke roster (fuzzy longest-common-run per kata),
+   kode sel (X, A–P, CUTI) dikelompokkan ke kolom tanggal lewat posisi X dibagi rata — bukan indeks
+   urutan token — supaya token yang gagal terbaca tidak menggeser tanggal setelahnya.
+   shortcut: pencocokan baris/kolom berbasis heuristik posisi, bukan deteksi tabel asli; selalu perlu
+   dikoreksi manual, upgrade ke deteksi garis tabel kalau akurasi kurang. */
+function jFillFromOcr(words){
+  const ym=S.jadwalYM||wibNow().date.slice(0,7),nd=jDaysInMonth(ym),names=AG_NAMES();
+  if(!words.length||!names.length)return 0;
+  const W=words.filter(w=>w.text&&w.text.trim()&&w.bbox);
+  const maxX=Math.max(...W.map(w=>w.bbox.x1));
+  const nameColRight=maxX*0.16;
+  const nameW=W.filter(w=>w.bbox.x0<nameColRight),codeW=W.filter(w=>w.bbox.x0>=nameColRight&&/^(X|[A-P]|CUTI)$/i.test(w.text.trim()));
+  if(!nameW.length||!codeW.length)return 0;
+  const byY=a=>a.slice().sort((p,q)=>(p.bbox.y0+p.bbox.y1)-(q.bbox.y0+q.bbox.y1));
+  const rowH=(()=>{const ys=byY(nameW).map(w=>(w.bbox.y0+w.bbox.y1)/2);let g=[];for(let i=1;i<ys.length;i++)g.push(ys[i]-ys[i-1]);g=g.filter(x=>x>4).sort((a,b)=>a-b);return g.length?g[Math.floor(g.length/2)]:24})();
+  const rows=[];byY(nameW).forEach(w=>{const yc=(w.bbox.y0+w.bbox.y1)/2;let r=rows.find(r=>Math.abs(r.yc-yc)<rowH*0.6);if(!r){r={yc,txt:[]};rows.push(r)}r.txt.push(w.text)});
+  rows.forEach(r=>{
+    const t=r.txt.join(' ').toUpperCase().replace(/[^A-Z\s]/g,' ').replace(/\s+/g,' ').trim();
+    r.name=names.find(n=>{const parts=n.split(/\s+/).filter(p=>p.length>2);const hit=parts.filter(p=>t.includes(p)).length;return hit>=Math.max(1,Math.ceil(parts.length*0.5))})
+  });
+  const minCx=Math.min(...codeW.map(w=>(w.bbox.x0+w.bbox.x1)/2)),maxCx=Math.max(...codeW.map(w=>(w.bbox.x0+w.bbox.x1)/2)),span=Math.max(1,maxCx-minCx);
+  let n=0;
+  DB.jadwalBulanan=DB.jadwalBulanan||{};const m=DB.jadwalBulanan[ym]=DB.jadwalBulanan[ym]||{};
+  codeW.forEach(w=>{
+    const yc=(w.bbox.y0+w.bbox.y1)/2,row=rows.find(r=>Math.abs(r.yc-yc)<rowH*0.6);if(!row||!row.name)return;
+    const xc=(w.bbox.x0+w.bbox.x1)/2,day=Math.min(nd,Math.max(1,Math.round((xc-minCx)/span*(nd-1))+1));
+    const code=w.text.trim().toUpperCase();const d=`${ym}-${String(day).padStart(2,'0')}`;
+    m[row.name]=m[row.name]||{};m[row.name][d]=code;n++
+  });
+  return n
+}
+function jadwalUI(){
+  const ym=S.jadwalYM=S.jadwalYM||wibNow().date.slice(0,7),nd=jDaysInMonth(ym),names=AG_NAMES();
+  const data=(DB.jadwalBulanan||{})[ym]||{},img=S.jadwalImg;
+  if(!names.length)return `<p class="hint">Belum ada nama di roster. Tambahkan dulu di Roster Agent di atas.</p>`;
+  const head=`<th style="text-align:left;padding:4px 8px;position:sticky;left:0;background:var(--panel)">Nama</th>`+Array.from({length:nd},(_,i)=>`<th style="padding:2px;font-weight:500">${i+1}</th>`).join('');
+  const rows=names.map(n=>`<tr><td style="padding:4px 8px;white-space:nowrap;position:sticky;left:0;background:var(--panel);font-weight:600">${esc(n)}</td>`+Array.from({length:nd},(_,i)=>{
+    const d=`${ym}-${String(i+1).padStart(2,'0')}`,v=(data[n]||{})[d]||'';
+    return `<td style="padding:1px"><select class="jCell" data-n="${esc(n)}" data-d="${d}" style="width:50px;padding:2px;font-size:11px">${jOpts(v)}</select></td>`;
+  }).join('')+`</tr>`).join('');
+  return `<div class="holbar" style="flex-wrap:wrap;gap:10px">
+    <label for="jYM">Bulan</label><input id="jYM" type="month" value="${ym}" style="width:auto">
+    <label class="btn" style="cursor:pointer">Unggah foto jadwal<input type="file" id="jFile" accept="image/*" hidden></label>
+    ${img?`<button class="btn" data-a="jocr"${S.jadwalOcrBusy?' disabled':''}>${S.jadwalOcrBusy?'Membaca…':'Baca otomatis dari foto (beta)'}</button><button class="btn bad" data-a="jimgclear">Hapus foto</button>`:''}
+  </div>
+  ${img?`<div style="margin:8px 0"><img src="${img}" alt="Foto jadwal" style="max-width:100%;max-height:420px;border:1px solid var(--line);border-radius:10px;display:block"></div><p class="hint" id="jOcrMsg">Hasil baca otomatis bisa salah di beberapa sel — selalu periksa sebelum menyimpan.</p>`:'<p class="hint">Unggah foto jadwal sebagai acuan (opsional), lalu isi atau koreksi sel di bawah secara manual. Kode: '+J_CODES.join(', ')+', CUTI.</p>'}
+  <div style="overflow:auto;max-width:100%;border:1px solid var(--line);border-radius:10px"><table style="border-collapse:collapse;font-size:11px;white-space:nowrap"><tr>${head}</tr>${rows}</table></div>
+  <div class="tools" style="margin-top:10px"><button class="btn pri" data-a="jsave">Simpan jadwal bulan ini</button></div>`;
 }
 function agKeep(n){requestAnimationFrame(()=>{const e=n&&[...document.querySelectorAll('#agL [data-n]')].find(x=>x.dataset.n===n);if(e)e.scrollIntoView({block:'center'});const i=document.getElementById('aeN');if(i)try{i.focus({preventScroll:true})}catch(x){}})}
 function agUI(){
