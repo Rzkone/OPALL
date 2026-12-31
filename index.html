@@ -198,70 +198,42 @@ html.tabhid *,html.tabhid *::before,html.tabhid *::after{animation-play-state:pa
 @media(max-width:900px){.hx{display:none}}
 .hx .lb{font-size:10.5px;letter-spacing:.16em;color:var(--mut);font-weight:600}
 .qzhd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px}
-.wxbox{padding:0;overflow:hidden;display:flex;flex-direction:column;border:none;background:transparent;box-shadow:none}
-.wxsky{position:relative;flex:1;min-height:340px;border-radius:var(--r-md);overflow:hidden;background:linear-gradient(180deg,#5fa8e0 0%,#8ec9ef 35%,#cfe9fb 70%,#eaf6ff 100%);transition:background 1.5s;
-  --cl1:#ffffff;--cl2:#eef3fb;--cl3:#c3cfe0}
-.wxsky.night{background:linear-gradient(180deg,#060814 0%,#0d1230 35%,#182049 70%,#232c54 100%);--cl1:#aab4d6;--cl2:#7d89b8;--cl3:#4a5484}
-.wxsky.cc-overcast,.wxsky.cc-rain,.wxsky.cc-storm{--cl1:#e2e6ee;--cl2:#b7bdce;--cl3:#848ba0}
-.wxsky.night.cc-overcast,.wxsky.night.cc-rain,.wxsky.night.cc-storm{--cl1:#6b7396;--cl2:#454d72;--cl3:#262b48}
-.wxstars{position:absolute;inset:0;opacity:0;transition:opacity 1.5s;
-  background-image:radial-gradient(1.6px 1.6px at 12% 18%,#fff 100%,transparent 0),
-    radial-gradient(1.2px 1.2px at 28% 34%,#fff 100%,transparent 0),
-    radial-gradient(1.8px 1.8px at 46% 12%,#fff 100%,transparent 0),
-    radial-gradient(1.1px 1.1px at 64% 28%,#fff 100%,transparent 0),
-    radial-gradient(1.4px 1.4px at 73% 10%,#fff 100%,transparent 0),
-    radial-gradient(1.2px 1.2px at 88% 22%,#fff 100%,transparent 0),
-    radial-gradient(1.5px 1.5px at 8% 45%,#fff 100%,transparent 0),
-    radial-gradient(1.1px 1.1px at 55% 48%,#fff 100%,transparent 0),
-    radial-gradient(1.3px 1.3px at 95% 42%,#fff 100%,transparent 0)}
-.wxsky.night .wxstars{opacity:1;animation:wxtwinkle 5s ease-in-out infinite}
-.wxsky.night.cc-overcast .wxstars,.wxsky.night.cc-rain .wxstars,.wxsky.night.cc-storm .wxstars{opacity:0;animation:none}
-@keyframes wxtwinkle{0%,100%{opacity:1}50%{opacity:.6}}
-@media (prefers-reduced-motion:reduce){.wxstars{animation:none}}
-.wxcontent{position:relative;z-index:1;display:grid;grid-template-rows:auto auto 1fr auto;height:100%;padding:14px 16px;color:#1a2440;gap:8px}
-.wxsky.night .wxcontent{color:#fff}
-.wxhead{display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;opacity:.8}
-.wxmain{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-top:4px}
-.wxtemp2{font-size:44px;font-weight:300;line-height:1}
-.wxcond2{font-size:15px;font-weight:700;margin-top:2px}
-.wxcond2 small{display:block;font-weight:500;opacity:.75;font-size:11.5px;margin-top:1px}
-.wxhl{display:flex;gap:10px;font-size:11px;font-weight:600;opacity:.8;margin-top:8px}
-.wxblurb{max-width:230px;font-size:10px;line-height:1.45;opacity:.8;text-align:left;background:rgba(0,0,0,.12);border-radius:8px;padding:7px 9px;margin-top:8px}
-.wxsky.night .wxblurb{background:rgba(0,0,0,.28)}
-.wxhourly{display:flex;align-items:center;gap:12px;overflow-x:auto;padding:2px 0 4px}
-.wxhritem{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;opacity:.85}
-.wxhritem b{font-size:11.5px;font-weight:700}
-.wxhritem .wxic3{font-size:17px}
-.wxdaily{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:10px 6px}
-.wxdyitem{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:9.5px;font-weight:600;opacity:.85;padding:4px 2px;border-radius:8px}
-.wxdyitem .wxic3{font-size:15px}
-.wxdyitem.today{background:rgba(255,255,255,.4);opacity:1}
-.wxsky.night .wxdyitem.today{background:rgba(255,255,255,.16)}
-#wxCloudCanvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.wxflash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;mix-blend-mode:screen}
+.wxbox{padding:0;overflow:hidden;display:flex;flex-direction:column;border:none;background:transparent;box-shadow:none;align-self:stretch;gap:12px}
+.wxbar{display:flex;align-items:center;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--mut);padding-bottom:12px;border-bottom:1px solid var(--line)}
+.wxbar b{color:var(--tx);font-weight:600}
+.wxbar .wxic3{font-size:15px}
+.wxbar .wxupd{margin-left:auto;font-size:10.5px}
 .pet input{border:1px solid var(--line);background:var(--panel2);color:var(--tx);border-radius:10px;padding:8px 10px;font:inherit;font-size:13px}
-.wkov{position:absolute;top:8px;right:8px;z-index:2;width:216px}
-.wkw{max-height:244px;overflow-y:auto;background:color-mix(in srgb,#0b0f1f 28%,transparent);backdrop-filter:blur(11px);-webkit-backdrop-filter:blur(11px);border:1px solid rgba(124,201,171,.35);border-radius:12px;padding:7px 9px;color:#fff;box-shadow:0 6px 24px rgba(0,0,0,.28),inset 0 0 0 1px rgba(255,255,255,.06)}
-.wkhd{display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700}
+.wkw{flex:1;display:flex;flex-direction:column;color:var(--tx)}
+.wkhd{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600}
 .wkhd b{flex:1;text-align:center}
-.wknav{width:20px;height:20px;flex:none;display:inline-grid;place-items:center;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;border-radius:50%;cursor:pointer;padding:0}
+.wknav{width:26px;height:26px;flex:none;display:inline-grid;place-items:center;border:1px solid var(--line);background:var(--panel);color:var(--tx);border-radius:50%;cursor:pointer;padding:0}
+.wknav:hover{border-color:var(--acc)}
 .wkgear{margin-left:2px}
-.wksum{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0 4px;font-size:9px}
-.wkchip{padding:2px 7px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08)}
-.wkchip.wk-kerja{color:#8fe3c2}.wkchip.wk-libur{color:#cdd6f0}.wkchip.wk-cuti{color:#ffd480}.wkchip.wk-unknown{color:#ff9d93}
-.wkg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font-size:9px}
-.wkg b{font-weight:600;color:#b9c2e0;padding:2px 0}
-.wkg i{font-style:normal;padding:2px 0 3px;border-radius:5px;cursor:pointer;line-height:1.15}
-.wkg i.wkblank{cursor:default}
-.wkg i b{display:block;font-size:10.5px}
-.wkg i small{display:block;font-size:7.5px;opacity:.85}
-.wk-kerja{background:rgba(124,201,171,.45)}
-.wk-libur{background:rgba(255,255,255,.06)}
-.wk-cuti{background:rgba(245,165,36,.45)}
-.wk-unknown{background:rgba(255,120,110,.45)}
-.wkg i.wktoday{box-shadow:inset 0 0 0 2px #fff}
-.wkg i.wksel{outline:2px solid var(--acc)}
-.wkdet{margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,.2);font-size:11px}
+.wksum{margin:10px 0 2px;font-size:11.5px;color:var(--mut)}
+.wksum b{font-weight:600}
+.wksum .wk-kerja{color:var(--okc)}.wksum .wk-cuti{color:var(--warn)}.wksum .wk-unknown{color:var(--bad)}
+.wkg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:12px;flex:1;margin-top:8px}
+.wkg b{font-weight:600;color:var(--mut);padding:3px 0;font-size:11px}
+.wkg b:first-child{color:color-mix(in srgb,var(--bad) 70%,var(--mut))}
+.wkg i{position:relative;font-style:normal;padding:5px 2px 5px 7px;border-radius:var(--r-sm);cursor:pointer;line-height:1.15;min-height:44px;display:flex;flex-direction:column;justify-content:center;background:var(--panel);border-left:3px solid transparent}
+.wkg i.wkblank{cursor:default;background:transparent;border-left-color:transparent}
+.wkg i b{display:block;font-size:13px;font-weight:600}
+.wkg i small{display:block;font-size:9px;opacity:.85}
+.wk-kerja{border-left-color:var(--okc)}
+.wk-libur{border-left-color:var(--line)}
+.wk-cuti{border-left-color:var(--warn)}
+.wk-unknown{border-left-color:var(--bad)}
+.wkg i:nth-child(7n+1) b{color:color-mix(in srgb,var(--bad) 70%,var(--mut))}
+.wkg i.hol-nat::before{content:"";position:absolute;top:0;left:15%;right:15%;height:3px;border-radius:0 0 2px 2px;background:var(--bad)}
+.wkg i.hol-nat b{color:var(--bad)}
+.wkg i.hol-join::before{content:"";position:absolute;top:0;left:15%;right:15%;height:3px;border-radius:0 0 2px 2px;background:var(--warn)}
+.wkg i.wktoday{box-shadow:inset 0 0 0 2px var(--acc)}
+.wkg i.wksel{outline:2px solid var(--acc);outline-offset:1px}
+.wkdet{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:12px}
+.wklgd{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:10.5px;color:var(--mut)}
+.wklgd span{display:inline-flex;align-items:center;gap:5px}
+.wklgd i{width:8px;height:8px;border-radius:2px;display:inline-block}
 
 .qzst{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mut)}.qzst b{color:var(--acc);font-size:15px}
 .qzfoc{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
@@ -5007,7 +4979,37 @@ document.addEventListener('click',e=>{if(!(S.ntOpen||S.gmOpen))return;if(e.targe
 document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='chIn'&&e.key==='Escape'&&CH.reply){CH.reply=null;chRepRender()}if(e.target&&e.target.id==='chEd'){if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();H.chesave()}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();H.checancel()}}
   if(e.key==='Escape'&&(S.ntOpen||S.gmOpen)&&!S.modal)rtCloseAll()});
 const DAYN=[['1','Sen'],['2','Sel'],['3','Rab'],['4','Kam'],['5','Jum'],['6','Sab'],['0','Min']];
-const SHIFTS=(()=>{const o={},L='XABCDEFGHIJKLMNOP';for(let i=0;i<L.length;i++){const h=6+i,e=(h+9)%24,p=n=>String(n).padStart(2,'0');o[L[i]]=[p(h)+':00',p(e)+':00']}return o})();
+const SHIFTS=(()=>{const o={},L='XABCDEFGHIJKLMNOPQ';for(let i=0;i<L.length;i++){const h=6+i,e=(h+9)%24,p=n=>String(n).padStart(2,'0');o[L[i]]=[p(h)+':00',p(e)+':00']}return o})();
+/* HOLIDAY_CALENDAR: hari libur nasional & cuti bersama resmi, sumber SKB 3 Menteri (Menag/Menaker/MenPANRB) No.1205/3/2 Th.2026 ttg Hari Libur Nasional & Cuti Bersama 2027, ditandatangani 15 Sep 2026 (diberitakan Setneg, Kemenko PMK, Kompas, Bisnis, dll). Tanggal Idulfitri/Iduladha final mengikuti Kepmenag menyusul. */
+const HOLIDAY_CALENDAR={2027:[
+  {date:'2027-01-01',name:'Tahun Baru 2027 Masehi',category:'NATIONAL_HOLIDAY'},
+  {date:'2027-01-05',name:"Isra Mikraj Nabi Muhammad SAW 1448 H",category:'NATIONAL_HOLIDAY'},
+  {date:'2027-02-06',name:'Tahun Baru Imlek 2578',category:'NATIONAL_HOLIDAY'},
+  {date:'2027-02-05',name:'Cuti bersama Tahun Baru Imlek',category:'COLLECTIVE_LEAVE'},
+  {date:'2027-03-08',name:'Hari Raya Nyepi (Tahun Baru Saka 1949)',category:'NATIONAL_HOLIDAY'},
+  {date:'2027-03-09',name:'Cuti bersama Idulfitri',category:'COLLECTIVE_LEAVE'},
+  {date:'2027-03-10',name:'Hari Raya Idulfitri 1448 H',category:'NATIONAL_HOLIDAY'},
+  {date:'2027-03-11',name:'Hari Raya Idulfitri 1448 H',category:'NATIONAL_HOLIDAY'},
+  {date:'2027-03-12',name:'Cuti bersama Idulfitri',category:'COLLECTIVE_LEAVE'},
+  {date:'2027-03-15',name:'Cuti bersama Idulfitri',category:'COLLECTIVE_LEAVE'},
+  {date:'2027-03-25',name:'Cuti bersama Wafat Isa Almasih',category:'COLLECTIVE_LEAVE'},
+  {date:'2027-03-26',name:'Wafat Isa Almasih',category:'NATIONAL_HOLIDAY'},
+  {date:'2027-03-28',name:'Hari Paskah',category:'NATIONAL_HOLIDAY'},
+  {date:'2027-05-01',name:'Hari Buruh Internasional',category:'NATIONAL_HOLIDAY'},
+  {date:'2027-05-06',name:'Kenaikan Isa Almasih',category:'NATIONAL_HOLIDAY'},
+  {date:'2027-05-17',name:'Hari Raya Iduladha 1448 H',category:'NATIONAL_HOLIDAY'},
+  {date:'2027-05-18',name:'Cuti bersama Iduladha',category:'COLLECTIVE_LEAVE'},
+  {date:'2027-05-19',name:'Cuti bersama Hari Raya Waisak',category:'COLLECTIVE_LEAVE'},
+  {date:'2027-05-20',name:'Hari Raya Waisak 2571 BE',category:'NATIONAL_HOLIDAY'},
+  {date:'2027-06-01',name:'Hari Lahir Pancasila',category:'NATIONAL_HOLIDAY'},
+  {date:'2027-06-06',name:'Tahun Baru Islam 1449 H',category:'NATIONAL_HOLIDAY'},
+  {date:'2027-08-15',name:'Maulid Nabi Muhammad SAW',category:'NATIONAL_HOLIDAY'},
+  {date:'2027-08-17',name:'Hari Kemerdekaan RI',category:'NATIONAL_HOLIDAY'},
+  {date:'2027-12-24',name:'Cuti bersama Hari Raya Natal',category:'COLLECTIVE_LEAVE'},
+  {date:'2027-12-25',name:'Hari Raya Natal',category:'NATIONAL_HOLIDAY'},
+  {date:'2027-12-26',name:'Isra Mikraj Nabi Muhammad SAW 1449 H',category:'NATIONAL_HOLIDAY'}
+].map(h=>({...h,source:'SKB 3 Menteri No.1205/3/2 Th.2026',year:2027,last_verified_at:'2026-12-31'}))};
+function holOf(ds){const y=+ds.slice(0,4),l=HOLIDAY_CALENDAR[y];if(!l)return null;return l.find(h=>h.date===ds)||null}
 const hasShift=c=>!!(c&&c.from&&c.to);
 const tmin=t=>{const m=/^(\d{1,2}):(\d{2})/.exec(t||'');return m?(+m[1])*60+(+m[2]):null};
 function wibNow(){const d=new Date(Date.now()+7*36e5),y=new Date(Date.now()+7*36e5-864e5),f=x=>x.toISOString().slice(0,10);return{dow:d.getUTCDay(),min:d.getUTCHours()*60+d.getUTCMinutes(),date:f(d),pdate:f(y)}}
@@ -7924,107 +7926,15 @@ let WX_BUSY=false;
 async function wxFetch(force){
   const cur=wxGet();if(!force&&cur&&Date.now()-cur.ts<15*60*1000)return cur;
   if(WX_BUSY)return cur;WX_BUSY=true;
-  try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=-6.2423&longitude=106.8308&current=temperature_2m,weather_code,is_day,apparent_temperature,relative_humidity_2m,wind_speed_10m&hourly=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,weather_code&forecast_days=7&timezone=Asia%2FJakarta');
+  try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=-6.2423&longitude=106.8308&current=temperature_2m,weather_code,is_day,apparent_temperature,relative_humidity_2m,wind_speed_10m&timezone=Asia%2FJakarta');
     const j=await r.json();
-    const now=new Date(Date.now()+7*36e5),key=now.toISOString().slice(0,10)+'T'+String(now.getUTCHours()).padStart(2,'0');
-    let idx=(j.hourly&&j.hourly.time)?j.hourly.time.indexOf(key):-1;if(idx<0)idx=0;
-    const hourly=(j.hourly&&j.hourly.time)?j.hourly.time.slice(idx,idx+8).map((t,i)=>({hour:+t.slice(11,13),t:Math.round(j.hourly.temperature_2m[idx+i]),code:j.hourly.weather_code[idx+i]})):[];
-    const daily=(j.daily&&j.daily.time)?j.daily.time.map((d,i)=>({date:d,max:Math.round(j.daily.temperature_2m_max[i]),min:Math.round(j.daily.temperature_2m_min[i]),code:j.daily.weather_code[i]})):[];
-    const v={t:Math.round(j.current.temperature_2m),code:j.current.weather_code,day:j.current.is_day===1,feels:Math.round(j.current.apparent_temperature),hum:Math.round(j.current.relative_humidity_2m),wind:Math.round(j.current.wind_speed_10m),hourly,daily,ts:Date.now()};wxSet(v);WX_BUSY=false;return v}
+    const v={t:Math.round(j.current.temperature_2m),code:j.current.weather_code,day:j.current.is_day===1,feels:Math.round(j.current.apparent_temperature),hum:Math.round(j.current.relative_humidity_2m),wind:Math.round(j.current.wind_speed_10m),ts:Date.now()};wxSet(v);WX_BUSY=false;return v}
   catch(e){WX_BUSY=false;return cur}}
-function wxCloudCat(code){if(code===0)return 'clear';if(code===3||code===45||code===48)return 'overcast';if(code>=95)return 'storm';if(code>=51)return 'rain';return 'cloudy'}
-function wxRender(){const el=document.getElementById('wxSky'),ct=document.getElementById('wxContent');if(!el)return;const v=wxGet();
-  if(!v){if(ct)ct.innerHTML='<div class="hint">Memuat cuaca…</div>';return}
+function wxRender(){const ct=document.getElementById('wxContent');if(!ct)return;const v=wxGet();
+  if(!v){ct.innerHTML='<div class="wxbar hint">Memuat cuaca…</div>';return}
   const stale=Date.now()-v.ts>60*60*1000;
-  el.className='wxsky '+(v.day?'day':'night')+' cc-'+wxCloudCat(v.code);
-  if(!ct)return;
-  const n=wibNow(),hari=KN_HARI[n.dow],tgl=+n.date.slice(8,10),bln=KN_BLN[+n.date.slice(5,7)-1];
-  const head=`<div class="wxhead">📍 Mampang, Jakarta Selatan<span style="opacity:.6;margin-left:auto">${hari}, ${tgl} ${bln} · WIB</span></div>`;
-  const today=(v.daily||[])[0];
-  const hl=today?`<div class="wxhl"><span>H: ${today.max}°</span><span>L: ${today.min}°</span></div>`:'';
-  const extra=(v.feels!=null)?`<div class="wxhl"><span>Terasa ${v.feels}°</span><span>Lembap ${v.hum}%</span><span>Angin ${v.wind} km/j</span></div>`:'';
-  const main=`<div class="wxmain"><div><div class="wxtemp2">${v.t}°</div><div class="wxcond2">${esc(WX_COND[v.code]||'Cuaca')}<small>${stale?'data lama':'Mampang hari ini'}</small></div>${hl}${extra}
-    <div class="wxblurb">Dengan data real-time dan teknologi terkini, kami sajikan prakiraan cuaca untuk kantor ICON+ Mampang.</div></div></div>`;
-  const hourly=(v.hourly&&v.hourly.length)?`<div class="wxhourly">${v.hourly.map((h,i)=>`<div class="wxhritem"><span>${i===0?'Skrg':String(h.hour).padStart(2,'0')+'.00'}</span><span class="wxic3">${wxIcon(h.code,h.hour>=6&&h.hour<18)}</span><b>${h.t}°</b></div>`).join('')}</div>`:'';
-  const daily=(v.daily&&v.daily.length)?`<div class="wxdaily">${v.daily.map((d,i)=>`<div class="wxdyitem${i===0?' today':''}"><span>${i===0?'Ini':KN_HARI[new Date(d.date+'T00:00:00').getDay()].slice(0,3)}</span><span class="wxic3">${wxIcon(d.code,true)}</span><b>${d.max}°</b><span style="opacity:.7">${d.min}°</span></div>`).join('')}</div>`:'';
-  ct.innerHTML=head+main+hourly+daily;
-  WX_CLOUD.code=v.code;WX_CLOUD.day=v.day;WX_CLOUD.hour=wibNow().min/60;WX_CLOUD.wind=v.wind;
-}
-/* ---- Procedural cloud render: 2D-canvas domain-warped value-noise FBM, not CSS blobs.
-   Rationale (no video/WebGL): sandbox has no network access to source a licensed,
-   watermark-free cloud video asset, and no additional runtime dependency is justified
-   for one widget. Canvas2D value-noise gives genuine non-uniform volumetric texture,
-   two drift-speed depth layers, and directional shading — at a fraction of WebGL's
-   complexity/perf risk for a background decoration. ----*/
-const WX_CLOUD={code:0,day:true,hour:12,wind:12};
-function wxHash(x,y){x|=0;y|=0;let h=Math.imul(x,374761393)+Math.imul(y,668265263);h=Math.imul(h^(h>>>13),1274126177);h^=h>>>16;return (h>>>0)/4294967295}
-function wxNoise2(x,y){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);
-  const a=wxHash(xi,yi),b=wxHash(xi+1,yi),c=wxHash(xi,yi+1),d=wxHash(xi+1,yi+1);
-  return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
-function wxFbm(x,y){let sum=0,amp=.5,freq=1,norm=0;for(let o=0;o<3;o++){sum+=amp*wxNoise2(x*freq,y*freq);norm+=amp;amp*=.5;freq*=2.17}return sum/norm}
-function wxCloudDensity(x,y){const wx=wxFbm(x*.6+5.2,y*.6+1.1),wy=wxFbm(x*.6-3.7,y*.6+9.4);return wxFbm(x+wx*1.6,y+wy*1.6)}
-function wxHex2rgb(h){h=h.trim().replace('#','');return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]}
-let WX_CLOUD_RUN=null;
-function wxCloudStart(){
-  if(WX_CLOUD_RUN)return;
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const GW=84,GH=48,dens=new Float32Array(GW*GH);
-  let driftAx=0,driftBx=0,frame=0,hidden=false;
-  const onvis=()=>{hidden=document.hidden};document.addEventListener('visibilitychange',onvis);
-  function recompute(){
-    for(let gy=0;gy<GH;gy++)for(let gx=0;gx<GW;gx++){
-      const nx=gx/GW*3.4,ny=gy/GH*2.2;
-      const front=wxCloudDensity(nx*1.3+driftAx,ny*1.1);
-      const back=wxCloudDensity(nx*.7+driftBx,ny*.6+50);
-      dens[gy*GW+gx]=Math.min(1,.62*front+.5*back);
-    }
-    const wf=Math.max(.35,Math.min(2.2,(WX_CLOUD.wind||12)/12));
-    driftAx+=.0042*wf;driftBx+=.0015*wf;
-  }
-  function paint(canvas){
-    const cv=canvas,ctx=cv.getContext('2d');
-    if(cv.width!==GW)cv.width=GW;if(cv.height!==GH)cv.height=GH;
-    const skyEl=document.getElementById('wxSky');if(!skyEl)return;
-    const cs=getComputedStyle(skyEl);
-    const cl1=wxHex2rgb(cs.getPropertyValue('--cl1')||'#fff'),cl2=wxHex2rgb(cs.getPropertyValue('--cl2')||'#ccc'),cl3=wxHex2rgb(cs.getPropertyValue('--cl3')||'#888');
-    const cat=wxCloudCat(WX_CLOUD.code);
-    const thresh={clear:.62,cloudy:.42,overcast:.3,rain:.32,storm:.26}[cat];
-    const maxA={clear:.5,cloudy:.78,overcast:.92,rain:.95,storm:1}[cat];
-    const hr=WX_CLOUD.hour,golden=(hr>=5.5&&hr<7.5)||(hr>=16.5&&hr<18.2);
-    const img=ctx.createImageData(GW,GH),px=img.data;
-    for(let gy=0;gy<GH;gy++)for(let gx=0;gx<GW;gx++){
-      const i=gy*GW+gx,d=dens[i];
-      const dd=Math.max(0,Math.min(1,(d-thresh)/(1-thresh)));
-      const p=i*4;
-      if(dd<=0.002){px[p+3]=0;continue}
-      const edge=Math.min(1,dd/0.18);
-      const alpha=edge*edge*(3-2*edge)*maxA;
-      const left=gx>0?dens[i-1]:d,right=gx<GW-1?dens[i+1]:d;
-      const lightMix=Math.max(0,Math.min(1,dd*1.25-(left-right)*2.2));
-      let r,g,b;
-      if(lightMix<.5){const t2=lightMix*2;r=cl1[0]+(cl2[0]-cl1[0])*t2;g=cl1[1]+(cl2[1]-cl1[1])*t2;b=cl1[2]+(cl2[2]-cl1[2])*t2}
-      else{const t2=(lightMix-.5)*2;r=cl2[0]+(cl3[0]-cl2[0])*t2;g=cl2[1]+(cl3[1]-cl2[1])*t2;b=cl2[2]+(cl3[2]-cl2[2])*t2}
-      if(golden){r=Math.min(255,r+22);g=Math.min(255,g+10);b=Math.max(0,b-10)}
-      px[p]=r;px[p+1]=g;px[p+2]=b;px[p+3]=alpha*255;
-    }
-    ctx.putImageData(img,0,0);
-  }
-  function tick(){
-    const canvas=document.getElementById('wxCloudCanvas');
-    if(!canvas){WX_CLOUD_RUN=null;document.removeEventListener('visibilitychange',onvis);return}
-    if(reduced){recompute();paint(canvas);return}
-    requestAnimationFrame(tick);
-    if(hidden)return;
-    frame++;
-    if(frame%2!==0)return;
-    recompute();
-    paint(canvas);
-    if(WX_CLOUD.code>=95&&Math.random()<0.004){
-      const fl=document.getElementById('wxFlash');
-      if(fl){fl.style.transition='none';fl.style.opacity='.85';requestAnimationFrame(()=>{fl.style.transition='opacity .5s ease-out';fl.style.opacity='0'})}
-    }
-  }
-  WX_CLOUD_RUN=true;tick();
+  const upd=stale?'data lama':new Date(v.ts).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})+' WIB';
+  ct.innerHTML=`<div class="wxbar">📍 PLN ICON+ Mampang<span class="wxic3">${wxIcon(v.code,v.day)}</span><b>${v.t}°</b><span>${esc(WX_COND[v.code]||'Cuaca')}</span><span>Terasa ${v.feels}°</span><span>Lembap ${v.hum}%</span><span>Angin ${v.wind} km/j</span><span class="wxupd">Update ${upd}</span></div>`;
 }
 async function wxInit(){wxRender();await wxFetch(false);wxRender()}
 let WX_TM=null;
@@ -8039,12 +7949,13 @@ function wkName(){try{return (sessionStorage.getItem('opal.agname')||'').trim()}
 function wkCat(code){if(code==='CUTI')return 'cuti';if(!code)return 'libur';if(SHIFTS[code])return 'kerja';return 'unknown'}
 function wkCatLbl(c){return c==='kerja'?'Kerja':c==='cuti'?'Cuti':c==='libur'?'Libur':'Belum dipetakan'}
 function wkDetHTML(ds,code){
-  const cat=wkCat(code),d=new Date(ds+'T00:00:00'),tgl=d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'}),sh=SHIFTS[code];
-  return `<div class="wkdet"><b>${esc(tgl)}</b><br>Kode: <b>${code?esc(code):'—'}</b> · ${wkCatLbl(cat)}${sh?` · ${sh[0]}–${sh[1]}`:''}</div>`}
+  const cat=wkCat(code),d=new Date(ds+'T00:00:00'),tgl=d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'}),sh=SHIFTS[code],h=holOf(ds);
+  const holLine=h?`<br>${h.category==='NATIONAL_HOLIDAY'?'Libur nasional':'Cuti bersama'}: ${esc(h.name)}`:'';
+  return `<div class="wkdet"><b>${esc(tgl)}</b><br>Kode: <b>${code?esc(code):'—'}</b> · ${wkCatLbl(cat)}${sh?` · ${sh[0]}–${sh[1]}`:''}${holLine}</div>`}
 function wkCardHTML(){
   const ym=S.wkYM=S.wkYM||wibNow().date.slice(0,7),today=wibNow().date,n=wkName();
   const head=`<div class="wkhd"><button type="button" class="wknav" data-a="wkprev" aria-label="Bulan sebelumnya">${ic('back',14)}</button><b>${esc(wkMonthLabel(ym))}</b><button type="button" class="wknav" data-a="wknext" aria-label="Bulan berikutnya">${ic('fwd',14)}</button>${can.admin()?`<button type="button" class="wknav wkgear" data-a="admin" title="Kelola jadwal bulanan">${ic('cog',14)}</button>`:''}</div>`;
-  if(S.role==='admin')return `<div class="wkw">${head}<p class="hint" style="margin:8px 0 0;color:#dfe3f3">Jadwal personal hanya untuk Agent. Kelola jadwal bulanan lewat tombol roda gigi.</p></div>`;
+  if(S.role==='admin')return `<div class="wkw">${head}<p class="hint" style="margin:8px 0 0;color:var(--mut)">Jadwal personal hanya untuk Agent. Kelola jadwal bulanan lewat tombol roda gigi.</p></div>`;
   const mon=(DB.jadwalBulanan||{})[ym]||{};
   const hasData=!!n&&(n in mon);
   const nd=jDaysInMonth(ym),data=hasData?mon[n]:{};
@@ -8053,19 +7964,28 @@ function wkCardHTML(){
   const dow=new Date(ym+'-01T00:00:00').getDay();
   let cells='';
   for(let i=0;i<dow;i++)cells+='<i class="wkblank"></i>';
-  for(let d=1;d<=nd;d++){const ds=ym+'-'+String(d).padStart(2,'0'),code=data[ds]||'',cat=hasData?wkCat(code):'nodata';
-    cells+=`<i class="wk-${cat}${ds===today?' wktoday':''}${S.wkSel===ds?' wksel':''}" data-a="wkpick" data-d="${ds}"><b>${d}</b>${code?`<small>${esc(code)}</small>`:''}</i>`}
-  const note='';
+  for(let d=1;d<=nd;d++){const ds=ym+'-'+String(d).padStart(2,'0'),code=data[ds]||'',cat=hasData?wkCat(code):'nodata',h=holOf(ds);
+    const holCls=h?(h.category==='NATIONAL_HOLIDAY'?' hol-nat':' hol-join'):'';
+    cells+=`<i class="wk-${cat}${holCls}${ds===today?' wktoday':''}${S.wkSel===ds?' wksel':''}" data-a="wkpick" data-d="${ds}"${h?` title="${esc(h.name)}"`:''}><b>${d}</b>${code?`<small>${esc(code)}</small>`:''}</i>`}
+  const note=hasData?'':'<p class="hint" style="margin:0 0 6px;color:var(--mut)">Jadwal belum tersedia untuk bulan ini. Hubungi Admin.</p>';
   const det=S.wkSel&&S.wkSel.indexOf(ym)===0?(hasData?wkDetHTML(S.wkSel,data[S.wkSel]||''):`<div class="wkdet">Jadwal belum tersedia untuk tanggal ini.</div>`):'';
+  const legend=`<div class="wklgd">
+    <span><i style="background:var(--okc)"></i>Jadwal shift</span>
+    <span><i style="background:var(--bad)"></i>Libur nasional</span>
+    <span><i style="background:var(--warn)"></i>Cuti bersama</span>
+    <span><i style="background:color-mix(in srgb,var(--warn) 70%,var(--mut))"></i>Cuti personal</span>
+    <span><i style="background:var(--acc)"></i>Hari ini</span>
+    <span><i style="background:color-mix(in srgb,var(--bad) 70%,var(--mut))"></i>Kode belum dipetakan</span>
+  </div>`;
   return `<div class="wkw">${head}
-    ${hasData?`<div class="wksum"><span class="wkchip wk-kerja">Kerja ${sum.kerja}</span><span class="wkchip wk-libur">Libur ${sum.libur}</span><span class="wkchip wk-cuti">Cuti ${sum.cuti}</span>${sum.unknown?`<span class="wkchip wk-unknown">${sum.unknown} belum dipetakan</span>`:''}</div>`:note}
+    ${hasData?`<div class="wksum">Kerja <b class="wk-kerja">${sum.kerja}</b> · Libur <b>${sum.libur}</b> · Cuti <b class="wk-cuti">${sum.cuti}</b>${sum.unknown?` · <b class="wk-unknown">${sum.unknown}</b> belum dipetakan`:''}</div>`:note}
     <div class="wkg">${['M','S','S','R','K','J','S'].map(h=>`<b>${h}</b>`).join('')}${cells}</div>
-    ${det}</div>`}
+    ${det}${legend}</div>`}
 function wkMount(){const e=document.getElementById('wkBox');if(e)e.innerHTML=wkCardHTML()}
-function wxpetHTML(){return `<section class="box wxbox"><div id="wxSky" class="wxsky"><div class="wxstars"></div><canvas id="wxCloudCanvas"></canvas><div id="wxFlash" class="wxflash"></div><div id="wxContent" class="wxcontent"><div class="hint">Memuat cuaca…</div></div><div id="wkBox" class="wkov"></div></div></section>`}
+function wxpetHTML(){return `<section class="box wxbox"><div id="wxContent"><div class="wxbar hint">Memuat cuaca…</div></div><div id="wkBox"></div></section>`}
 function qzMount(){if(S.modal&&S.modal.type==='qz')renderModal();const el=document.getElementById('hx');if(!el)return;if(!DESK()){el.innerHTML='';return}
   if(S.role!=='agent'){el.innerHTML='';return}
-  const old=document.getElementById('emHome');el.innerHTML=wxpetHTML()+'<section class="box tnbx"><div style="display:flex;align-items:center;gap:6px;margin:0 0 10px"><h3 style="margin:0">Template dan Catatan</h3><button type="button" class="btn" data-a="emfloat" title="Buka di jendela melayang" style="margin-left:auto">Pop-up</button><span class="tngg">'+agpHTML()+'</span></div><div id="emHome"></div></section>';tnMount(old);wxInit();wxStart();wxCloudStart();wkMount()}
+  const old=document.getElementById('emHome');el.innerHTML=wxpetHTML()+'<section class="box tnbx"><div style="display:flex;align-items:center;gap:6px;margin:0 0 10px"><h3 style="margin:0">Template dan Catatan</h3><button type="button" class="btn" data-a="emfloat" title="Buka di jendela melayang" style="margin-left:auto">Pop-up</button><span class="tngg">'+agpHTML()+'</span></div><div id="emHome"></div></section>';tnMount(old);wxInit();wxStart();wkMount()}
 let EMU_HOME={};
 function tnMount(old){const h=document.getElementById('emHome');if(!h)return;if(old&&old.dataset.on){h.replaceWith(old);return}h.dataset.on=1;h.style.setProperty('--nbh','330px');try{emUI(h,document,window,EMU_HOME)}catch(e){console.error(e)}}
 /* segarkan isi setelah diubah lewat popup atau jendela melayang */
@@ -9989,7 +9909,7 @@ function roleMenu(open){
   m=document.createElement('div');m.id='roleMenu';m.setAttribute('role','menu');
   m.style.top=(r.bottom+6)+'px';m.style.right=Math.max(8,innerWidth-r.right)+'px';m.style.minWidth=Math.max(r.width,170)+'px';
   if(!document.getElementById('roleMenuCss')){const st=document.createElement('style');st.id='roleMenuCss';st.textContent='#roleMenu{max-height:calc(100vh - 90px);overflow-y:auto;overscroll-behavior:contain}@media(max-height:820px){#roleMenu a,#roleMenu button{padding-top:5px!important;padding-bottom:5px!important}#roleMenu .rmh{padding-top:4px}}#roleMenu a{display:block;padding:10px 14px;border-radius:11px;color:inherit;text-decoration:none;font:inherit}#roleMenu a:hover,#roleMenu a:focus-visible{background:color-mix(in srgb,var(--acc) 14%,transparent);outline:0}#roleMenu .rmh{font-size:11px;letter-spacing:.06em;text-transform:uppercase;opacity:.6;padding:8px 14px 4px}#roleMenu .rms{height:1px;background:var(--line);margin:6px 4px}';document.head.appendChild(st)}
-  const APPS=[['SIP','http://10.14.151.76/sip_iconnet/login'],['ICRM+','https://icrmplus.iconpln.co.id/icrm/pages/login?redirect=xWJ0J4Hxtt6ntJFxB0yU0mpojg%3D%3D'],['Syssca','https://10.14.151.72/agentdesktop/#'],['ACS','https://acs.iconpln.co.id/auth/login?url=%2F'],['Thorpay','https://dashboard-biller-iconnet.icondigi.id/login'],['Ichat','https://ichat.iconpln.co.id/login'],['Formulir Aux','https://docs.google.com/forms/d/e/1FAIpQLSeqn30BY9vvxZs-zg6SzbxInzhsAsiNcFs22EOQpgvon4e7UQ/viewform?pli=1'],['Ganti password ICRM+','https://mail.iconpln.co.id/owa/auth/logon.aspx?replaceCurrent=1&url=https%3a%2f%2fmail.iconpln.co.id%2fowa']];
+  const APPS=[['SIP','http://10.14.151.76/sip_iconnet/login'],['ICRM+','https://icrmplus.iconpln.co.id/icrm/pages/login?redirect=xWJ0J4Hxtt6ntJFxB0yU0mpojg%3D%3D'],['Syssca','https://10.14.151.72/agentdesktop/#'],['ACS','https://acs.iconpln.co.id/auth/login?url=%2F'],['Thorpay','https://dashboard-biller-iconnet.icondigi.id/login'],['Ichat','https://ichat.iconpln.co.id/login'],['Formulir Aux','https://docs.google.com/forms/d/e/1FAIpQLSeqn30BY9vvxZs-zg6SzbxInzhsAsiNcFs22EOQpgvon4e7UQ/viewform?pli=1'],['Password Outlook','https://mail.iconpln.co.id/owa/auth/expiredpassword.aspx']];
   m.innerHTML='<div class="rmh">Aplikasi kerja</div>'+APPS.map(a=>'<a role="menuitem" href="'+a[1]+'" target="_blank" rel="noopener noreferrer" data-rl="1">'+a[0]+'</a>').join('')+'<div class="rms"></div>'+(S.role==='agent'?'<button type="button" role="menuitem" data-rm="pw">Ganti PIN</button>':'')+'<button type="button" role="menuitem" data-rm="acc">Ganti tema</button>'+'<button type="button" role="menuitem" data-rm="out">Keluar</button>';
   m.addEventListener('click',e=>{if(e.target.closest('[data-rl]'))setTimeout(()=>m.remove(),0)});
   document.body.appendChild(m);const f=m.querySelector('button');if(f)f.focus({preventScroll:true});
