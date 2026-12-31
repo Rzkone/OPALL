@@ -9000,7 +9000,7 @@ const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').sl
 
 /* ====================== SHOWCASE LOGIN ====================== */
 const SHOW=[
- ['Pencarian','Cari kasus dengan bahasa sehari-hari','Ketik keluhan pelanggan dengan kata sendiri. OPAL langsung menemukan kartu yang paling cocok.',
+ ['Pencarian','Cari kasus dengan bahasa sehari-hari','Ketik keluhan pelanggan dengan kata sendiri. OPAL langsung menemukan kartu yang paling cocok.<br><br><b>Jangan lupa berdoa dan absen melalui ICONAPPS.</b>',
   `<div class="mk pl"><span class="sm2">⌕</span><span class="typ">lampu indikator merah</span></div><div class="mk a d2"><span class="chipm">Gangguan</span>ONT Problem</div><div class="mk a d3"><span class="chipm">Gangguan</span>Link Loss</div><div class="mk a d4"><span class="chipm">Gangguan</span>No Internet / Down</div>`],
  ['Kartu kondisi','Pilih kondisi, langkah muncul otomatis','Jawab beberapa pertanyaan singkat, lalu OPAL menampilkan langkah CSO yang tepat untuk kondisi itu.',
   `<div class="mk a"><span class="lb">Pilih kondisi</span></div><div style="display:flex;gap:8px;flex-wrap:wrap"><span class="chipm a d1">Mandiri</span><span class="chipm a d1" style="background:var(--accfill);color:var(--accfilltx)">Dibantu CSO</span><span class="chipm a d1">Bermasalah</span></div><div class="mk a d2">1. Minta data pelanggan</div><div class="mk a d3">2. Lakukan AKAD</div><div class="mk a d4">3. Buat tiket sesuai kondisi</div>`],
@@ -9021,7 +9021,7 @@ const SHOW=[
 ];
 function showHTML(){
   if(!DESK()||innerHeight<540)return '';
-  return `<div class="lgshow" id="lgshow" aria-hidden="true"><div class="sls">${SHOW.map((x,i)=>`<section class="sl ${i?'':'on'}"><div class="tg">${esc(x[0])}</div><h3>${esc(x[1])}</h3><p class="cp">${esc(x[2])}</p><div class="stg">${x[3]}</div></section>`).join('')}</div><div class="dots">${SHOW.map((x,i)=>`<button type="button" tabindex="-1" class="${i?'':'on'}" data-i="${i}" aria-label="${esc(x[0])}"></button>`).join('')}</div></div>`;
+  return `<div class="lgshow" id="lgshow" aria-hidden="true"><div class="sls">${SHOW.map((x,i)=>`<section class="sl ${i?'':'on'}"><div class="tg">${esc(x[0])}</div><h3>${esc(x[1])}</h3><p class="cp">${x[2]}</p><div class="stg">${x[3]}</div></section>`).join('')}</div><div class="dots">${SHOW.map((x,i)=>`<button type="button" tabindex="-1" class="${i?'':'on'}" data-i="${i}" aria-label="${esc(x[0])}"></button>`).join('')}</div></div>`;
 }
 function startShow(){
   clearInterval(window.__lgt);const el=document.getElementById('lgshow');if(!el)return;
@@ -9805,7 +9805,7 @@ function schedUI(){
   return `<div class="holbar"><b>Jadwal hari ini: ${esc(dl)}</b></div><p class="hint" style="margin:0 0 8px">Pilih shift tiap orang. Yang dibiarkan Libur tidak tampil di header. Besok semua otomatis Libur sampai jadwal diisi lagi.</p>${grp||'<p class="hint">Belum ada nama di roster.</p>'}<div class="acts" style="margin:10px 0 4px"><button class="btn" data-a="schlast">Isi dari jadwal terakhir</button><button class="btn pri" data-a="schsave">Simpan jadwal hari ini</button></div>`;
 }
 /* ---- Jadwal bulanan dari foto: opsi 1 (isi/koreksi manual) + opsi 2 (baca otomatis OCR, beta) ---- */
-const J_CODES=Object.keys(SHIFTS);
+const J_CODES=Object.keys(SHIFTS).filter(k=>!'JKLMN'.includes(k));
 const jOpts=sel=>`<option value="">Libur</option>`+J_CODES.map(k=>`<option value="${k}"${sel===k?' selected':''}>${k} (${SHIFTS[k][0].replace(':','.')}–${SHIFTS[k][1].replace(':','.')})</option>`).join('')+`<option value="CUTI"${sel==='CUTI'?' selected':''}>Cuti</option>`;
 const jDaysInMonth=ym=>{const[y,m]=ym.split('-').map(Number);return new Date(y,m,0).getDate()};
 function jUpscale(dataUrl,f){
