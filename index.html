@@ -4951,7 +4951,7 @@ function renderTools(){
   const t=$('#tools');if(!S.role){t.innerHTML='';return}
   const b=(a,i,l,x)=>`<button type="button" data-a="${a}" title="${l}" aria-label="${l}"${x||''}>${ic(i,18)}</button>`;
   let h='';
-  h+=b('frm','alert','Eskalasi laporan',' data-v="esk"')+b('frm','swap','Ajukan mutasi tiket',' data-v="mut"');
+  h+=b('frm','alert','Eskalasi laporan',' data-v="esk"')+b('frm','swap','Mutasi tiket',' data-v="mut"');
   h+=b('emopen','files','Template');
   h+=b('qzopen','puzzle','Quiz harian');
   const pmDot=+favPref('opal.chseen','0')||0,pmUn=CH.m.some(x=>x.t>pmDot&&x.n!==chMyId());
@@ -8008,10 +8008,11 @@ function wkCardHTML(){
     <span><i style="background:var(--acc)"></i>Hari ini</span>
     <span><i style="background:color-mix(in srgb,var(--bad) 70%,var(--mut))"></i>Kode belum dipetakan</span>
   </div>`;
+  const wkForms=`<div class="tools" style="margin-top:10px;flex-wrap:wrap">${FRMS.tso?'<button class="btn" data-a="frm" data-v="tso">Tukar shift dan off</button>':''}${FRMS.rcuti?'<button class="btn" data-a="frm" data-v="rcuti">Request cuti</button>':''}${FRMS.rotm?'<button class="btn" data-a="frm" data-v="rotm">Request off dan BOTM</button>':''}</div>`;
   return `<div class="wkw">${head}
     ${hasData?`<div class="wksum">Kerja <b class="wk-kerja">${sum.kerja}</b> · Libur <b>${sum.libur}</b> · Cuti <b class="wk-cuti">${sum.cuti}</b>${sum.unknown?` · <b class="wk-unknown">${sum.unknown}</b> belum dipetakan`:''}</div>`:note}
     <div class="wkg">${['M','S','S','R','K','J','S'].map(h=>`<b>${h}</b>`).join('')}${cells}</div>
-    ${det}${legend}</div>`}
+    ${det}${legend}${wkForms}</div>`}
 function wkMount(){const e=document.getElementById('wkBox');if(e)e.innerHTML=wkCardHTML()}
 function wxpetHTML(){return `<section class="box wxbox"><div id="wxContent"><div class="wxbar hint">Memuat cuaca…</div></div><div id="wkBox"></div></section>`}
 function qzMount(){if(S.modal&&S.modal.type==='qz')renderModal();const el=document.getElementById('hx');if(!el)return;if(!DESK()){el.innerHTML='';return}
@@ -8045,7 +8046,7 @@ function gmHTML(){
 function viewHome(){
   return (FB_URL?`<section class="rtw" id="ntSec" hidden><div class="rtb" id="ntBar"></div><div class="rtp" id="ntPanel"><div id="ntBox"></div></div></section>`:'')+gmHTML()+`<div class="hero"><h1>Cari kasus, atau pilih dari menu</h1><p class="hint">Satu sumber ketentuan untuk semua CSO: alur percabangan, probing, dan template tiket yang seragam. OPAL membantu merujuk — keputusan akhir tetap pada CSO dan TL On-Duty.</p></div>
    ${(()=>{const all=cards(),l=favC().map(id=>all.find(c=>c.id===id)).filter(Boolean);return l.length?`<section class="hsec"><h3>Favorit saya</h3><div class="tools" style="flex-wrap:wrap">${l.map(c=>`<button class="btn chip" data-a="open" data-id="${esc(c.id)}">★ ${esc(c.short||c.title)}</button>`).join('')}</div></section>`:''})()}
-   ${S.role==='admin'?'':`<section class="hsec"><div class="tools"><button class="btn pri" data-a="frm" data-v="mut">Ajukan mutasi tiket</button><button class="btn" data-a="frm" data-v="esk">Eskalasi laporan</button><button class="btn" data-a="open" data-id="pl-pdftool">Convert &amp; Merge PDF</button><button class="btn pri" data-a="tltab2" data-v="pro">Prorata upgrade</button><button class="btn" data-a="tltab2" data-v="kli">Simulasi kliring</button><button class="btn" data-a="tltab2" data-v="rel">Estimasi relokasi</button></div></section>`}
+   ${S.role==='admin'?'':`<section class="hsec"><div class="tools"><button class="btn" data-a="frm" data-v="mut">Mutasi tiket</button><button class="btn" data-a="frm" data-v="esk">Eskalasi laporan</button><button class="btn" data-a="open" data-id="pl-pdftool">Convert &amp; Merge PDF</button><button class="btn" data-a="tltab2" data-v="pro">Prorata upgrade</button><button class="btn" data-a="tltab2" data-v="kli">Simulasi kliring</button><button class="btn" data-a="tltab2" data-v="rel">Estimasi relokasi</button></div></section>`}
 <div class="hx" id="hx"></div>`;
 }
 function statusBadge(s){const m={draft:['mut','Draf'],diajukan:['warn','Menunggu Trainer'],valid:['ok','Tervalidasi — siap terbit'],ditolak:['','Ditolak'],terbit:['ok','Terbit']};const x=m[s]||['mut',s];return `<span class="stc ${x[0]||'bad'}"><i></i>${x[1]}</span>`}
@@ -9052,6 +9053,28 @@ const FRMS={
      {k:'c',l:'Sumber kanal',y:'sel',e:'1998621588',o:["Call", "Chat", "Outbond", "Sosmed", "Email", "Webchat"],ph:'Pilih sumber kanal'},
      {k:'x',l:'Keterangan (boleh dikosongkan)',y:'area',e:'1311858446',opt:1,ph:'Isi bila perlu'}]}
 };
+FRMS.tso={t:'Tukar shift dan off',url:'https://docs.google.com/forms/d/e/1FAIpQLSegraCr5mx6ZJ9EGagCkwG9IartCL6h2a7kFkx8uUfdK6dbzg/viewform',
+  d:'Dipakai untuk mengajukan tukar shift atau tukar off/libur dengan rekan. Dikirim ke formulir <b>Tukar Shift dan Off</b>. Khusus tukar off, formulir ini harus diisi dua kali.',
+  f:[{k:'j',l:'Jenis Pengajuan',y:'sel',e:'969281053',o:['Tukar Shift','Tukar Libur'],ph:'Pilih jenis'},
+     {k:'bl',l:'Bulan',y:'sel',e:'1289088384',o:KN_BLN,ph:'Pilih bulan',df:KN_BLN[new Date().getMonth()]},
+     {k:'n1',l:'Nama naker yang mengajukan tukar ?',y:'sel',e:'292445993',o:["LUSYANDI.ISNANDA","RIZQI.FADILAH","PUTRI.EKAWATI","ALWI.SAGALA","ARI.SAPUTRA","DIAN.SAPUTRA","DARUS.JAYANUDIN","MUHAMMAD.RIZKIAWAN","NOVAL.BAREGSI","RADITYO.WIBOWO","BERLIAN.ZAANWAR","DEDE.ROSADI","ABI.ANGKASA","EDWIN.FAUZI","LAUDA.RAMADHAN","ELISMA.ELISMA","LIKA.ISMAIL","ILHAM.ATEMY","NURIL.AKBAR","RENATA.OKVITASARI","NUR.IHZAN","SELA.ENJELINA","UUN.HERTIANI","PIKI.PARHATI","ANGGI.TAMARA","INDRI.APRIYANA","DINA.KHAIRUNISSA","RANIA.PRIMAWATI","NADA.BERLIANA","JUMATUN.MARYAM","WINDY.HESTUTI","RIZMA.MAULIDINA","DEVI.RAHMAWATI","HABIBAH.HABIBAH","NOVITA.SARI","SRI.DEVI","TRI.SETIANINGSIH","LILIS.NOVITASARI","ALISA.SALSABILA","ANISA.RIFQAH","DESTYRA.AJENG","ISMI.FAUZIYAH","SABANA.ENDAH","FAIRUZISTA.ANINDYA","NUR.HIDAYAT","INDA.SARTIKA","RIZKA.APRILIA","RINDI.AIRULLIA","DESI.WATI","ANTO.JULIANTO","WAHYU.AMRULLAH","RIDHO.HUTOMO","ALANG.ANDREINA","FEELLAH.ATTAQIYAH","NIA.RAHMAWATI","LENI.AMAYLIAH","GANANG.PUTRA","NADHI.UMAM","AULIA.SALSABILLA","DESTI.RAHMAYANTI","DINDA.SUSIANTI","RAIHAN.SAPUTRA","CHAIRIL.ZAILANI","YOSUA.ALEXANDER","ISMAIL.LESMANA","ARJUMAN.LEKO","TIARA.SAVIRA","PUTRI.PUSPIKASARI","DINDA.AHMAD","ABDUL.MAULANA","ERIKSON.PARDAMEAN","HENRY.HENRY","ISTANTO.ISTANTO","MUHAMAD.MAULIDDIN","RAFI.FADHILAH","SIGIT.FARDIANSYAH","HERIK.PERNANDO","AZIS.SETIAWAN","DINA.LISTYANI","AZARIA.SAFIRA","SANDHIKA.PRIMA","AHMAD.MUHTAR","CHOIRUL.RIZKIE","FERDIANSYAH.F","TOMMY.SYAPUTRA","RULLY.FAUZAN","DITA.ANGGRAINI","FIANDRA.RAMADHANTY","ADINDA.RAHMA","ADINDA.SOLIHAT","RAKHMAT.HIDAYAT","FADLY.RACHMAN","PERWIRA.ADI","RAIHAN.PUTRA","ARSSYE.LULUANA","TRI.MAHRUNNISA","NIA.DITASARI","NAZARUDDIN.N","ABDULLAH.MUBAROK","RIZKY.AWALUDIN","DAFFA.RIVALDI","MAULA.KHUZAIFAH","ADIKA.SAKOKO","DENY.SUCIPTO","MUHAMAD.GUNAWAN"],ph:'Pilih nama Anda'},
+     {k:'tgl',l:'Tanggal Penukaran',y:'date',e:'1592971649'},
+     {k:'lay',l:'Layanan',y:'sel',e:'906990143',o:["Inbound","Email","Outbound","CX","Telecollection","AS","Back Office","Digilive WA","Digilive DM","Digilive Webhook","DC","TL","QA","Trainner","TS"],ph:'Pilih layanan'},
+     {k:'ssb',l:'Shift Sebelumnya',y:'sel',e:'621142808',o:["X","A","B","C","D","E","F","G","H","I","O","P","L"],ph:'Pilih shift'},
+     {k:'n2',l:'Nama naker yang ditukar ? (jangan sampe salah ya!)',y:'sel',e:'470781111',o:["LUSYANDI.ISNANDA","RIZQI.FADILAH","PUTRI.EKAWATI","ALWI.SAGALA","ARI.SAPUTRA","RAMADHAN.RAMADHAN","MUHAMMAD.RIZKIAWAN","RADITYO.WIBOWO","BERLIAN.ZAANWAR","DEDE.ROSADI","ABI.ANGKASA","EDWIN.FAUZI","LAUDA.RAMADHAN","ELISMA.ELISMA","LIKA.ISMAIL","ILHAM.ATEMY","NURIL.AKBAR","RENATA.OKVITASARI","NUR.IHZAN","SELA.ENJELINA","UUN.HERTIANI","PIKI.PARHATI","ANGGI.TAMARA","INDRI.APRIYANA","DINA.KHAIRUNISSA","RANIA.PRIMAWATI","NADA.BERLIANA","JUMATUN.MARYAM","WINDY.HESTUTI","RIZMA.MAULIDINA","DEVI.RAHMAWATI","HABIBAH.HABIBAH","NOVITA.SARI","TRI.SETIANINGSIH","LILIS.NOVITASARI","ALISA.SALSABILA","ANISA.RIFQAH","DESTYRA.AJENG","ISMI.FAUZIYAH","SABANA.ENDAH","FAIRUZISTA.ANINDYA","NUR.HIDAYAT","INDA.SARTIKA","RIZKA.APRILIA","RINDI.AIRULLIA","DESI.WATI","ANTO.JULIANTO","WAHYU.AMRULLAH","RIDHO.HUTOMO","FEELLAH.ATTAQIYAH","NIA.RAHMAWATI","LENI.AMAYLIAH","GANANG.PUTRA","NUR.DARMANI","NADHI.UMAM","AULIA.SALSABILLA","DESTI.RAHMAYANTI","DINDA.SUSIANTI","RAIHAN.SAPUTRA","CHAIRIL.ZAILANI","YOSUA.ALEXANDER","ISMAIL.LESMANA","ARJUMAN.LEKO","TIARA.SAVIRA","PUTRI.PUSPIKASARI","DINDA.AHMAD","ABDUL.MAULANA","ERIKSON.PARDAMEAN","HENRY.HENRY","ISTANTO.ISTANTO","MUHAMAD.MAULIDDIN","RAFI.FADHILAH","SIGIT.FARDIANSYAH","HERIK.PERNANDO","AZIS.SETIAWAN","DINA.LISTYANI","AZARIA.SAFIRA","SANDHIKA.PRIMA","AHMAD.MUHTAR","FERDIANSYAH.F","CHOIRUL.RIZKIE","TOMMY.SYAPUTRA","RULLY.FAUZAN","SRI.DEVI","NOVAL.BAREGSI","ALANG.ANDREINA","DARUS.JAYANUDIN","GITA.ARIFA","ADINDA.SOLIHAT","DIAN.SAPUTRA","DITA.ANGGRAINI","PERWIRA.ADI","RAIHAN.PUTRA","TRI.MAHRUNNISA","FIANDRA.RAMADHANTY","ADINDA.RAHMA","NAZARUDDIN.N","RAKHMAT.HIDAYAT","FADLY.RACHMAN","MUHAMAD.GUNAWAN","ARSSYE.LULUANA","NIA.DITASARI","DAFFA.RIVALDI","MAULA.KHUZAIFAH","ABDULLAH.MUBAROK","ADIKA.SAKOKO","RIZKY.AWALUDIN","DENY.SUCIPTO","ELSA.LAKSITA","RULYAD.RIANSYAH","FAZHIRAH.MANURUNG"],ph:'Pilih nama'},
+     {k:'saj',l:'Shift yang di ajukan',y:'sel',e:'237448587',o:["X","A","B","C","D","E","F","G","H","I","O","P","L"],ph:'Pilih shift'},
+     {k:'als',l:'Alasan!',y:'area',e:'1267028668',ph:'Alasan tukar shift/off'}]};
+FRMS.rcuti={t:'Request cuti',url:'https://docs.google.com/forms/d/e/1FAIpQLScXhaiSicsdWQdg92KOtSBv-I5hFU-9lnXO4L4V8kb6MDl73Q/viewform',
+  d:'Dipakai untuk mengajukan request cuti. Dikirim ke formulir <b>Request Cuti</b>.',
+  f:[{k:'bl',l:'Request cuti untuk bulan apa?',y:'sel',e:'292445993',o:KN_BLN,ph:'Pilih bulan',df:KN_BLN[new Date().getMonth()]},
+     {k:'n',l:'Nama/ Username SIP',y:'sel',e:'1710211540',o:["LUSYANDI.ISNANDA","RIZQI.FADILAH","PUTRI.EKAWATI","ALWI.SAGALA","ARI.SAPUTRA","MUHAMMAD.RIZKIAWAN","RADITYO.WIBOWO","ARJUMAN.LEKO","ABI.ANGKASA","EDWIN.FAUZI","LAUDA.RAMADHAN","ALISA.SALSABILA","ELISMA.ELISMA","ILHAM.ATEMY","NURIL.AKBAR","ANGGI.TAMARA","INDRI.APRIYANA","DINA.KHAIRUNISSA","RANIA.PRIMAWATI","NADA.BERLIANA","JUMATUN.MARYAM","WINDY.HESTUTI","RIZMA.MAULIDINA","DEVI.RAHMAWATI","DINDA.SUSIANTI","DESTYRA.AJENG","LILIS.NOVITASARI","HABIBAH.HABIBAH","NOVITA.SARI","TRI.SETIANINGSIH","TIARA.SAVIRA","LIKA.ISMAIL","RENATA.OKVITASARI","NUR.IHZAN","SELA.ENJELINA","UUN.HERTIANI","PIKI.PARHATI","ISMI.FAUZIYAH","SABANA.ENDAH","FAIRUZISTA.ANINDYA","NUR.HIDAYAT","NADHI.UMAM","RIDHO.HUTOMO","INDA.SARTIKA","RIZKA.APRILIA","RINDI.AIRULLIA","DESI.WATI","AZIS.SETIAWAN","WAHYU.AMRULLAH","RAIHAN.SAPUTRA","HERIK.PERNANDO","FEELLAH.ATTAQIYAH","LENI.AMAYLIAH","NIA.RAHMAWATI","BERLIAN.ZAANWAR","GANANG.PUTRA","AULIA.SALSABILLA","DESTI.RAHMAYANTI","ANTO.JULIANTO","CHAIRIL.ZAILANI","YOSUA.ALEXANDER","ISMAIL.LESMANA","DEDE.ROSADI","ANISA.RIFQAH","DINDA.AHMAD","PUTRI.PUSPIKASARI","ABDUL.MAULANA","ERIKSON.PARDAMEAN","HENRY.HENRY","ISTANTO.ISTANTO","MUHAMAD.MAULIDDIN","RAFI.FADHILAH","SIGIT.FARDIANSYAH","DINA.LISTYANI","AZARIA.SAFIRA","SANDHIKA.PRIMA","AHMAD.MUHTAR","TOMMY.SYAPUTRA","RULLY.FAUZAN","CHOIRUL.RIZKIE","FERDIANSYAH.F","DITA.ANGGRAINI","ADINDA.RAHMA","ADINDA.SOLIHAT","SRI.DEVI","ALANG.ANDREINA","DARUS.JAYANUDIN","DIAN.SAPUTRA","NOVAL.BAREGSI","PERWIRA.ADI","RAIHAN.PUTRA","ARSSYE.LULUANA","NIA.DITASARI","MUHAMAD.GUNAWAN","TRI.MAHRUNNISA","FADLY.RACHMAN","ADIKA.SAKOKO","RAKHMAT.HIDAYAT","NAZARUDDIN.N","ABDULLAH.MUBAROK","RIZKY.AWALUDIN","DENY.SUCIPTO","DAFFA.RIVALDI","MAULA.KHUZAIFAH","RULYAD.RIANSYAH","ELSA.LAKSITA","WIAN.ANGGONO"],ph:'Pilih nama'},
+     {k:'j',l:'Jabatan',y:'sel',e:'54721715',o:["CSO INBOUND","CSO OUTBOUND","CSO EMAIL","CSO OUTBOUND - TELECOLLECTION","CSO OUTBOUND - CX","CSO ADVANCE SOLVER","CSO BACK OFFICE","CSO DIGILIVE CHAT - DM","CSO DIGILIVE CHAT - WA","CSO DIGILIVE CHAT - MY ICON+","NON CSO - MIDDLE MANAGEMENT DESK CONTROL","NON CSO - MIDDLE MANAGEMENT TEAM LEADER","NON CSO - MIDDLE MANAGEMENT TRAINER","NON CSO - MIDDLE MANAGEMENT QUALITY ASSURANCE","NON CSO - TECHNICAL SUPPORT","NON CSO - HEAD OF SITE","NON CSO - KOORDINATOR OPERASIONAL","NON CSO - KOORDINATOR QUALITY ASSURANCE","NON CSO - ADMIN SITE"],ph:'Pilih jabatan'},
+     {k:'tgl',l:'Tanggal cuti',y:'date',e:'1760058807'},
+     {k:'jml',l:'Jumlah cuti',y:'sel',e:'2074682365',o:["1","2","3"],ph:'Pilih jumlah'},
+     {k:'als',l:'Alasan mengajukan cuti',y:'area',e:'345311046',ph:'Alasan cuti'}]};
+FRMS.rotm={t:'Request off dan BOTM',url:'https://docs.google.com/forms/d/e/1FAIpQLSdg-zEOCu3DFD-LznSQzmxMwAJQEi1LsP8VFASshlUlTn7Lg/viewform',
+  d:'Dipakai untuk mengajukan request off dan BOTM. Dikirim ke formulir <b>Request Off &amp; BOTM</b>. Formulir dibuka langsung tanpa isian otomatis.',
+  f:[]};
 FRMS.mut.auto=['a',g=>g('j')?'Mutasi ke '+g('j'):''];
 FRMS.esk.auto=['x',g=>{const k=g('v')==='BACK OFFICE'?g('kb'):g('v')==='ADVANCE SOLVER'?g('ka'):'';return k}];
 function frmNow(){const d=new Date(),z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'T'+z(d.getHours())+':'+z(d.getMinutes())}
@@ -9068,6 +9091,7 @@ function frmHTML(m){
     else if(f.y==='sel')c='<select id="'+id+'"><option value="">'+esc(f.ph||'Pilih')+'</option>'+f.o.map(x=>'<option'+(x===v?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select>';
     else if(f.y==='area')c='<textarea id="'+id+'" rows="3" placeholder="'+esc(f.ph||'')+'"></textarea>';
     else if(f.y==='dt')c='<input id="'+id+'" type="datetime-local" value="'+frmNow()+'">';
+    else if(f.y==='date')c='<input id="'+id+'" type="date" autocomplete="off" value="">';
     else c='<input id="'+id+'" autocomplete="off" value="'+esc(v)+'" placeholder="'+esc(f.ph||'')+'">';
     return '<div class="frmrow" data-k="'+f.k+'"'+hid+'>'+lab+c+'</div>'};
   return `<div class="modal f" style="position:relative"><button type="button" class="btn" data-a="mclose" aria-label="Tutup formulir" title="Tutup" style="position:absolute;top:12px;right:12px;box-sizing:border-box;width:32px;height:32px;min-width:32px;min-height:32px;padding:0;margin:0;display:flex;align-items:center;justify-content:center;border-radius:50%;background:transparent;border:1px solid var(--line);color:var(--tx);font-size:20px;line-height:1;cursor:pointer">&times;</button><h2 style="padding-right:36px">${esc(F.t)}</h2><p class="hint" style="margin-top:0">${F.d} Terisi otomatis. Anda tinggal memeriksa lalu menekan Kirim di formulir.</p>${F.f.filter(f=>!f.adv).map(row).join('')}${F.f.some(f=>f.adv)?'<details style="margin-top:10px"><summary class="hint" style="cursor:pointer">Pengaturan otomatis ('+F.f.filter(f=>f.adv).map(f=>f.l).join(', ')+'): ubah bila perlu</summary>'+F.f.filter(f=>f.adv).map(row).join('')+'</details>':''}
@@ -9133,6 +9157,7 @@ function frmGo(){
     try{if(f.mem&&!(f.y==='sel'&&f.o.length>12))localStorage.setItem('opal.frm.'+f.mem,v);else if(f.mem)localStorage.removeItem('opal.frm.'+f.mem)}catch(e){}
     if(f.y==='now'){const d=new Date();const E='entry.'+f.e;q.push(E+'_year='+d.getFullYear(),E+'_month='+(d.getMonth()+1),E+'_day='+d.getDate(),E+'_hour='+d.getHours(),E+'_minute='+d.getMinutes())}
     else if(f.y==='dt'){const d=new Date(v);if(isNaN(d))return;const E='entry.'+f.e;q.push(E+'_year='+d.getFullYear(),E+'_month='+(d.getMonth()+1),E+'_day='+d.getDate(),E+'_hour='+d.getHours(),E+'_minute='+d.getMinutes())}
+    else if(f.y==='date'){const d=new Date(v+'T00:00:00');if(isNaN(d))return;const E='entry.'+f.e;q.push(E+'_year='+d.getFullYear(),E+'_month='+(d.getMonth()+1),E+'_day='+d.getDate())}
     else q.push('entry.'+f.e+'='+encodeURIComponent(v))});
   const w=window.open(F.url+'?usp=pp_url&'+q.join('&'),'opal_gform_'+m.key);if(w){try{w.opener=null}catch(e){}try{w.focus()}catch(e){}}
   logAct('formulir-'+m.key,'');try{agOnce('formulir',m.key,(FRMS[m.key]||{}).t||m.key)}catch(e){}try{useQ('frm_'+m.key)}catch(e){}toast('Formulir dibuka. Periksa lalu tekan Kirim di formulir.');
@@ -9404,7 +9429,12 @@ const H={
   fbmine:()=>{fbKeep();S.modal.view='mine';renderModal();fbCheck().then(fbSeen)},
   fbform:()=>{S.modal.view='';renderModal()},
   fbsend:()=>fbSend(),
-  ans:t=>{const c=getCard(S.caseId);S.ans[t.dataset.k]=t.dataset.v;prune(c);renderMain()},
+  ans:t=>{const c=getCard(S.caseId);S.ans[t.dataset.k]=t.dataset.v;prune(c);renderMain();
+    // gulir pas ke panel Tindakan (atau kotak kondisi terakhir kalau belum ada Tindakan), persis di bawah header, tidak kurang tidak lebih
+    const tgt=document.querySelector('#main .box.gr')||t.closest('.box');
+    if(tgt){const hd=document.querySelector('header,.top,#top');const off=(hd&&getComputedStyle(hd).position!=='static'?hd.getBoundingClientRect().height:0)+12;
+      const go=()=>{const y=tgt.getBoundingClientRect().top+window.scrollY-off;window.scrollTo({top:Math.max(0,y),behavior:'smooth'})};
+      requestAnimationFrame(()=>requestAnimationFrame(go))}},
   copy:async t=>{
     const c=getCard(S.caseId),b=curBranch(c);if(!b)return;
     const u=unitOf(b,t.dataset.u||'b');if(!u)return;
