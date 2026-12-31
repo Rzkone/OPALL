@@ -188,7 +188,7 @@ html.tabhid *,html.tabhid *::before,html.tabhid *::after{animation-play-state:pa
 .gm .gmr .gt{font-size:12px;color:var(--mut)}
 .gm .gmtop{display:flex;justify-content:flex-end;margin-top:8px}
 @media(max-width:700px){.gm .gmr .gv::before{content:attr(data-l);display:block;font-size:11px;font-weight:600;color:var(--mut)}.gm .gmhd{display:none}.gm .gmr{grid-template-columns:1fr 1fr}.gm .gmr .gt,.gm .gmr .gx{grid-column:auto}}
-.hx{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;margin-top:22px;align-items:start}
+.hx{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;margin-top:22px;align-items:stretch}
 .hx .box{margin:0}.tnbx{min-width:0}.tnbx [data-a=emfloat]{white-space:nowrap;padding-left:10px;padding-right:10px;flex:none}.tnbx h3{font-size:14px!important;letter-spacing:0!important;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tngg{position:relative;display:inline-flex}.tngg .agg{padding:6px 9px;display:inline-flex}.tngg .agp{left:auto;right:0;text-align:left}.tngg .agp label,.tngg .agp .agl{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px;font-size:13px}.tngg .agp .agl{margin:0}.tngg .agp .agl span{margin-right:auto}.tngg .agp select{width:150px}.tnbx #emHome{height:460px;overflow:auto;padding-right:4px}.tnbx #emHome{--emubg:var(--panel)!important}
 #emHost{--emubg:var(--panel)!important}
 .tnbx{position:relative;background:var(--panel)!important;background-image:none!important}
@@ -198,20 +198,50 @@ html.tabhid *,html.tabhid *::before,html.tabhid *::after{animation-play-state:pa
 @media(max-width:900px){.hx{display:none}}
 .hx .lb{font-size:10.5px;letter-spacing:.16em;color:var(--mut);font-weight:600}
 .qzhd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px}
-.wxsky{position:relative;height:260px;border-radius:14px;overflow:hidden;margin-bottom:12px;background:linear-gradient(180deg,#8ec9ef 0%,#cfe9fb 55%,#eaf6ff 100%);transition:background 1s}
-.wxsky.night{background:linear-gradient(180deg,#0a0e24 0%,#161c3f 45%,#222a52 75%,#2b3464 100%)}
-.wxstage{position:absolute;inset:0}
-.wxstage svg{position:absolute;bottom:0;left:0;width:100%;height:100%}
-.wxinfo{position:absolute;top:10px;left:12px;z-index:2;display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.18);backdrop-filter:blur(3px);padding:6px 10px;border-radius:999px}
-.wxsky.night .wxinfo{background:rgba(0,0,0,.35)}
-.wxic{font-size:26px;line-height:1}
-.wxt{font-size:18px;font-weight:700;color:#1a2440}
-.wxsky.night .wxt{color:#fff}
-.wxinfo .hint{color:#2a3550;margin:0}
-.wxsky.night .wxinfo .hint{color:#cdd6f0}
+.wxbox{padding:0;overflow:hidden;display:flex;flex-direction:column;border:none;background:transparent;box-shadow:none}
+.wxsky{position:relative;flex:1;min-height:340px;border-radius:var(--r-md);overflow:hidden;background:linear-gradient(180deg,#5fa8e0 0%,#8ec9ef 35%,#cfe9fb 70%,#eaf6ff 100%);transition:background 1.5s;
+  --cl1:#ffffff;--cl2:#eef3fb;--cl3:#c3cfe0}
+.wxsky.night{background:linear-gradient(180deg,#060814 0%,#0d1230 35%,#182049 70%,#232c54 100%);--cl1:#aab4d6;--cl2:#7d89b8;--cl3:#4a5484}
+.wxsky.cc-overcast,.wxsky.cc-rain,.wxsky.cc-storm{--cl1:#e2e6ee;--cl2:#b7bdce;--cl3:#848ba0}
+.wxsky.night.cc-overcast,.wxsky.night.cc-rain,.wxsky.night.cc-storm{--cl1:#6b7396;--cl2:#454d72;--cl3:#262b48}
+.wxstars{position:absolute;inset:0;opacity:0;transition:opacity 1.5s;
+  background-image:radial-gradient(1.6px 1.6px at 12% 18%,#fff 100%,transparent 0),
+    radial-gradient(1.2px 1.2px at 28% 34%,#fff 100%,transparent 0),
+    radial-gradient(1.8px 1.8px at 46% 12%,#fff 100%,transparent 0),
+    radial-gradient(1.1px 1.1px at 64% 28%,#fff 100%,transparent 0),
+    radial-gradient(1.4px 1.4px at 73% 10%,#fff 100%,transparent 0),
+    radial-gradient(1.2px 1.2px at 88% 22%,#fff 100%,transparent 0),
+    radial-gradient(1.5px 1.5px at 8% 45%,#fff 100%,transparent 0),
+    radial-gradient(1.1px 1.1px at 55% 48%,#fff 100%,transparent 0),
+    radial-gradient(1.3px 1.3px at 95% 42%,#fff 100%,transparent 0)}
+.wxsky.night .wxstars{opacity:1;animation:wxtwinkle 5s ease-in-out infinite}
+.wxsky.night.cc-overcast .wxstars,.wxsky.night.cc-rain .wxstars,.wxsky.night.cc-storm .wxstars{opacity:0;animation:none}
+@keyframes wxtwinkle{0%,100%{opacity:1}50%{opacity:.6}}
+@media (prefers-reduced-motion:reduce){.wxstars{animation:none}}
+.wxcontent{position:relative;z-index:1;display:grid;grid-template-rows:auto auto 1fr auto;height:100%;padding:14px 16px;color:#1a2440;gap:8px}
+.wxsky.night .wxcontent{color:#fff}
+.wxhead{display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;opacity:.8}
+.wxmain{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-top:4px}
+.wxtemp2{font-size:44px;font-weight:300;line-height:1}
+.wxcond2{font-size:15px;font-weight:700;margin-top:2px}
+.wxcond2 small{display:block;font-weight:500;opacity:.75;font-size:11.5px;margin-top:1px}
+.wxhl{display:flex;gap:10px;font-size:11px;font-weight:600;opacity:.8;margin-top:8px}
+.wxblurb{max-width:230px;font-size:10px;line-height:1.45;opacity:.8;text-align:left;background:rgba(0,0,0,.12);border-radius:8px;padding:7px 9px;margin-top:8px}
+.wxsky.night .wxblurb{background:rgba(0,0,0,.28)}
+.wxhourly{display:flex;align-items:center;gap:12px;overflow-x:auto;padding:2px 0 4px}
+.wxhritem{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;opacity:.85}
+.wxhritem b{font-size:11.5px;font-weight:700}
+.wxhritem .wxic3{font-size:17px}
+.wxdaily{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:10px 6px}
+.wxdyitem{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:9.5px;font-weight:600;opacity:.85;padding:4px 2px;border-radius:8px}
+.wxdyitem .wxic3{font-size:15px}
+.wxdyitem.today{background:rgba(255,255,255,.4);opacity:1}
+.wxsky.night .wxdyitem.today{background:rgba(255,255,255,.16)}
+#wxCloudCanvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.wxflash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;mix-blend-mode:screen}
 .pet input{border:1px solid var(--line);background:var(--panel2);color:var(--tx);border-radius:10px;padding:8px 10px;font:inherit;font-size:13px}
 .wkov{position:absolute;top:8px;right:8px;z-index:2;width:216px}
-.wkw{max-height:244px;overflow-y:auto;background:color-mix(in srgb,#0b0f1f 42%,transparent);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:7px 9px;color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.wkw{max-height:244px;overflow-y:auto;background:color-mix(in srgb,#0b0f1f 28%,transparent);backdrop-filter:blur(11px);-webkit-backdrop-filter:blur(11px);border:1px solid rgba(124,201,171,.35);border-radius:12px;padding:7px 9px;color:#fff;box-shadow:0 6px 24px rgba(0,0,0,.28),inset 0 0 0 1px rgba(255,255,255,.06)}
 .wkhd{display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700}
 .wkhd b{flex:1;text-align:center}
 .wknav{width:20px;height:20px;flex:none;display:inline-grid;place-items:center;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;border-radius:50%;cursor:pointer;padding:0}
@@ -4936,7 +4966,7 @@ function renderTools(){
   const t=$('#tools');if(!S.role){t.innerHTML='';return}
   const b=(a,i,l,x)=>`<button type="button" data-a="${a}" title="${l}" aria-label="${l}"${x||''}>${ic(i,18)}</button>`;
   let h='';
-  if(S.role!=='admin')h+=b('frm','alert','Eskalasi laporan',' data-v="esk"')+b('frm','swap','Ajukan mutasi tiket',' data-v="mut"');
+  h+=b('frm','alert','Eskalasi laporan',' data-v="esk"')+b('frm','swap','Ajukan mutasi tiket',' data-v="mut"');
   h+=b('emopen','files','Template');
   h+=b('qzopen','puzzle','Quiz harian');
   const pmDot=+favPref('opal.chseen','0')||0,pmUn=CH.m.some(x=>x.t>pmDot&&x.n!==chMyId());
@@ -7894,42 +7924,107 @@ let WX_BUSY=false;
 async function wxFetch(force){
   const cur=wxGet();if(!force&&cur&&Date.now()-cur.ts<15*60*1000)return cur;
   if(WX_BUSY)return cur;WX_BUSY=true;
-  try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=-6.2423&longitude=106.8308&current=temperature_2m,weather_code,is_day&timezone=Asia%2FJakarta');
-    const j=await r.json();const v={t:Math.round(j.current.temperature_2m),code:j.current.weather_code,day:j.current.is_day===1,ts:Date.now()};wxSet(v);WX_BUSY=false;return v}
+  try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=-6.2423&longitude=106.8308&current=temperature_2m,weather_code,is_day,apparent_temperature,relative_humidity_2m,wind_speed_10m&hourly=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,weather_code&forecast_days=7&timezone=Asia%2FJakarta');
+    const j=await r.json();
+    const now=new Date(Date.now()+7*36e5),key=now.toISOString().slice(0,10)+'T'+String(now.getUTCHours()).padStart(2,'0');
+    let idx=(j.hourly&&j.hourly.time)?j.hourly.time.indexOf(key):-1;if(idx<0)idx=0;
+    const hourly=(j.hourly&&j.hourly.time)?j.hourly.time.slice(idx,idx+8).map((t,i)=>({hour:+t.slice(11,13),t:Math.round(j.hourly.temperature_2m[idx+i]),code:j.hourly.weather_code[idx+i]})):[];
+    const daily=(j.daily&&j.daily.time)?j.daily.time.map((d,i)=>({date:d,max:Math.round(j.daily.temperature_2m_max[i]),min:Math.round(j.daily.temperature_2m_min[i]),code:j.daily.weather_code[i]})):[];
+    const v={t:Math.round(j.current.temperature_2m),code:j.current.weather_code,day:j.current.is_day===1,feels:Math.round(j.current.apparent_temperature),hum:Math.round(j.current.relative_humidity_2m),wind:Math.round(j.current.wind_speed_10m),hourly,daily,ts:Date.now()};wxSet(v);WX_BUSY=false;return v}
   catch(e){WX_BUSY=false;return cur}}
-function wxSeed(n){let t=n>>>0;return function(){t+=0x6D2B79F5;let r=Math.imul(t^t>>>15,1|t);r^=r+Math.imul(r^r>>>7,61|r);return((r^r>>>14)>>>0)/4294967296}}
-function wxBuildSkyline(day){
-  const key=new Date().toDateString()+(day?'d':'n');
-  const st=document.getElementById('wxStage');if(!st||st.dataset.sky===key)return;st.dataset.sky=key;
-  const rnd=wxSeed(key.split('').reduce((a,c)=>a+c.charCodeAt(0),7));
-  const W=760,H=210,groundY=H*0.82;
-  let x=0,bld='',winLit=day?'#bcd6ea':'#ffd37a',winOff=day?'#9ab6ce':'#1b2140';
-  while(x<W+40){
-    const w=34+rnd()*34,h=H*0.28+rnd()*H*0.5,y=groundY-h;
-    const shade=day?(['#c9d6e4','#b9c8d8','#aab9cb'][Math.floor(rnd()*3)]):(['#161a30','#1b1f3a','#121530'][Math.floor(rnd()*3)]);
-    bld+=`<rect x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="${w.toFixed(0)}" height="${h.toFixed(0)}" fill="${shade}"/>`;
-    const cols=Math.max(2,Math.floor(w/11)),rows=Math.max(3,Math.floor(h/13));
-    for(let r2=0;r2<rows;r2++)for(let c=0;c<cols;c++){
-      if(rnd()<0.32)continue;
-      const wx=x+6+c*(w-12)/cols,wy=y+8+r2*(h-16)/rows;
-      bld+=`<rect x="${wx.toFixed(0)}" y="${wy.toFixed(0)}" width="4" height="5" fill="${rnd()<0.78?winLit:winOff}" opacity="${day?0.55:(0.65+rnd()*0.35).toFixed(2)}"/>`;
-    }
-    x+=w+(10+rnd()*14);
-  }
-  const roadY=groundY,dashes=Array.from({length:14},(_,i)=>`<rect x="${(i*58-20)}" y="${(roadY+H*0.1).toFixed(0)}" width="26" height="3" rx="1.5" fill="${day?'#fff':'#ffe9a8'}" opacity="${day?0.5:0.8}"/>`).join('');
-  st.innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
-    ${!day?`<circle cx="${(W*0.14).toFixed(0)}" cy="30" r="14" fill="#f3eccb" opacity=".9"/>`+Array.from({length:40},()=>`<circle cx="${(rnd()*W).toFixed(0)}" cy="${(rnd()*H*0.5).toFixed(0)}" r="${(rnd()*1.2+.3).toFixed(1)}" fill="#fff" opacity="${(rnd()*.6+.3).toFixed(2)}"/>`).join(''):`<circle cx="${(W*0.82).toFixed(0)}" cy="26" r="16" fill="#fff6d8" opacity=".85"/>`}
-    ${bld}
-    <rect x="0" y="${roadY.toFixed(0)}" width="${W}" height="${(H-roadY).toFixed(0)}" fill="${day?'#5b6472':'#0c0f1c'}"/>
-    ${dashes}
-  </svg>`;
-}
-function wxRender(){const el=document.getElementById('wxSky'),info=document.getElementById('wxInfo');if(!el)return;const v=wxGet();
-  if(!v){if(info)info.innerHTML='<div class="hint">Memuat cuaca Jakarta…</div>';return}
+function wxCloudCat(code){if(code===0)return 'clear';if(code===3||code===45||code===48)return 'overcast';if(code>=95)return 'storm';if(code>=51)return 'rain';return 'cloudy'}
+function wxRender(){const el=document.getElementById('wxSky'),ct=document.getElementById('wxContent');if(!el)return;const v=wxGet();
+  if(!v){if(ct)ct.innerHTML='<div class="hint">Memuat cuaca…</div>';return}
   const stale=Date.now()-v.ts>60*60*1000;
-  el.className='wxsky '+(v.day?'day':'night');
-  wxBuildSkyline(v.day);
-  if(info)info.innerHTML=`<span class="wxic">${wxIcon(v.code,v.day)}</span><div><div class="wxt">${v.t}°C</div><div class="hint">${esc(WX_COND[v.code]||'Jakarta')}${stale?' · data lama':''}</div></div>`;
+  el.className='wxsky '+(v.day?'day':'night')+' cc-'+wxCloudCat(v.code);
+  if(!ct)return;
+  const n=wibNow(),hari=KN_HARI[n.dow],tgl=+n.date.slice(8,10),bln=KN_BLN[+n.date.slice(5,7)-1];
+  const head=`<div class="wxhead">📍 Mampang, Jakarta Selatan<span style="opacity:.6;margin-left:auto">${hari}, ${tgl} ${bln} · WIB</span></div>`;
+  const today=(v.daily||[])[0];
+  const hl=today?`<div class="wxhl"><span>H: ${today.max}°</span><span>L: ${today.min}°</span></div>`:'';
+  const extra=(v.feels!=null)?`<div class="wxhl"><span>Terasa ${v.feels}°</span><span>Lembap ${v.hum}%</span><span>Angin ${v.wind} km/j</span></div>`:'';
+  const main=`<div class="wxmain"><div><div class="wxtemp2">${v.t}°</div><div class="wxcond2">${esc(WX_COND[v.code]||'Cuaca')}<small>${stale?'data lama':'Mampang hari ini'}</small></div>${hl}${extra}
+    <div class="wxblurb">Dengan data real-time dan teknologi terkini, kami sajikan prakiraan cuaca untuk kantor ICON+ Mampang.</div></div></div>`;
+  const hourly=(v.hourly&&v.hourly.length)?`<div class="wxhourly">${v.hourly.map((h,i)=>`<div class="wxhritem"><span>${i===0?'Skrg':String(h.hour).padStart(2,'0')+'.00'}</span><span class="wxic3">${wxIcon(h.code,h.hour>=6&&h.hour<18)}</span><b>${h.t}°</b></div>`).join('')}</div>`:'';
+  const daily=(v.daily&&v.daily.length)?`<div class="wxdaily">${v.daily.map((d,i)=>`<div class="wxdyitem${i===0?' today':''}"><span>${i===0?'Ini':KN_HARI[new Date(d.date+'T00:00:00').getDay()].slice(0,3)}</span><span class="wxic3">${wxIcon(d.code,true)}</span><b>${d.max}°</b><span style="opacity:.7">${d.min}°</span></div>`).join('')}</div>`:'';
+  ct.innerHTML=head+main+hourly+daily;
+  WX_CLOUD.code=v.code;WX_CLOUD.day=v.day;WX_CLOUD.hour=wibNow().min/60;WX_CLOUD.wind=v.wind;
+}
+/* ---- Procedural cloud render: 2D-canvas domain-warped value-noise FBM, not CSS blobs.
+   Rationale (no video/WebGL): sandbox has no network access to source a licensed,
+   watermark-free cloud video asset, and no additional runtime dependency is justified
+   for one widget. Canvas2D value-noise gives genuine non-uniform volumetric texture,
+   two drift-speed depth layers, and directional shading — at a fraction of WebGL's
+   complexity/perf risk for a background decoration. ----*/
+const WX_CLOUD={code:0,day:true,hour:12,wind:12};
+function wxHash(x,y){x|=0;y|=0;let h=Math.imul(x,374761393)+Math.imul(y,668265263);h=Math.imul(h^(h>>>13),1274126177);h^=h>>>16;return (h>>>0)/4294967295}
+function wxNoise2(x,y){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);
+  const a=wxHash(xi,yi),b=wxHash(xi+1,yi),c=wxHash(xi,yi+1),d=wxHash(xi+1,yi+1);
+  return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
+function wxFbm(x,y){let sum=0,amp=.5,freq=1,norm=0;for(let o=0;o<3;o++){sum+=amp*wxNoise2(x*freq,y*freq);norm+=amp;amp*=.5;freq*=2.17}return sum/norm}
+function wxCloudDensity(x,y){const wx=wxFbm(x*.6+5.2,y*.6+1.1),wy=wxFbm(x*.6-3.7,y*.6+9.4);return wxFbm(x+wx*1.6,y+wy*1.6)}
+function wxHex2rgb(h){h=h.trim().replace('#','');return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]}
+let WX_CLOUD_RUN=null;
+function wxCloudStart(){
+  if(WX_CLOUD_RUN)return;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const GW=84,GH=48,dens=new Float32Array(GW*GH);
+  let driftAx=0,driftBx=0,frame=0,hidden=false;
+  const onvis=()=>{hidden=document.hidden};document.addEventListener('visibilitychange',onvis);
+  function recompute(){
+    for(let gy=0;gy<GH;gy++)for(let gx=0;gx<GW;gx++){
+      const nx=gx/GW*3.4,ny=gy/GH*2.2;
+      const front=wxCloudDensity(nx*1.3+driftAx,ny*1.1);
+      const back=wxCloudDensity(nx*.7+driftBx,ny*.6+50);
+      dens[gy*GW+gx]=Math.min(1,.62*front+.5*back);
+    }
+    const wf=Math.max(.35,Math.min(2.2,(WX_CLOUD.wind||12)/12));
+    driftAx+=.0042*wf;driftBx+=.0015*wf;
+  }
+  function paint(canvas){
+    const cv=canvas,ctx=cv.getContext('2d');
+    if(cv.width!==GW)cv.width=GW;if(cv.height!==GH)cv.height=GH;
+    const skyEl=document.getElementById('wxSky');if(!skyEl)return;
+    const cs=getComputedStyle(skyEl);
+    const cl1=wxHex2rgb(cs.getPropertyValue('--cl1')||'#fff'),cl2=wxHex2rgb(cs.getPropertyValue('--cl2')||'#ccc'),cl3=wxHex2rgb(cs.getPropertyValue('--cl3')||'#888');
+    const cat=wxCloudCat(WX_CLOUD.code);
+    const thresh={clear:.62,cloudy:.42,overcast:.3,rain:.32,storm:.26}[cat];
+    const maxA={clear:.5,cloudy:.78,overcast:.92,rain:.95,storm:1}[cat];
+    const hr=WX_CLOUD.hour,golden=(hr>=5.5&&hr<7.5)||(hr>=16.5&&hr<18.2);
+    const img=ctx.createImageData(GW,GH),px=img.data;
+    for(let gy=0;gy<GH;gy++)for(let gx=0;gx<GW;gx++){
+      const i=gy*GW+gx,d=dens[i];
+      const dd=Math.max(0,Math.min(1,(d-thresh)/(1-thresh)));
+      const p=i*4;
+      if(dd<=0.002){px[p+3]=0;continue}
+      const edge=Math.min(1,dd/0.18);
+      const alpha=edge*edge*(3-2*edge)*maxA;
+      const left=gx>0?dens[i-1]:d,right=gx<GW-1?dens[i+1]:d;
+      const lightMix=Math.max(0,Math.min(1,dd*1.25-(left-right)*2.2));
+      let r,g,b;
+      if(lightMix<.5){const t2=lightMix*2;r=cl1[0]+(cl2[0]-cl1[0])*t2;g=cl1[1]+(cl2[1]-cl1[1])*t2;b=cl1[2]+(cl2[2]-cl1[2])*t2}
+      else{const t2=(lightMix-.5)*2;r=cl2[0]+(cl3[0]-cl2[0])*t2;g=cl2[1]+(cl3[1]-cl2[1])*t2;b=cl2[2]+(cl3[2]-cl2[2])*t2}
+      if(golden){r=Math.min(255,r+22);g=Math.min(255,g+10);b=Math.max(0,b-10)}
+      px[p]=r;px[p+1]=g;px[p+2]=b;px[p+3]=alpha*255;
+    }
+    ctx.putImageData(img,0,0);
+  }
+  function tick(){
+    const canvas=document.getElementById('wxCloudCanvas');
+    if(!canvas){WX_CLOUD_RUN=null;document.removeEventListener('visibilitychange',onvis);return}
+    if(reduced){recompute();paint(canvas);return}
+    requestAnimationFrame(tick);
+    if(hidden)return;
+    frame++;
+    if(frame%2!==0)return;
+    recompute();
+    paint(canvas);
+    if(WX_CLOUD.code>=95&&Math.random()<0.004){
+      const fl=document.getElementById('wxFlash');
+      if(fl){fl.style.transition='none';fl.style.opacity='.85';requestAnimationFrame(()=>{fl.style.transition='opacity .5s ease-out';fl.style.opacity='0'})}
+    }
+  }
+  WX_CLOUD_RUN=true;tick();
 }
 async function wxInit(){wxRender();await wxFetch(false);wxRender()}
 let WX_TM=null;
@@ -7951,23 +8046,26 @@ function wkCardHTML(){
   const head=`<div class="wkhd"><button type="button" class="wknav" data-a="wkprev" aria-label="Bulan sebelumnya">${ic('back',14)}</button><b>${esc(wkMonthLabel(ym))}</b><button type="button" class="wknav" data-a="wknext" aria-label="Bulan berikutnya">${ic('fwd',14)}</button>${can.admin()?`<button type="button" class="wknav wkgear" data-a="admin" title="Kelola jadwal bulanan">${ic('cog',14)}</button>`:''}</div>`;
   if(S.role==='admin')return `<div class="wkw">${head}<p class="hint" style="margin:8px 0 0;color:#dfe3f3">Jadwal personal hanya untuk Agent. Kelola jadwal bulanan lewat tombol roda gigi.</p></div>`;
   const mon=(DB.jadwalBulanan||{})[ym]||{};
-  if(!n||!(n in mon))return `<div class="wkw">${head}<p class="hint" style="margin:8px 0 0;color:#dfe3f3">${n?'Jadwal Anda belum tersedia untuk bulan ini. Hubungi Admin.':'Akun belum terhubung dengan roster.'}</p></div>`;
-  const nd=jDaysInMonth(ym),data=mon[n]||{};
+  const hasData=!!n&&(n in mon);
+  const nd=jDaysInMonth(ym),data=hasData?mon[n]:{};
   const sum={kerja:0,libur:0,cuti:0,unknown:0};
-  for(let d=1;d<=nd;d++){const code=data[ym+'-'+String(d).padStart(2,'0')]||'';sum[wkCat(code)]++}
+  if(hasData)for(let d=1;d<=nd;d++){const code=data[ym+'-'+String(d).padStart(2,'0')]||'';sum[wkCat(code)]++}
   const dow=new Date(ym+'-01T00:00:00').getDay();
   let cells='';
   for(let i=0;i<dow;i++)cells+='<i class="wkblank"></i>';
-  for(let d=1;d<=nd;d++){const ds=ym+'-'+String(d).padStart(2,'0'),code=data[ds]||'',cat=wkCat(code);
+  for(let d=1;d<=nd;d++){const ds=ym+'-'+String(d).padStart(2,'0'),code=data[ds]||'',cat=hasData?wkCat(code):'nodata';
     cells+=`<i class="wk-${cat}${ds===today?' wktoday':''}${S.wkSel===ds?' wksel':''}" data-a="wkpick" data-d="${ds}"><b>${d}</b>${code?`<small>${esc(code)}</small>`:''}</i>`}
-  const det=S.wkSel&&S.wkSel.indexOf(ym)===0?wkDetHTML(S.wkSel,data[S.wkSel]||''):'';
+  const note='';
+  const det=S.wkSel&&S.wkSel.indexOf(ym)===0?(hasData?wkDetHTML(S.wkSel,data[S.wkSel]||''):`<div class="wkdet">Jadwal belum tersedia untuk tanggal ini.</div>`):'';
   return `<div class="wkw">${head}
-    <div class="wksum"><span class="wkchip wk-kerja">Kerja ${sum.kerja}</span><span class="wkchip wk-libur">Libur ${sum.libur}</span><span class="wkchip wk-cuti">Cuti ${sum.cuti}</span>${sum.unknown?`<span class="wkchip wk-unknown">${sum.unknown} belum dipetakan</span>`:''}</div>
+    ${hasData?`<div class="wksum"><span class="wkchip wk-kerja">Kerja ${sum.kerja}</span><span class="wkchip wk-libur">Libur ${sum.libur}</span><span class="wkchip wk-cuti">Cuti ${sum.cuti}</span>${sum.unknown?`<span class="wkchip wk-unknown">${sum.unknown} belum dipetakan</span>`:''}</div>`:note}
     <div class="wkg">${['M','S','S','R','K','J','S'].map(h=>`<b>${h}</b>`).join('')}${cells}</div>
     ${det}</div>`}
 function wkMount(){const e=document.getElementById('wkBox');if(e)e.innerHTML=wkCardHTML()}
-function wxpetHTML(){return `<section class="box wxbox"><div class="qzhd"><div><div class="lb">JENDELA KANTOR</div><h3 style="margin:2px 0 0">Jakarta hari ini</h3></div></div><div id="wxSky" class="wxsky"><div id="wxStage" class="wxstage"></div><div id="wxInfo" class="wxinfo"><div class="hint">Memuat cuaca Jakarta…</div></div><div id="wkBox" class="wkov">${wkCardHTML()}</div></div></section>`}
-function qzMount(){if(S.modal&&S.modal.type==='qz')renderModal();const el=document.getElementById('hx');if(!el)return;if(!DESK()){el.innerHTML='';return}const old=document.getElementById('emHome');el.innerHTML=wxpetHTML()+(S.role==='agent'?'<section class="box tnbx"><div style="display:flex;align-items:center;gap:6px;margin:0 0 10px"><h3 style="margin:0">Template dan Catatan</h3><button type="button" class="btn" data-a="emfloat" title="Buka di jendela melayang" style="margin-left:auto">Pop-up</button><span class="tngg">'+agpHTML()+'</span></div><div id="emHome"></div></section>':'');if(S.role==='agent')tnMount(old);wxInit();wxStart();wkMount()}
+function wxpetHTML(){return `<section class="box wxbox"><div id="wxSky" class="wxsky"><div class="wxstars"></div><canvas id="wxCloudCanvas"></canvas><div id="wxFlash" class="wxflash"></div><div id="wxContent" class="wxcontent"><div class="hint">Memuat cuaca…</div></div><div id="wkBox" class="wkov"></div></div></section>`}
+function qzMount(){if(S.modal&&S.modal.type==='qz')renderModal();const el=document.getElementById('hx');if(!el)return;if(!DESK()){el.innerHTML='';return}
+  if(S.role!=='agent'){el.innerHTML='';return}
+  const old=document.getElementById('emHome');el.innerHTML=wxpetHTML()+'<section class="box tnbx"><div style="display:flex;align-items:center;gap:6px;margin:0 0 10px"><h3 style="margin:0">Template dan Catatan</h3><button type="button" class="btn" data-a="emfloat" title="Buka di jendela melayang" style="margin-left:auto">Pop-up</button><span class="tngg">'+agpHTML()+'</span></div><div id="emHome"></div></section>';tnMount(old);wxInit();wxStart();wxCloudStart();wkMount()}
 let EMU_HOME={};
 function tnMount(old){const h=document.getElementById('emHome');if(!h)return;if(old&&old.dataset.on){h.replaceWith(old);return}h.dataset.on=1;h.style.setProperty('--nbh','330px');try{emUI(h,document,window,EMU_HOME)}catch(e){console.error(e)}}
 /* segarkan isi setelah diubah lewat popup atau jendela melayang */
@@ -9035,7 +9133,7 @@ document.addEventListener('change',e=>{if(e.target.closest&&e.target.closest('.f
 const ADM_NAMES=()=>{if(DEMO())return ['ADMIN DEMO'];return ["AZARIA.SAFIRA", "SANDHIKA.PRIMA", "AHMAD.MUHTAR", "CHOIRUL.RIZKIE", "TOMMY.SYAPUTRA", "RULLY.FAUZAN", "DITA.ANGGRAINI", "FIANDRA.RAMADHANTY", "ADINDA.RAHMA", "ADINDA.SOLIHAT", "RAKHMAT.HIDAYAT", "FADLY.RACHMAN", "PERWIRA.ADI", "RAIHAN.PUTRA", "ABDULLAH.MUBAROK", "RIZKY.AWALUDIN", "DENY.SUCIPTO", "MUHAMAD.GUNAWAN", "SRI.DEVI", "DIAN.SAPUTRA", "NOVAL.BAREGSI", "ALANG.ANDREINA", "NIA DITASARI", "ARSSYE.LULUANA", "DARUS.JAYANUDIN", "ADIKA.SAKOKO", "MAULA.KHUZAIFAH", "ELSA.LAKSITA", "RULY.NASUTION", "WIAN.ANGGONO", "DAFFA.RIVALDI"]};
 const admWords=x=>String(x).replace(/\./g,' ').trim().split(/\s+/).filter(Boolean);
 const admShort=n=>{const w=admWords(n),f=w[0]||'',cnt=ADM_NAMES().filter(x=>(admWords(x)[0]||'').toLowerCase()===f.toLowerCase()).length;return chCap(w.length>1&&cnt>1?w[w.length-1]:f)};
-const AG_DEL=['ALANG ANDREINA'];
+const AG_DEL=['ALANG ANDREINA','FAIRUZISTA ANYA ANINDYA','DARUS SALAM JAYANUDIN','ABI GALIH ANGKASA'];
 const AG_ADD=['DESI INDRA WATI'];
 const AG_NAMES=()=>{if(DEMO())return ['AGENT DEMO'];const l=DB.agents,a=(Array.isArray(l)&&l.length?l:FRMS.mut.f[0].o);return a.concat(AG_ADD.filter(x=>!a.some(y=>String(y).toUpperCase()===x))).filter(x=>!AG_DEL.includes(String(x).toUpperCase()))};
 const lgLast=()=>''; // nama sebelumnya tidak menempel di layar login
