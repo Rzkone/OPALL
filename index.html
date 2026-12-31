@@ -199,10 +199,14 @@ html.tabhid *,html.tabhid *::before,html.tabhid *::after{animation-play-state:pa
 .hx .lb{font-size:10.5px;letter-spacing:.16em;color:var(--mut);font-weight:600}
 .qzhd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px}
 .wxbox{padding:0;overflow:hidden;display:flex;flex-direction:column;border:none;background:transparent;box-shadow:none;align-self:stretch;gap:12px}
-.wxbar{display:flex;align-items:center;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--mut);padding-bottom:12px;border-bottom:1px solid var(--line)}
-.wxbar b{color:var(--tx);font-weight:600}
-.wxbar .wxic3{font-size:15px}
-.wxbar .wxupd{margin-left:auto;font-size:10.5px}
+.wxbar{display:flex;align-items:center;flex-wrap:wrap;row-gap:6px;column-gap:14px;font-size:12px;color:var(--mut);padding-bottom:12px;border-bottom:1px solid var(--line)}
+.wxbar .wxg{display:flex;align-items:center;gap:6px}
+.wxbar .wxg .ic{flex:none;opacity:.75}
+.wxbar .wxdiv{width:1px;height:14px;background:var(--line);flex:none}
+.wxbar .wxtemp{color:var(--tx);font-weight:700;font-size:18px;letter-spacing:-.2px}
+.wxbar .wxcond{color:var(--tx);font-weight:500}
+.wxbar .wxmet span{display:inline-flex;align-items:center;gap:4px}
+.wxbar .wxupd{margin-left:auto;font-size:10.5px;opacity:.8;display:flex;align-items:center;gap:4px}
 .pet input{border:1px solid var(--line);background:var(--panel2);color:var(--tx);border-radius:10px;padding:8px 10px;font:inherit;font-size:13px}
 .wkw{flex:1;display:flex;flex-direction:column;color:var(--tx)}
 .wkhd{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600}
@@ -4716,7 +4720,12 @@ const IC={
  lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
  star:'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
  edit:'<path d="M4 20h4L19 9l-4-4L4 16v4z"/>',
- send:'<path d="M4 12 20 4l-4 16-4.5-6.5z"/><path d="M11.5 13.5 20 4"/>'
+ send:'<path d="M4 12 20 4l-4 16-4.5-6.5z"/><path d="M11.5 13.5 20 4"/>',
+ thermo:'<path d="M10 14.5V5a2 2 0 0 1 4 0v9.5a4 4 0 1 1-4 0z"/><path d="M12 9v5.5"/>',
+ drop:'<path d="M12 3s6 7 6 11.5a6 6 0 0 1-12 0C6 10 12 3 12 3z"/>',
+ wind:'<path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/>',
+ cloudi:'<path d="M7 18a4 4 0 0 1 .3-8 5.5 5.5 0 0 1 10.6 1.8A3.5 3.5 0 0 1 17 18H7z"/>',
+ raini:'<path d="M7 15a4 4 0 0 1 .3-8 5.5 5.5 0 0 1 10.6 1.8A3.5 3.5 0 0 1 17 15H7z"/><path d="M9 19l-1 2M13 19l-1 2M17 19l-1 2"/>'
 };
 const ic=(n,z)=>`<svg class="ic" viewBox="0 0 24 24" width="${z||18}" height="${z||18}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]||IC.doc}</svg>`;
 const cardIcon=c=>c.icon||({pendaftaran:'userplus',gangguan:'alert'})[c.group]||'doc';
@@ -7919,7 +7928,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&prKey())p
 function vcNext(){const L=Object.values(CALL.active).sort((p,q)=>p.t-q.t);if(!L.length)return;vcEnd('',1);callOk(L[0].id,1)}
 /* ====================== JENDELA CUACA JAKARTA + PELIHARAAN (ganti slot quiz di dashboard) ====================== */
 const WX_COND={0:'Cerah',1:'Cerah berawan',2:'Berawan sebagian',3:'Mendung',45:'Berkabut',48:'Berkabut',51:'Gerimis ringan',53:'Gerimis',55:'Gerimis lebat',61:'Hujan ringan',63:'Hujan',65:'Hujan lebat',80:'Hujan sebentar',81:'Hujan sebentar',82:'Hujan deras',95:'Badai petir',96:'Badai petir',99:'Badai petir'};
-function wxIcon(code,day){code=+code||0;if(code>=95)return '⛈️';if(code>=61)return '🌧️';if(code>=51)return '🌦️';if(code>=45)return '🌫️';if(code>=2)return day?'⛅':'☁️';if(code===1)return day?'🌤️':'☁️';return day?'☀️':'🌙'}
+function wxIconName(code,day){code=+code||0;if(code>=51)return 'raini';if(code>=1)return 'cloudi';return day?'sun':'moon'}
 function wxGet(){try{return JSON.parse(localStorage.getItem('opal.wx')||'null')}catch(e){return null}}
 function wxSet(v){try{localStorage.setItem('opal.wx',JSON.stringify(v))}catch(e){}}
 let WX_BUSY=false;
@@ -7934,7 +7943,14 @@ function wxRender(){const ct=document.getElementById('wxContent');if(!ct)return;
   if(!v){ct.innerHTML='<div class="wxbar hint">Memuat cuaca…</div>';return}
   const stale=Date.now()-v.ts>60*60*1000;
   const upd=stale?'data lama':new Date(v.ts).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})+' WIB';
-  ct.innerHTML=`<div class="wxbar">📍 PLN ICON+ Mampang<span class="wxic3">${wxIcon(v.code,v.day)}</span><b>${v.t}°</b><span>${esc(WX_COND[v.code]||'Cuaca')}</span><span>Terasa ${v.feels}°</span><span>Lembap ${v.hum}%</span><span>Angin ${v.wind} km/j</span><span class="wxupd">Update ${upd}</span></div>`;
+  ct.innerHTML=`<div class="wxbar">
+    <span class="wxg wxid">${ic('pin',13)}PLN ICON+ Mampang</span>
+    <span class="wxdiv"></span>
+    <span class="wxg wxnow">${ic(wxIconName(v.code,v.day),16)}<span class="wxtemp">${v.t}°</span><span class="wxcond">${esc(WX_COND[v.code]||'Cuaca')}</span></span>
+    <span class="wxdiv"></span>
+    <span class="wxg wxmet"><span>${ic('thermo',12)}${v.feels}°</span><span>${ic('drop',12)}${v.hum}%</span><span>${ic('wind',12)}${v.wind} km/j</span></span>
+    <span class="wxupd">${ic('clock',11)}${upd}</span>
+  </div>`;
 }
 async function wxInit(){wxRender();await wxFetch(false);wxRender()}
 let WX_TM=null;
