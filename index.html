@@ -225,7 +225,7 @@ html.tabhid *,html.tabhid *::before,html.tabhid *::after{animation-play-state:pa
 .wkg i b{display:block;font-size:13px;font-weight:600}
 .wkg i small{display:block;font-size:9px;opacity:.85}
 .wk-kerja{border-left-color:var(--okc)}
-.wk-libur{border-left-color:var(--line)}
+.wk-libur{border-left-color:var(--line);background:color-mix(in srgb,var(--line) 14%,var(--panel))}
 .wk-cuti{border-left-color:var(--warn)}
 .wk-unknown{border-left-color:var(--bad)}
 .wkg i:nth-child(7n+1) b{color:color-mix(in srgb,var(--bad) 70%,var(--mut))}
@@ -7977,7 +7977,7 @@ function wxStart(){if(WX_TM)return;WX_TM=setInterval(()=>{if(!document.getElemen
 function wkMonthLabel(ym){const[y,m]=ym.split('-').map(Number);return new Date(y,m-1,1).toLocaleDateString('id-ID',{month:'long',year:'numeric'})}
 function wkShift(ym,delta){const[y,m]=ym.split('-').map(Number);const d=new Date(y,m-1+delta,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
 function wkName(){try{return (sessionStorage.getItem('opal.agname')||'').trim()}catch(e){return ''}}
-function wkCat(code){if(code==='CUTI')return 'cuti';if(!code)return 'libur';if(SHIFTS[code])return 'kerja';return 'unknown'}
+function wkCat(code){if(code==='CUTI')return 'cuti';if(!code||code==='L')return 'libur';if(SHIFTS[code])return 'kerja';return 'unknown'}
 function wkCatLbl(c){return c==='kerja'?'Kerja':c==='cuti'?'Cuti':c==='libur'?'Libur':'Belum dipetakan'}
 function wkDetHTML(ds,code){
   const cat=wkCat(code),d=new Date(ds+'T00:00:00'),tgl=d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'}),sh=SHIFTS[code],h=holOf(ds);
@@ -7990,8 +7990,9 @@ function wkCardHTML(){
   const mon=(DB.jadwalBulanan||{})[ym]||{};
   const hasData=!!n&&(n in mon);
   const nd=jDaysInMonth(ym),data=hasData?mon[n]:{};
-  const sum={kerja:0,libur:0,cuti:0,unknown:0};
-  if(hasData)for(let d=1;d<=nd;d++){const code=data[ym+'-'+String(d).padStart(2,'0')]||'';sum[wkCat(code)]++}
+  const sum={kerja:0,libur:0,cuti:0,unknown:0,byShift:{}};
+  if(hasData)for(let d=1;d<=nd;d++){const code=data[ym+'-'+String(d).padStart(2,'0')]||'',cat=wkCat(code);sum[cat]++;if(cat==='kerja')sum.byShift[code]=(sum.byShift[code]||0)+1}
+  const shiftBreak=Object.keys(SHIFTS).filter(k=>sum.byShift[k]).map(k=>`${k} <b>${sum.byShift[k]}</b>`).join(' · ');
   const dow=new Date(ym+'-01T00:00:00').getDay();
   let cells='';
   for(let i=0;i<dow;i++)cells+='<i class="wkblank"></i>';
@@ -8010,7 +8011,7 @@ function wkCardHTML(){
   </div>`;
   const wkForms=`<div class="tools" style="margin-top:10px;flex-wrap:wrap">${FRMS.tso?'<button class="btn" data-a="frm" data-v="tso">Tukar shift dan off</button>':''}${FRMS.rcuti?'<button class="btn" data-a="frm" data-v="rcuti">Request cuti</button>':''}${FRMS.rotm?'<button class="btn" data-a="frm" data-v="rotm">Request off dan BOTM</button>':''}</div>`;
   return `<div class="wkw">${head}
-    ${hasData?`<div class="wksum">Kerja <b class="wk-kerja">${sum.kerja}</b> · Libur <b>${sum.libur}</b> · Cuti <b class="wk-cuti">${sum.cuti}</b>${sum.unknown?` · <b class="wk-unknown">${sum.unknown}</b> belum dipetakan`:''}</div>`:note}
+    ${hasData?`<div class="wksum">Kerja <b class="wk-kerja">${sum.kerja}</b> · Libur <b>${sum.libur}</b> · Cuti <b class="wk-cuti">${sum.cuti}</b>${sum.unknown?` · <b class="wk-unknown">${sum.unknown}</b> belum dipetakan`:''}${shiftBreak?`<br>${shiftBreak}`:''}</div>`:note}
     <div class="wkg">${['M','S','S','R','K','J','S'].map(h=>`<b>${h}</b>`).join('')}${cells}</div>
     ${det}${legend}${wkForms}</div>`}
 function wkMount(){const e=document.getElementById('wkBox');if(e)e.innerHTML=wkCardHTML()}
@@ -8046,7 +8047,7 @@ function gmHTML(){
 function viewHome(){
   return (FB_URL?`<section class="rtw" id="ntSec" hidden><div class="rtb" id="ntBar"></div><div class="rtp" id="ntPanel"><div id="ntBox"></div></div></section>`:'')+gmHTML()+`<div class="hero"><h1>Cari kasus, atau pilih dari menu</h1><p class="hint">Satu sumber ketentuan untuk semua CSO: alur percabangan, probing, dan template tiket yang seragam. OPAL membantu merujuk — keputusan akhir tetap pada CSO dan TL On-Duty.</p></div>
    ${(()=>{const all=cards(),l=favC().map(id=>all.find(c=>c.id===id)).filter(Boolean);return l.length?`<section class="hsec"><h3>Favorit saya</h3><div class="tools" style="flex-wrap:wrap">${l.map(c=>`<button class="btn chip" data-a="open" data-id="${esc(c.id)}">★ ${esc(c.short||c.title)}</button>`).join('')}</div></section>`:''})()}
-   ${S.role==='admin'?'':`<section class="hsec"><div class="tools"><button class="btn" data-a="frm" data-v="mut">Mutasi tiket</button><button class="btn" data-a="frm" data-v="esk">Eskalasi laporan</button><button class="btn" data-a="open" data-id="pl-pdftool">Convert &amp; Merge PDF</button><button class="btn" data-a="tltab2" data-v="pro">Prorata upgrade</button><button class="btn" data-a="tltab2" data-v="kli">Simulasi kliring</button><button class="btn" data-a="tltab2" data-v="rel">Estimasi relokasi</button></div></section>`}
+   ${S.role==='admin'?'':`<section class="hsec"><div class="tools"><button class="btn" data-a="frm" data-v="mut">Mutasi tiket</button><button class="btn" data-a="frm" data-v="esk">Eskalasi laporan</button><button class="btn" data-a="frm" data-v="icrm">Kendala iCRM</button><button class="btn" data-a="open" data-id="pl-pdftool">Convert &amp; Merge PDF</button><button class="btn" data-a="tltab2" data-v="pro">Prorata upgrade</button><button class="btn" data-a="tltab2" data-v="kli">Simulasi kliring</button><button class="btn" data-a="tltab2" data-v="rel">Estimasi relokasi</button></div></section>`}
 <div class="hx" id="hx"></div>`;
 }
 function statusBadge(s){const m={draft:['mut','Draf'],diajukan:['warn','Menunggu Trainer'],valid:['ok','Tervalidasi — siap terbit'],ditolak:['','Ditolak'],terbit:['ok','Terbit']};const x=m[s]||['mut',s];return `<span class="stc ${x[0]||'bad'}"><i></i>${x[1]}</span>`}
@@ -9075,6 +9076,19 @@ FRMS.rcuti={t:'Request cuti',url:'https://docs.google.com/forms/d/e/1FAIpQLScXha
 FRMS.rotm={t:'Request off dan BOTM',url:'https://docs.google.com/forms/d/e/1FAIpQLSdg-zEOCu3DFD-LznSQzmxMwAJQEi1LsP8VFASshlUlTn7Lg/viewform',
   d:'Dipakai untuk mengajukan request off dan BOTM. Dikirim ke formulir <b>Request Off &amp; BOTM</b>. Formulir dibuka langsung tanpa isian otomatis.',
   f:[]};
+FRMS.icrm={t:'Kendala iCRM',cp:true,url:'https://docs.google.com/spreadsheets/d/1UR8vZTOBueLjzBd0JYK270cfYQDOLlKgyV_kTLG67MQ/edit?gid=0#gid=0',
+  d:'Dipakai untuk mencatat kasus saat iCRM bermasalah (gagal input, error, dll). Data disalin, lalu tempel ke sheet <b>ICRM anomali</b>.',
+  f:[{k:'tgl',l:'Tanggal',y:'date'},
+     {k:'media',l:'Media Pelaporan',y:'sel',o:['Inbound','Outbound','Email','Digilive'],ph:'Pilih media'},
+     {k:'idt',l:'ID Tiket',y:'txt',ph:'Nomor ID tiket',opt:true},
+     {k:'idp',l:'ID Pelanggan',y:'txt',ph:'ID pelanggan'},
+     {k:'tlp',l:'Nomor Telepon',y:'txt',ph:'Nomor telepon pelanggan',opt:true},
+     {k:'n',l:'Nama Agent',y:'sel',o:FRMS.mut.f[0].o,mem:'nama',ph:'Pilih nama Anda'},
+     {k:'kat',l:'Kategori Tiket',y:'txt',ph:'mis. gangguan link loss'},
+     {k:'desk',l:'Redaksional/ Deskripsi Informasi Tiket',y:'area',ph:'Deskripsi laporan pelanggan'},
+     {k:'ev',l:'Evidence',y:'txt',ph:'ID tiket pengganti / keterangan bukti',opt:true},
+     {k:'tl',l:'Tindak lanjut Outbound',y:'txt',ph:'mis. Tidak konfirmasi / Sudah konfirmasi by call',opt:true},
+     {k:'als',l:'Alasan',y:'txt',ph:'mis. iCRM Error',df:'iCRM Error'}]};
 FRMS.mut.auto=['a',g=>g('j')?'Mutasi ke '+g('j'):''];
 FRMS.esk.auto=['x',g=>{const k=g('v')==='BACK OFFICE'?g('kb'):g('v')==='ADVANCE SOLVER'?g('ka'):'';return k}];
 function frmNow(){const d=new Date(),z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'T'+z(d.getHours())+':'+z(d.getMinutes())}
@@ -9094,9 +9108,9 @@ function frmHTML(m){
     else if(f.y==='date')c='<input id="'+id+'" type="date" autocomplete="off" value="">';
     else c='<input id="'+id+'" autocomplete="off" value="'+esc(v)+'" placeholder="'+esc(f.ph||'')+'">';
     return '<div class="frmrow" data-k="'+f.k+'"'+hid+'>'+lab+c+'</div>'};
-  return `<div class="modal f" style="position:relative"><button type="button" class="btn" data-a="mclose" aria-label="Tutup formulir" title="Tutup" style="position:absolute;top:12px;right:12px;box-sizing:border-box;width:32px;height:32px;min-width:32px;min-height:32px;padding:0;margin:0;display:flex;align-items:center;justify-content:center;border-radius:50%;background:transparent;border:1px solid var(--line);color:var(--tx);font-size:20px;line-height:1;cursor:pointer">&times;</button><h2 style="padding-right:36px">${esc(F.t)}</h2><p class="hint" style="margin-top:0">${F.d} Terisi otomatis. Anda tinggal memeriksa lalu menekan Kirim di formulir.</p>${F.f.filter(f=>!f.adv).map(row).join('')}${F.f.some(f=>f.adv)?'<details style="margin-top:10px"><summary class="hint" style="cursor:pointer">Pengaturan otomatis ('+F.f.filter(f=>f.adv).map(f=>f.l).join(', ')+'): ubah bila perlu</summary>'+F.f.filter(f=>f.adv).map(row).join('')+'</details>':''}
+  return `<div class="modal f" style="position:relative"><button type="button" class="btn" data-a="mclose" aria-label="Tutup formulir" title="Tutup" style="position:absolute;top:12px;right:12px;box-sizing:border-box;width:32px;height:32px;min-width:32px;min-height:32px;padding:0;margin:0;display:flex;align-items:center;justify-content:center;border-radius:50%;background:transparent;border:1px solid var(--line);color:var(--tx);font-size:20px;line-height:1;cursor:pointer">&times;</button><h2 style="padding-right:36px">${esc(F.t)}</h2><p class="hint" style="margin-top:0">${F.d}${F.cp?'':' Terisi otomatis. Anda tinggal memeriksa lalu menekan Kirim di formulir.'}</p>${F.f.filter(f=>!f.adv).map(row).join('')}${F.f.some(f=>f.adv)?'<details style="margin-top:10px"><summary class="hint" style="cursor:pointer">Pengaturan otomatis ('+F.f.filter(f=>f.adv).map(f=>f.l).join(', ')+'): ubah bila perlu</summary>'+F.f.filter(f=>f.adv).map(row).join('')+'</details>':''}
   <div id="frErr" class="hint" role="alert" style="color:var(--bad);margin-top:10px"></div>
-  <div class="foot"><button class="btn" data-a="mclose">Batal</button><button class="btn pri" data-a="frmgo">Buka formulir (terisi otomatis)</button></div></div>`}
+  <div class="foot"><button class="btn" data-a="mclose">Batal</button><button class="btn pri" data-a="frmgo">${F.cp?'Salin & buka sheet':'Buka formulir (terisi otomatis)'}</button></div></div>`}
 function frmDep(){const m=S.modal;if(!m||m.type!=='frm')return;const F=FRMS[m.key],val=k=>{const e=document.getElementById('fr_'+k);return e?e.value:''};
   if(m.key==='mut'){const be=document.getElementById('fr_b'),row=document.querySelector('.frmrow[data-k="b"]');
     if(be&&row){const j=val('j').trim(),kel=/^KELUHAN/i.test(j),mp=F.bm[j]||'';if(be.dataset.auto===undefined)be.dataset.auto=be.value;
@@ -9143,7 +9157,7 @@ document.addEventListener('keydown',e=>{const w=e.target.closest&&e.target.close
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(L.hidden){cbxRender(w,!e.target.value);return}if(!its.length)return;its[i]&&its[i].classList.remove('on');i=e.key==='ArrowDown'?Math.min(its.length-1,i+1):Math.max(0,i-1);its[i].classList.add('on');its[i].scrollIntoView({block:'nearest'})}
   else if(e.key==='Enter'&&!L.hidden){e.preventDefault();if(its[i])cbxSet(w,its[i].dataset.v)}
   else if(e.key==='Escape'&&!L.hidden){e.stopPropagation();cbxClose(w)}});
-function frmGo(){
+async function frmGo(){
   const m=S.modal;if(!m||m.type!=='frm')return;const F=FRMS[m.key],val=k=>{const e=document.getElementById('fr_'+k);return e?e.value.trim():''};
   const vis=f=>!f.dep||val(f.dep[0])===f.dep[1];
   F.f.forEach(f=>{if(f.y==='sel'&&f.o.length>12){const e=document.getElementById('fr_'+f.k);if(e){const t=e.value.trim().toLowerCase(),h=f.o.find(x=>x.toLowerCase()===t);if(h)e.value=h}}});
@@ -9152,6 +9166,15 @@ function frmGo(){
   const kelMut=m.key==='mut'&&/^KELUHAN/i.test(val('j')),miss=F.f.filter(f=>vis(f)&&!f.opt&&f.y!=='now'&&!(kelMut&&f.k==='b')&&!val(f.k)).map(f=>f.l.replace(/ \(.*$/,'').replace(/ \&.*$/,''));
   const er=document.getElementById('frErr');
   if(miss.length){er.textContent='Mohon lengkapi: '+miss.join(', ')+'.';return}
+  if(F.cp){
+    F.f.forEach(f=>{try{if(f.mem)localStorage.setItem('opal.frm.'+f.mem,val(f.k))}catch(e){}});
+    const row=['',...F.f.filter(vis).map(f=>val(f.k))].join('\t');
+    const ok=await copyText(row);
+    if(!ok){er.textContent='Gagal menyalin. Coba lagi atau salin manual.';return}
+    const w=window.open(F.url,'opal_gsheet_'+m.key);if(w){try{w.opener=null}catch(e){}try{w.focus()}catch(e){}}
+    logAct('formulir-'+m.key,'');try{useQ('frm_'+m.key)}catch(e){}toast('Data tersalin. Tempel di baris baru sheet, lalu geser isian "No" bila perlu.');
+    return;
+  }
   const q=[];
   F.f.forEach(f=>{if(!vis(f))return;const v=f.y==='now'?'now':val(f.k);if(!v&&(f.opt||(m.key==='mut'&&f.k==='b')))return;
     try{if(f.mem&&!(f.y==='sel'&&f.o.length>12))localStorage.setItem('opal.frm.'+f.mem,v);else if(f.mem)localStorage.removeItem('opal.frm.'+f.mem)}catch(e){}
@@ -9470,7 +9493,11 @@ const H={
   ptgo:()=>{ptBuild()},
   plpdf2:()=>dlAsset('daftar-channel-iconplay.pdf','Daftar_Channel_ICONPLAY.pdf','Daftar channel diunduh ✔'),
   plbrand:t=>{S.pl.b=t.dataset.v;renderMain()},
-  plcase:t=>{S.pl.c[t.dataset.card]=t.dataset.v;renderMain();if(S.caseId)recAdd(S.caseId)},
+  plcase:t=>{S.pl.c[t.dataset.card]=t.dataset.v;renderMain();if(S.caseId)recAdd(S.caseId);
+    const tgt=document.querySelector('#main .box.gr')||t.closest('.box');
+    if(tgt){const hd=document.querySelector('header,.top,#top');const off=(hd&&getComputedStyle(hd).position!=='static'?hd.getBoundingClientRect().height:0)+12;
+      const go=()=>{const y=tgt.getBoundingClientRect().top+window.scrollY-off;window.scrollTo({top:Math.max(0,y),behavior:'smooth'})};
+      requestAnimationFrame(()=>requestAnimationFrame(go))}},
   tabset:t=>{const w=t.closest('.tabsx');if(!w)return;S.tab[t.dataset.id]=t.dataset.v;w.querySelectorAll('.tabs3 button').forEach(b=>{const on=b===t;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});w.querySelectorAll('.tpane').forEach(p=>p.classList.toggle('on',p.dataset.t===t.dataset.v));const y=Math.max(0,w.getBoundingClientRect().top+window.scrollY-150);if(window.scrollY>y)window.scrollTo({top:y,behavior:'smooth'})},
   plgo:t=>{S.pl.c[t.dataset.card]=t.dataset.v;renderMain()},
   pucopy:async()=>{const x=S.pl.pu;if(!x)return;toast(await copyText(x)?'Tersalin ✔':'Gagal menyalin — blok teks lalu salin manual')},
