@@ -553,6 +553,10 @@ th{font-size:13.5px;color:var(--tx);letter-spacing:.02em;font-weight:700;white-s
 .foot{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:11px 18px;border-radius:12px;z-index:80;font-weight:600;font-size:14px;max-width:90vw;box-shadow:var(--shadow)}
 .toast[hidden]{display:none}
+.shiftwarn{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:12px 16px;border-radius:12px;z-index:85;font-weight:600;font-size:14px;max-width:90vw;box-shadow:var(--shadow);display:flex;align-items:center;gap:12px;white-space:nowrap}
+.shiftwarn .swbtn{display:flex;gap:8px;flex:none}
+.shiftwarn .swbtn button{background:transparent;border:1px solid var(--bg);color:var(--bg);border-radius:8px;padding:5px 12px;font:inherit;font-weight:600;font-size:13px;cursor:pointer}
+.shiftwarn .swbtn button:hover{background:var(--bg);color:var(--tx)}
 .ratebar{margin:18px 0 6px;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:var(--panel);display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:14px}
 .ratebar .rq{font-weight:600;margin-right:4px}.ratebar .rr{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px}
 .ratepop{position:fixed;top:128px;right:18px;z-index:70;width:min(330px,calc(100vw - 24px));background:var(--panel);color:var(--tx);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:0 12px 36px rgba(0,0,0,.28);font-size:14px;animation:tin .18s ease-out}
@@ -4115,6 +4119,8 @@ const emQk=x=>x.sv==='Ichat'||x.sv==='Inbound'; // baris salin cepat
 const emVis=(x,sv)=>!sv||(x.sv||'Email')===sv||(x.sv||'Email')===EM_SHARE[sv];
 const EMS_SEC='Demi keamanan dan kenyamanan berinternet, kami mengimbau {S} untuk mengakses situs tepercaya serta menghindari konten berbahaya yang dapat mengancam data pribadi dan keamanan perangkat seperti mengakses konten berbahaya atau ilegal, menginstal aplikasi dari sumber tidak resmi, mengunduh lampiran mencurigakan, serta mengeklik tautan tanpa memastikan keamanan terlebih dahulu. Mari bijak dalam berinternet untuk pengalaman digital yang aman dan nyaman.';
 const agNm=()=>{try{return (sessionStorage.getItem('opal.agname')||'').trim().toUpperCase()}catch(e){return''}};
+const pinOK=()=>{try{return localStorage.getItem('opal.pinok.'+agNm())==='1'}catch(e){return false}}; // sudah pernah ganti PIN dari default
+const pinMarkOK=()=>{try{localStorage.setItem('opal.pinok.'+agNm(),'1')}catch(e){}};
 const agM=()=>{const n=agNm();if(!n)return{ov:{},ord:{}};DB.agMineBy=DB.agMineBy||{};const o=DB.agMineBy[n]=DB.agMineBy[n]||{};o.ov=o.ov||{};o.ord=o.ord||{};return o};
 const agLock=()=>{const k=agMySk();return k.length===1?k[0]:''};
 var AGS={},AGD=0,AGT=null,PCH=null,AGLD=0;
@@ -8325,6 +8331,28 @@ const favKey=(cid,k)=>cid+'|'+k;
 const FST={produk:[['pr',['region']]],btl:[['bt',['prog','region']]],biz:[['bz',['region']]],khusus:[['pk',['prog']]],bhma:[['bh',['prog','region']]],addon:[['ao',['prog']]],peks:[['pe',['prog','region']],['sg',['type']]],siklus:[['sg',['type']]],kanal:[['kn',['g','c']]]};
 const favPref=(k,d)=>{try{return localStorage.getItem(pkey(k))||d}catch(e){return d}};
 const favPut=(k,v)=>{try{localStorage.setItem(pkey(k),v)}catch(e){}};
+/* Peringatan clock in/out IconApps: muncul 2 menit sebelum shift mulai/selesai, berdasar
+   jadwal di DB.jadwalBulanan. shortcut: shift yang melewati tengah malam (jam akhir < jam mulai)
+   tidak diingatkan saat clock-out, karena tanggalnya sudah beda hari; upgrade kalau dibutuhkan. */
+function shiftAlertCheck(){
+  if(S.role!=='agent'||S.modal)return;
+  const n=wkName();if(!n)return;
+  const now=wibNow(),code=((DB.jadwalBulanan||{})[now.date.slice(0,7)]||{})[n]?.[now.date];
+  const sh=code&&SHIFTS[code];if(!sh)return;
+  const toMin=hm=>{const[h,m]=hm.split(':').map(Number);return h*60+m};
+  const warn=(edge,label,msg)=>{const diff=edge-now.min;if(diff<0||diff>2)return;const k='opal.shiftwarn.'+now.date+'.'+label;if(favPref(k,'0')==='1')return;shiftWarnShow(k,msg)};
+  warn(toMin(sh[0]),'in','Jangan lupa clock in IconApps');
+  warn(toMin(sh[1]),'out','Jangan lupa clock out IconApps');
+}
+function shiftWarnShow(k,msg){
+  if(document.getElementById('shiftwarn'))return; // sudah tampil, tunggu user jawab dulu
+  const e=document.createElement('div');e.id='shiftwarn';e.className='shiftwarn';
+  e.innerHTML=`<span>${esc(msg)}</span><div class="swbtn"><button type="button" data-v="1">Sudah</button><button type="button" data-v="0">Belum</button></div>`;
+  e.querySelector('[data-v="1"]').onclick=()=>{favPut(k,'1');e.remove()};
+  e.querySelector('[data-v="0"]').onclick=()=>e.remove(); // belum ditandai selesai, muncul lagi tiap cek selama masih dalam jendela 2 menit
+  document.body.appendChild(e);
+}
+setInterval(()=>{try{shiftAlertCheck()}catch(e){}},30000);
 function favCases(c){
   if(!c)return[];
   if(PL_DATA[c.tool])return PL_DATA[c.tool].cases.map(x=>({id:x.id,n:x.n}));
@@ -9162,9 +9190,11 @@ document.addEventListener('change',e=>{if(e.target.closest&&e.target.closest('.f
 const ADM_NAMES=()=>{if(DEMO())return ['ADMIN DEMO'];return ["AZARIA.SAFIRA", "SANDHIKA.PRIMA", "AHMAD.MUHTAR", "CHOIRUL.RIZKIE", "TOMMY.SYAPUTRA", "RULLY.FAUZAN", "DITA.ANGGRAINI", "FIANDRA.RAMADHANTY", "ADINDA.RAHMA", "ADINDA.SOLIHAT", "RAKHMAT.HIDAYAT", "FADLY.RACHMAN", "PERWIRA.ADI", "RAIHAN.PUTRA", "ABDULLAH.MUBAROK", "RIZKY.AWALUDIN", "DENY.SUCIPTO", "MUHAMAD.GUNAWAN", "SRI.DEVI", "DIAN.SAPUTRA", "NOVAL.BAREGSI", "ALANG.ANDREINA", "NIA DITASARI", "ARSSYE.LULUANA", "DARUS.JAYANUDIN", "ADIKA.SAKOKO", "MAULA.KHUZAIFAH", "ELSA.LAKSITA", "RULY.NASUTION", "WIAN.ANGGONO", "DAFFA.RIVALDI"]};
 const admWords=x=>String(x).replace(/\./g,' ').trim().split(/\s+/).filter(Boolean);
 const admShort=n=>{const k=(DB.admNick||{})[String(n).trim().toUpperCase()];if(k)return k;const w=admWords(n),f=w[0]||'',cnt=ADM_NAMES().filter(x=>(admWords(x)[0]||'').toLowerCase()===f.toLowerCase()).length;return chCap(w.length>1&&cnt>1?w[w.length-1]:f)};
-const AG_DEL=['ALANG ANDREINA','FAIRUZISTA ANYA ANINDYA','DARUS SALAM JAYANUDIN','ABI GALIH ANGKASA','NOVITA RATNA SARI'];
+const AG_DEL=['ALANG ANDREINA','FAIRUZISTA ANYA ANINDYA','DARUS SALAM JAYANUDIN','ABI GALIH ANGKASA','NOVITA RATNA SARI','DIAN RIZKI SAPUTRA'];
 const AG_ADD=['DESI INDRA WATI','INDA SARTIKA','RINDI AIRULLIA','RIZKA APRILIA','HERIK PERNANDO'];
-const AG_NAMES=()=>{if(DEMO())return ['AGENT DEMO'];const l=DB.agents,a=(Array.isArray(l)&&l.length?l:FRMS.mut.f[0].o);return a.concat(AG_ADD.filter(x=>!a.some(y=>String(y).toUpperCase()===x))).filter(x=>!AG_DEL.includes(String(x).toUpperCase()))};
+const agWords=x=>String(x).toUpperCase().split(/[^A-Z]+/).filter(Boolean); // dipakai deteksi nama sama persis agent vs admin (dobel akun)
+const agDupAdmin=x=>{const w=agWords(x);return w.length&&ADM_NAMES().some(y=>{const wy=agWords(y);return wy.length&&w[0]===wy[0]&&w[w.length-1]===wy[wy.length-1]})};
+const AG_NAMES=()=>{if(DEMO())return ['AGENT DEMO'];const l=DB.agents,a=(Array.isArray(l)&&l.length?l:FRMS.mut.f[0].o);return a.concat(AG_ADD.filter(x=>!a.some(y=>String(y).toUpperCase()===x))).filter(x=>!AG_DEL.includes(String(x).toUpperCase())&&!agDupAdmin(x))};
 const lgLast=()=>''; // nama sebelumnya tidak menempel di layar login
 const lgMatch=(v,role)=>{const nz=x=>String(x||'').trim().toLowerCase().replace(/[.\s]+/g,' ');v=nz(v);return(role==='admin'?ADM_NAMES():AG_NAMES()).find(x=>nz(x)===v)||''};
 function lgSync(){ // Agent: pilih nama, PIN terisi otomatis. Admin: isi PIN manual.
@@ -9366,7 +9396,7 @@ const H={
     if(!/^[0-9]{4,8}$/.test(n)){er.textContent='PIN baru harus 4 sampai 8 angka.';return}if(n!==r){er.textContent='Ulangi PIN tidak sama.';return}
     try{const body=isAdm?{role:'admin',pin:o,ops:[{t:'pw',v:n}]}:{role:'agent',name:agNm(),pin:o,ops:[{t:'pw',v:n}]};
       const x=await fetch('/api/db',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-      if(x.ok){sessionStorage.setItem(isAdm?'opal.pin':'opal.apin',n);S.modal=null;renderModal();toast('PIN diganti')}else if(x.status===401)er.textContent='PIN sekarang salah.';else er.textContent='PIN belum bisa diganti. Coba lagi.'}catch(e){er.textContent='Server tidak terjangkau.'}},
+      if(x.ok){sessionStorage.setItem(isAdm?'opal.pin':'opal.apin',n);pinMarkOK();S.modal=null;renderModal();renderRole();toast('PIN diganti');try{if(FB_URL)fetch(FB_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({k:FB_KEY,aksi:'pin',nama:useNama(),dev:useDev(),peran:ROLE_SHORT[S.role]})}).catch(()=>{})}catch(e){}}else if(x.status===401)er.textContent='PIN sekarang salah.';else er.textContent='PIN belum bisa diganti. Coba lagi.'}catch(e){er.textContent='Server tidak terjangkau.'}},
   nksave:()=>{const v=String(($('#nkN')||{}).value||'').trim().slice(0,30),er=$('#nkErr');
     if(!v){er.textContent='Nickname wajib diisi.';return}
     const key=String(sessionStorage.getItem('opal.agname')||'').trim().toUpperCase();if(!key){er.textContent='Nama akun tidak ditemukan.';return}
@@ -10116,8 +10146,8 @@ function roleMenu(open){
   if(!S.role)return;const sel=$('#roleSel'),r=sel.getBoundingClientRect();
   m=document.createElement('div');m.id='roleMenu';m.setAttribute('role','menu');
   m.style.top=(r.bottom+6)+'px';m.style.right=Math.max(8,innerWidth-r.right)+'px';m.style.minWidth=Math.max(r.width,170)+'px';
-  if(!document.getElementById('roleMenuCss')){const st=document.createElement('style');st.id='roleMenuCss';st.textContent='#roleMenu{display:flex;align-items:flex-start;gap:8px;background:transparent;border:0;box-shadow:none;padding:0}#roleMenu .rmcol{max-height:calc(100vh - 90px);overflow-y:auto;overscroll-behavior:contain;min-width:150px;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 32px rgba(0,0,0,.35);padding:6px}@media(max-height:820px){#roleMenu a,#roleMenu button{padding-top:5px!important;padding-bottom:5px!important}#roleMenu .rmh{padding-top:4px}}#roleMenu a{display:block;padding:10px 14px;border-radius:11px;color:inherit;text-decoration:none;font:inherit}#roleMenu a:hover,#roleMenu a:focus-visible{background:color-mix(in srgb,var(--acc) 14%,transparent);outline:0}#roleMenu .rmh{font-size:11px;letter-spacing:.06em;text-transform:uppercase;opacity:.6;padding:8px 14px 4px}#roleMenu .rms{height:1px;background:var(--line);margin:6px 4px}@media(max-width:480px){#roleMenu{flex-direction:column}}';document.head.appendChild(st)}
-  m.innerHTML='<div class="rmcol"><div class="rmh">Aplikasi kerja</div>'+APPS.map(a=>'<a role="menuitem" href="'+a[1]+'" target="_blank" rel="noopener noreferrer" data-rl="1">'+a[0]+'</a>').join('')+'</div><div class="rmcol"><div class="rmh">Pengaturan</div>'+((S.role==='agent'||S.role==='admin')?'<button type="button" role="menuitem" data-rm="nick">Ganti nama</button>':'')+((S.role==='agent'||S.role==='admin')?'<button type="button" role="menuitem" data-rm="pw">Ganti PIN</button>':'')+'<button type="button" role="menuitem" data-rm="acc">Ganti tema</button><button type="button" role="menuitem" data-rm="out">Keluar</button></div>';
+  if(!document.getElementById('roleMenuCss')){const st=document.createElement('style');st.id='roleMenuCss';st.textContent='#roleMenu{display:flex;align-items:flex-start;gap:8px;background:transparent;border:0;box-shadow:none;padding:0}#roleMenu .rmcol{max-height:calc(100vh - 90px);overflow-y:auto;overscroll-behavior:contain;min-width:150px;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 32px rgba(0,0,0,.35);padding:6px}@media(max-height:820px){#roleMenu a,#roleMenu button{padding-top:5px!important;padding-bottom:5px!important}#roleMenu .rmh{padding-top:4px}}#roleMenu a{display:block;padding:10px 14px;border-radius:11px;color:inherit;text-decoration:none;font:inherit}#roleMenu a:hover,#roleMenu a:focus-visible{background:color-mix(in srgb,var(--acc) 14%,transparent);outline:0}#roleMenu .rmh{font-size:11px;letter-spacing:.06em;text-transform:uppercase;opacity:.6;padding:8px 14px 4px}#roleMenu .rms{height:1px;background:var(--line);margin:6px 4px}@media(max-width:480px){#roleMenu{flex-direction:column}}#roleMenu .rmdot{position:relative}#roleMenu .rmdot::after{content:\'\';position:absolute;top:8px;right:10px;width:8px;height:8px;border-radius:50%;background:#d9534f}';document.head.appendChild(st)}
+  m.innerHTML='<div class="rmcol"><div class="rmh">Aplikasi kerja</div>'+APPS.map(a=>'<a role="menuitem" href="'+a[1]+'" target="_blank" rel="noopener noreferrer" data-rl="1">'+a[0]+'</a>').join('')+'</div><div class="rmcol"><div class="rmh">Pengaturan</div>'+((S.role==='agent'||S.role==='admin')?'<button type="button" role="menuitem" data-rm="nick">Ganti nama</button>':'')+((S.role==='agent'||S.role==='admin')?'<button type="button" role="menuitem" class="'+(pinOK()?'':'rmdot')+'" data-rm="pw">Ganti PIN</button>':'')+'<button type="button" role="menuitem" data-rm="acc">Ganti tema</button><button type="button" role="menuitem" data-rm="out">Keluar</button></div>';
   m.addEventListener('click',e=>{if(e.target.closest('[data-rl]'))setTimeout(()=>m.remove(),0)});
   document.body.appendChild(m);const f=m.querySelector('button');if(f)f.focus({preventScroll:true});
 }
