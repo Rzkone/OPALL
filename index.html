@@ -732,7 +732,7 @@ div.txt .kv b{flex:none;font-weight:600;color:var(--tx)}div.txt .kv span{color:v
 .chn{margin:auto;text-align:center;color:var(--mut);font-size:13.5px;padding:12px}
 .chtm{font-size:10.5px;color:var(--mut);margin-right:6px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .chd{align-self:center;font-size:11.5px;color:var(--mut);background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin:4px 0}
-.pmlist{display:flex;flex-direction:column;gap:5px;max-height:180px;overflow-y:auto}.pmrow{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:7px 10px;cursor:pointer;color:inherit;font:inherit;font-size:13px}.pmrow:hover,.pmrow:focus-visible{background:color-mix(in srgb,var(--acc) 12%,var(--panel2));outline:0}.pmrow b{flex:0 0 auto}.pmrow small{flex:1 1 160px;min-width:0;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pmrow.un b::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-right:7px}
+
 .chm{max-width:88%;align-self:flex-start;background:var(--panel2);border:1px solid var(--line);border-radius:12px 12px 12px 4px;padding:6px 10px}
 .chm.me{align-self:flex-end;background:var(--accbg);border-color:transparent;border-radius:12px 12px 4px 12px}
 .chh{display:flex;gap:6px;align-items:baseline;font-size:12px;color:var(--mut)}.chh b{color:var(--acc);font-size:13px}.chh time{margin-left:auto;font-size:11px}
@@ -5097,7 +5097,9 @@ function ctMigrate(){
   if(l.some(c=>c.id==='h24dc'||c.id==='h24ts'))return false;
   if(!l.some(c=>{const k=kindOf(c);return k==='dc'||k==='ts'}))return false;
   DB.contacts=l.filter(c=>kindOf(c)==='tl').map(c=>Object.assign({},c)).concat(H24_SEED.map(c=>Object.assign({},c,{at:Date.now()})));
-  DB.brk={};logAct('ganti-kontak-dc-ts','Roster DC dan TS diganti nomor 24 jam');save();return true;
+  DB.brk={};logAct('ganti-kontak-dc-ts','Roster DC dan TS diganti nomor 24 jam');save();
+  try{toast('Roster kontak Desk Control & Team Support otomatis diganti ke nomor 24 jam (lihat Kelola OPAL > Log)')}catch(e){}
+  return true;
 }
 
 function renderAgOnline(){
@@ -5222,8 +5224,8 @@ function stampHTML(c,preview){
 /* ---- Panel Data probing dan akad (sumber: QOS UP2DATE, Akad atas permintaan) ---- */
 const DP_ID_NAMA=['ID Pelanggan/ID PLN','Nama lengkap terdaftar'];
 const DP_ALT=['Alamat lokasi (data alternatif)','Foto SN modem (data alternatif)'];
-const DP_UBAH_NOTE=['Verifikasi ubah data telepon dan email: poin 1 dan 2 wajib. Jika pelanggan tidak mengetahui, verifikasi memakai data alternatif poin 3 dan 4. Verifikasi wajib menggunakan 2 data.','Verifikasi ubah data telepon dan email cukup salah satu data poin 5 atau 6. Contoh: pelanggan tidak mengetahui email terdaftar, maka CSO memverifikasi nomor telepon terdaftar.','Jika pelanggan tidak dapat menyebutkan salah satu email atau nomor telepon terdaftar, pelanggan wajib melampirkan foto SN di bagian belakang modem dan foto KTP melalui Live Chat MyICON+. KTP yang dilampirkan adalah KTP pelanggan terdaftar. Jika nama terdaftar bukan nama orang (misalnya instansi atau nama tempat), lampirkan KTP pemohon. Jika foto SN atau KTP tidak dilampirkan, perubahan data tidak dapat diproses.'];
-const DP_WIFI_NOTE=['Verifikasi poin 1 dan 2 wajib. Jika pelanggan tidak mengetahui, verifikasi memakai data alternatif. Data verifikasi minimal 2 terpenuhi.','Nama lengkap terdaftar dicocokkan dengan ICRM+.','Nomor alternatif tetap wajib diminta pada setiap tiket keluhan maupun gangguan, di luar daftar probing dan akad ini.'];
+const DP_UBAH_NOTE=['Verifikasi ubah data telepon dan email: poin 1 dan 2 wajib. Jika pelanggan tidak mengetahui, verifikasi memakai data alternatif poin 3 dan 4. Verifikasi wajib menggunakan 2 data.','Verifikasi ubah data telepon dan email cukup salah satu data poin 5 atau 6. Contoh: pelanggan tidak mengetahui email terdaftar, maka CSO memverifikasi nomor telepon terdaftar.'];
+const DP_WIFI_NOTE=['Verifikasi poin 1 dan 2 wajib. Jika pelanggan tidak mengetahui, verifikasi memakai data alternatif. Data verifikasi minimal 2 terpenuhi.'];
 const DP_WA='Nomor WhatsApp aktif (apabila tidak bisa ditindaklanjuti melalui ACS di contact center)';
 const DPSEED={
  'pd-permohonan':[{h:'Permohonan berlangganan ICONNET',verif:[],
@@ -7616,8 +7618,9 @@ function chListHTML(){const _td=new Date().toDateString();CH.m=CH.m.filter(x=>ne
     const act='';
     const xRaw=chStripTo(x.x);
     const body=CH.edit===x.id?`<span class="cht"><textarea id="chEd" class="chedt" rows="2" maxlength="300">${esc(chPlain(xRaw))}</textarea><span class="chek"><button class="chx" data-a="chesave">Simpan</button><button class="chx" data-a="checancel">Batal</button></span></span>`:`<span class="cht">${chBody(xRaw)}</span>${x.s==='edit'?'<span class="chdi"> (diedit)</span>':''}`;
+    const pendTag=x.pend?(Date.now()-x.t>15000?'<span class="chdi" style="color:var(--bad)" title="Belum ada balasan dari server, mungkin gagal terkirim"> ⚠ belum terkirim?</span>':'<span class="chdi" title="Menunggu konfirmasi server"> ⏳ mengirim…</span>'):'';
     const toTag=toLbl?`<span class="chto2">${toLbl==='Broadcast: All Agent'?'📢 Broadcast':'→ '+esc(toLbl)}</span>`:'';
-    return `<div class="chm" data-id="${esc(x.id)}"${mine?' data-own="1"':''}><div class="chy"><span class="chtm" title="${esc(new Date(x.t).toLocaleString('id-ID'))}">${esc(chTime(x.t))}</span><b style="color:${c}">${esc(x.n)}</b>${x.p==='Admin'&&x.n!=='Admin'?'<span class="chr" title="Admin" aria-label="Admin"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.3 8.2-8 9-4.7-.8-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span>':''} ${toTag}${body}${CH.edit===x.id?'':act}</div></div>`}).join('')}
+    return `<div class="chm" data-id="${esc(x.id)}"${mine?' data-own="1"':''}><div class="chy"><span class="chtm" title="${esc(new Date(x.t).toLocaleString('id-ID'))}">${esc(chTime(x.t))}</span><b style="color:${c}">${esc(x.n)}</b>${x.p==='Admin'&&x.n!=='Admin'?'<span class="chr" title="Admin" aria-label="Admin"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.3 8.2-8 9-4.7-.8-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span>':''} ${toTag}${body}${pendTag}${CH.edit===x.id?'':act}</div></div>`}).join('')}
 const CH_EC=[
 ['🕘','Terakhir',''],
 ['😀','Wajah','😀 😃 😄 😁 😆 😅 🤣 😂 🙂 🙃 🫠 😉 😊 😇 🥰 😍 🤩 😘 😗 😚 😙 🥲 😋 😛 😜 🤪 😝 🤑 🤗 🤭 🫢 🫣 🤫 🤔 🫡 🤐 🤨 😐 😑 😶 🫥 😏 😒 🙄 😬 😮‍💨 🤥 😌 😔 😪 🤤 😴 😷 🤒 🤕 🤢 🤮 🤧 🥵 🥶 🥴 😵 😵‍💫 🤯 🤠 🥳 🥸 😎 🤓 🧐 😕 🫤 😟 🙁 ☹️ 😮 😯 😲 😳 🥺 🥹 😦 😧 😨 😰 😥 😢 😭 😱 😖 😣 😞 😓 😩 😫 🥱 😤 😡 😠 🤬 😈 👿 💀 ☠️ 💩 🤡 👹 👺 👻 👽 👾 🤖 😺 😸 😹 😻 😼 😽 🙀 😿 😾 🙈 🙉 🙊'],
@@ -7664,13 +7667,6 @@ const CH_PM=/^\u27e6pm:([^|\u27e6\u27e7]*)\u27e7/;
 function chMyId(){return S.role==='admin'?'Admin':chName()}
 const chUnread=name=>{const s=+favPref('opal.chseenroom.'+name,'0')||0;return CH.m.some(x=>x.n===name&&x.t>s)};
 const chMarkSeen=name=>favPut('opal.chseenroom.'+name,String(Date.now()));
-function pmPartners(){ // daftar kontak "Pesan": dikelompokkan dari pesan 1-1 hari ini di CH.m, tidak disimpan di mana pun
-  const me=chMyId(),out={};
-  CH.m.filter(x=>chVisible(x)).forEach(x=>{const to=chRoomOf(x);if(to===null||to==='ALL'||to.startsWith('SVC:'))return;
-    const partner=x.n===me?to:x.n;if(!partner||partner===me)return;
-    if(!out[partner]||x.t>out[partner].t)out[partner]={n:partner,t:x.t,x:chStripTo(x.x||''),me:x.n===me}});
-  return Object.values(out).sort((a,b)=>(chUnread(b.n)-chUnread(a.n))||b.t-a.t)}
-function pmOpen(name){favPut('opal.chto',name);chMarkSeen(name);favPut('opal.chopen','1');S.modal=null;renderModal();chDock()}
 const chTgtLabel=v=>v==='ALL'?'Broadcast: All Agent':String(v).startsWith('SVC:')?'Broadcast: '+v.slice(4):v;
 function chTargets(){ // daftar tujuan kirim pesan: agent lihat sesama agent + Admin; admin lihat sesama agent + broadcast semua/per layanan
   const me=chMyId();let names=[];try{names=AG_NAMES().filter(n=>chShort(n)!==me&&n)}catch(e){}
@@ -7769,7 +7765,7 @@ async function chPoll(){
     if(Array.isArray(a)){try{callScan(a)}catch(e){}a=a.filter(x=>!CALL_RE.test(String(x.x||'')))}
     if(Array.isArray(a)){const now=Date.now(),ids=new Set(a.map(x=>x.id));
       for(const [k,t] of Object.entries(CH.gone))if(now-t>25000)delete CH.gone[k];
-      const keep=CH.m.filter(x=>!ids.has(x.id)&&now-x.t<20000&&!CH.gone[x.id]);
+      const keep=CH.m.filter(x=>!ids.has(x.id)&&now-x.t<86400000&&!CH.gone[x.id]); // 24 jam: toleransi propagasi Apps Script
       a.forEach(x=>{const l=CH.loc[x.id];if(l){if(now-l.at>25000)delete CH.loc[x.id];else{x.x=l.x;x.s='edit'}}});
       const td=new Date().toDateString(),nm=a.filter(x=>!CH.gone[x.id]).concat(keep).filter(x=>new Date(x.t).toDateString()===td&&chVisible(x)).sort((x,y)=>x.t-y.t).slice(-120);
       const sig=m=>m.map(x=>x.id+(x.s||'')+String(x.x).length).join(',');
@@ -7799,7 +7795,7 @@ function chSend(){if(GH())return;CH.edit=null;
   const last=+fbLS('opal.chat')||0;if(Date.now()-last<1500){if(er)er.textContent='Pelan-pelan, tunggu sebentar.';return}
   fbLS('opal.chat',String(Date.now()));
   const id=fbId(),t=Date.now(),p={k:CHAT_KEY,aksi:'kirim',id,n,p:ROLE_SHORT[S.role],x,t};
-  CH.m.push({id,n,p:p.p,x,t});CH.ts=Math.max(CH.ts,0);inp.value='';CH.att=null;CH.reply=null;CH.pop='';chRepRender();chAttRender();chPopRender();chRender();const L=document.getElementById('chList');if(L)L.scrollTop=L.scrollHeight;if(er)er.textContent='';
+  CH.m.push({id,n,p:p.p,x,t,pend:1});CH.ts=Math.max(CH.ts,0);inp.value='';CH.att=null;CH.reply=null;CH.pop='';CH.compose=false;chComposeRender();chPopRender();chRender();const L=document.getElementById('chList');if(L)L.scrollTop=L.scrollHeight;if(er)er.textContent='';
   fetch(CHAT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(p)}).catch(()=>{if(er)er.textContent='Pesan mungkin gagal terkirim. Periksa koneksi.'});
 }
 
@@ -9238,8 +9234,7 @@ function lgSync(){ // Agent: pilih nama, PIN terisi otomatis. Admin: isi PIN man
   else{if(pin.readOnly)pin.value='';pin.type='text';pin.readOnly=false;pin.placeholder='';const er=document.getElementById('pinErr');if(er&&nm&&lgMatch(nm.value,'admin'))er.textContent=''}}
 document.addEventListener('input',e=>{if(e.target&&(e.target.id==='lgNm'||e.target.id==='loginRole'))lgSync()});
 document.addEventListener('change',e=>{if(e.target&&(e.target.id==='lgNm'||e.target.id==='loginRole'))lgSync()});
-const cbxOpts=w=>{const r=w.closest('.frmrow'),m=S.modal;if(m&&m.type==='login'){const ro=document.getElementById('loginRole');return ro&&ro.value==='admin'?ADM_NAMES():AG_NAMES()}if(m&&m.type==='pin'&&m.role==='admin')return ADM_NAMES();if(m&&m.type==='pmlist')return chTargets().map(o=>o.l);if(!r||!m||m.type!=='frm')return[];const f=FRMS[m.key].f.find(x=>x.k===r.dataset.k);return f?f.o:[]};
-document.addEventListener('change',e=>{if(e.target&&e.target.id==='pmTo'){const o=chTargets().find(x=>x.l===e.target.value);if(o)pmOpen(o.v)}});
+const cbxOpts=w=>{const r=w.closest('.frmrow'),m=S.modal;if(m&&m.type==='login'){const ro=document.getElementById('loginRole');return ro&&ro.value==='admin'?ADM_NAMES():AG_NAMES()}if(m&&m.type==='pin'&&m.role==='admin')return ADM_NAMES();if(!r||!m||m.type!=='frm')return[];const f=FRMS[m.key].f.find(x=>x.k===r.dataset.k);return f?f.o:[]};
 function cbxRender(w,all){const inp=w.querySelector('input'),L=w.querySelector('.cbx-l'),o=cbxOpts(w);
   const q=all?[]:inp.value.toLowerCase().split(/\s+/).filter(Boolean);
   let a=o.filter(x=>{const l=x.toLowerCase();return q.every(t=>l.includes(t))});
@@ -9320,8 +9315,7 @@ function renderModal(){
   else if(m.type==='pw')h=`<div class="modal sm f"><h2>Ganti PIN</h2><label for="pwO">PIN sekarang</label><input id="pwO" type="password" inputmode="numeric" autocomplete="off" maxlength="8"><label for="pwN">PIN baru (4 sampai 8 angka)</label><input id="pwN" type="password" inputmode="numeric" autocomplete="off" maxlength="8"><label for="pwR">Ulangi PIN baru</label><input id="pwR" type="password" inputmode="numeric" autocomplete="off" maxlength="8"><div id="pwErr" class="hint" style="color:var(--bad);min-height:20px"></div><div class="hint">PIN Anda bisa dilihat oleh admin.</div><div class="foot"><button class="btn" data-a="mclose">Batal</button><button class="btn pri" data-a="pwsave">Simpan</button></div></div>`
   else if(m.type==='acc'){const lt=document.documentElement.getAttribute('data-theme')==='light',P=lt?ACC_L:ACC_D,cur=prefGet(lt?'accL':'accD')||'';h=`<div class="modal sm f"><h2>Ganti tema</h2><div class="hint" style="margin-bottom:12px">Pilihan warna untuk ${lt?'mode terang, dari warna opal putih':'mode gelap, dari warna opal hitam'} di logo. Mode terang dan mode gelap punya pilihan dan simpanan sendiri-sendiri, jadi saat ganti mode, tema mode lainnya tidak ikut. Untuk ganti mode, klik logo opal.</div><div class="accg">${P.map(p=>`<button type="button" class="accb${cur===p.k?' on':''}" data-a="accpick" data-k="${p.k}" aria-pressed="${cur===p.k}"><i style="background:linear-gradient(135deg,${p.f},${p.a})"></i>${p.n}</button>`).join('')}</div><div class="foot"><button class="btn pri" data-a="mclose">Selesai</button></div></div>`}
   else if(m.type==='confirm')h=`<div class="modal sm"><h2>Konfirmasi</h2><p>${esc(m.msg)}</p><div class="foot"><button class="btn" data-a="mclose">Batal</button><button class="btn bad" data-a="confirmok">Ya, lanjutkan</button></div></div>`;
-  else if(m.type==='cred'){const c=CREDS[m.app]||null;h=`<div class="modal sm f"><h2>Kredensial ${esc(m.label)}</h2><div class="hint" style="margin-bottom:10px">Hanya terlihat oleh Admin. Tersimpan di server, bukan di kode aplikasi.</div>`+((c&&!m.edit)?`<label>Email</label><div class="frmrow" style="display:flex;gap:6px"><input readonly value="${esc(c.email||'')}" style="flex:1"><button class="btn" type="button" data-a="credcopy" data-v="${esc(c.email||'')}">Salin</button></div><label>Kata sandi</label><div class="frmrow" style="display:flex;gap:6px"><input readonly type="password" value="${esc(c.pass||'')}" style="flex:1"><button class="btn" type="button" data-a="credcopy" data-v="${esc(c.pass||'')}">Salin</button></div><div class="foot"><a class="btn" href="${esc(m.url)}" target="_blank" rel="noopener noreferrer">Buka ${esc(m.label)}</a><button class="btn" type="button" data-a="crededit">Ubah</button></div>`:`<label for="crEm">Email</label><input id="crEm" autocomplete="off" value="${esc(c&&c.email||'')}"><label for="crPw">Kata sandi</label><input id="crPw" autocomplete="off" value="${esc(c&&c.pass||'')}"><div class="foot"><button class="btn" data-a="mclose">Batal</button><button class="btn pri" data-a="credsave">Simpan</button></div>`)+'</div>';}
-  else if(m.type==='pmlist'){const rs=pmPartners();h=`<div class="modal sm f"><h2>Pesan</h2>`+(rs.length?`<div class="pmlist">${rs.map(r=>`<button type="button" class="pmrow${chUnread(r.n)?' un':''}" data-a="pmopen" data-n="${esc(r.n)}"><b>${esc(chTgtLabel(r.n))}</b><small>${esc(chSnip(r.x))}</small><span class="hint">Hari ini</span></button>`).join('')}</div>`:'<p class="hint" style="padding:12px">Belum ada pesan pribadi hari ini.</p>')+`<label for="pmTo" style="margin-top:10px">Mulai pesan baru</label><div class="cbx"><input id="pmTo" type="text" autocomplete="off" role="combobox" aria-expanded="false" placeholder="Ketik atau pilih nama"><button type="button" class="cbx-x" aria-label="Hapus pilihan" title="Hapus" hidden>&times;</button><button type="button" class="cbx-dd" aria-label="Buka daftar" title="Buka daftar">&#9662;</button><div class="cbx-l" role="listbox" hidden></div></div>`+`<div class="foot"><button class="btn" data-a="mclose">Tutup</button>${rs.length?'<button class="btn" data-a="pmreadall">Tandai semua dibaca</button>':''}</div></div>`;}
+  else if(m.type==='cred'){const c=CREDS[m.app]||null;h=`<div class="modal sm f"><h2>Kredensial ${esc(m.label)}</h2><div class="hint" style="margin-bottom:10px">Terlihat oleh semua peran yang login. Tersimpan di server, bukan di kode aplikasi.</div>`+((c&&!m.edit)?`<label>Email</label><div class="frmrow" style="display:flex;gap:6px"><input readonly value="${esc(c.email||'')}" style="flex:1"><button class="btn" type="button" data-a="credcopy" data-v="${esc(c.email||'')}">Salin</button></div><label>Kata sandi</label><div class="frmrow" style="display:flex;gap:6px"><input readonly type="password" value="${esc(c.pass||'')}" style="flex:1"><button class="btn" type="button" data-a="credcopy" data-v="${esc(c.pass||'')}">Salin</button></div><div class="foot"><a class="btn" href="${esc(m.url)}" target="_blank" rel="noopener noreferrer">Buka ${esc(m.label)}</a><button class="btn" type="button" data-a="crededit">Ubah</button></div>`:`<label for="crEm">Email</label><input id="crEm" autocomplete="off" value="${esc(c&&c.email||'')}"><label for="crPw">Kata sandi</label><input id="crPw" autocomplete="off" value="${esc(c&&c.pass||'')}"><div class="foot"><button class="btn" data-a="mclose">Batal</button><button class="btn pri" data-a="credsave">Simpan</button></div>`)+'</div>';}
   else if(m.type==='nick')h=`<div class="modal sm f"><h2>Ganti nama</h2><label for="nkN">Nama yang tampil di header dan pesan pribadi</label><input id="nkN" maxlength="30" value="${esc(chName())}" autocomplete="off"><div id="nkErr" class="hint" style="color:var(--bad);min-height:20px"></div><div class="foot"><button class="btn" data-a="mclose">Batal</button><button class="btn pri" data-a="nksave">Simpan</button></div></div>`;
   ov.innerHTML=h;ov.hidden=false;if(m.type==='em'&&S.role==='agent'){const hh=document.getElementById('emHost');if(hh)try{emUI(hh,document,window,EMU_T)}catch(e){console.error(e)}}if(m.type==='em'&&S.role==='admin'&&m.v==='dt'){const hh=document.getElementById('emHost');if(hh)try{emUI(hh,document,window,EMU_T_ADM)}catch(e){console.error(e)}}if(m.type==='login'){lgSync();startShow();themeHint()}if(m.type==='frm')frmDep();
   if(m.type!=='login'&&m.type!=='frm'){const md=ov.querySelector('.modal');if(md&&!md.querySelector('.mx'))md.insertAdjacentHTML('afterbegin','<button type="button" class="mx" data-a="mclose" title="Tutup (Esc)" aria-label="Tutup">×</button>')}
@@ -9464,9 +9458,6 @@ const H={
   chname:()=>{const v=(document.getElementById('chNm')||{value:''}).value.trim().slice(0,40),er=document.getElementById('chErr');if(v.length<2){if(er)er.textContent='Isi username minimal 2 huruf.';return}qSet('opal.chnama',v);chDock()},
   chrename:()=>{qSet('opal.chnama','');chDock()},
   chtoggle:()=>{if(Date.now()-(CH.dragEnd||0)<350)return;favPut('opal.chopen',favPref('opal.chopen','0')==='1'?'0':'1');CH.act=Date.now();chDock();chDraftBack()},
-  pmlist:()=>{S.modal={type:'pmlist'};renderModal()},
-  pmopen:t=>{pmOpen(t.dataset.n)},
-  pmreadall:()=>{pmPartners().forEach(r=>chMarkSeen(r.n));toast('Semua ditandai dibaca');S.modal=null;renderModal();chDock()},
   chside:()=>{favPut('opal.chside',favPref('opal.chside','r')==='l'?'r':'l');chDock()},
   chsend:()=>chSend(),
   chunsend:t=>{if(!CHAT_URL)return;if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Yakin tarik? Klik lagi';return}chMenuClose();const id=t.dataset.id;CH.gone[id]=Date.now();CH.m=CH.m.filter(x=>x.id!==id);chRender();fetch(CHAT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({k:CHAT_KEY,aksi:'tarik',id,n:chName()})})},
