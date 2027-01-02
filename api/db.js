@@ -18,10 +18,11 @@ const ALLOW = {
   as: ['agent'],                                 // data pribadi agent (skrip, urutan, favorit, catatan, tema)
   ac: ['agent'],                                 // aktivitas agent
   pw: ['agent'],                                 // agent mengganti PIN sendiri
-  pr: ['admin']                                  // admin mengembalikan PIN agent ke awal
+  pr: ['admin'],                                 // admin mengembalikan PIN agent ke awal
+  cr: ['tl', 'trainer', 'admin', 'agent']         // kredensial aplikasi kerja (mis. Thorpay), semua peran login boleh simpan/lihat
 };
-const PRIVATE = { as: 1, ac: 1, pw: 1, pr: 1 };  // tidak menaikkan rev bersama
-const K = { cards: 'opal:cards', drafts: 'opal:drafts', contacts: 'opal:contacts', brk: 'opal:brk', hol: 'opal:hol', qz: 'opal:qz', gm: 'opal:gm', log: 'opal:log', rev: 'opal:rev', ags: 'opal:ags', pins: 'opal:pins', act: 'opal:act' };
+const PRIVATE = { as: 1, ac: 1, pw: 1, pr: 1, cr: 1 };  // tidak menaikkan rev bersama
+const K = { cards: 'opal:cards', drafts: 'opal:drafts', contacts: 'opal:contacts', brk: 'opal:brk', hol: 'opal:hol', qz: 'opal:qz', gm: 'opal:gm', log: 'opal:log', rev: 'opal:rev', ags: 'opal:ags', pins: 'opal:pins', act: 'opal:act', creds: 'opal:creds' };
 
 async function pipe(cmds) {
   const r = await fetch(RURL.replace(/\/$/, '') + '/pipeline', {
@@ -102,6 +103,7 @@ module.exports = async function handler(req, res) {
           cmds.push(['LTRIM', K.act, 0, 499]);
         }
         else if (o.t === 'pr' && id) cmds.push(['HDEL', K.pins, id.toUpperCase()]);
+        else if (o.t === 'cr' && id) cmds.push(o.v == null ? ['HDEL', K.creds, id] : ['HSET', K.creds, id, val]);
         else if (o.t === 'qz' && val) cmds.push(['SET', K.qz, val]);
         else if (o.t === 'lg' && val) { cmds.push(['LPUSH', K.log, val]); cmds.push(['LTRIM', K.log, 0, 299]); }
       }
@@ -114,11 +116,11 @@ module.exports = async function handler(req, res) {
       if (rev === undefined) { const [r] = await pipe([['GET', K.rev]]); rev = Number(r || 0); }
       const out = { ok: true, rev, open: role === 'agent' ? false : isOpen(role) };
       if (b.read) { // data pribadi: agent hanya miliknya sendiri; admin membaca semuanya
-        if (role === 'agent') { const [own] = await pipe([['HGET', K.ags, agName]]); out.ags = own ? { [agName]: pj(own) } : {}; }
+        if (role === 'agent') { const [own, creds] = await pipe([['HGET', K.ags, agName], ['HGETALL', K.creds]]); out.ags = own ? { [agName]: pj(own) } : {}; out.creds = mapJ(creds); }
         else if (role === 'admin') {
-          const [ags, pins, act] = await pipe([['HGETALL', K.ags], ['HGETALL', K.pins], ['LRANGE', K.act, 0, 299]]);
-          out.ags = mapJ(ags); out.pins = toMap(pins); out.act = (act || []).map(pj).filter(Boolean);
-        }
+          const [ags, pins, act, creds] = await pipe([['HGETALL', K.ags], ['HGETALL', K.pins], ['LRANGE', K.act, 0, 299], ['HGETALL', K.creds]]);
+          out.ags = mapJ(ags); out.pins = toMap(pins); out.act = (act || []).map(pj).filter(Boolean); out.creds = mapJ(creds);
+        } else if (role === 'tl' || role === 'trainer') { const [creds] = await pipe([['HGETALL', K.creds]]); out.creds = mapJ(creds); }
       }
       res.status(200).json(out);
       return;
