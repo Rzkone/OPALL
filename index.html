@@ -3842,6 +3842,15 @@ const JADWAL_SEED_202701={"LUSYANDI ISNANDA":{"2027-01-01":"L","2027-01-02":"X",
 try{DB.jadwalBulanan=DB.jadwalBulanan||{};const m=DB.jadwalBulanan['2027-01']=DB.jadwalBulanan['2027-01']||{};Object.keys(JADWAL_SEED_202701).forEach(n=>{if(!m[n])m[n]=JADWAL_SEED_202701[n]});if(!DB.jadwalSeedMig){DB.jadwalSeedMig=1;localStorage.setItem(CONFIG.KEY,JSON.stringify(DB))}}catch(e){}
 /* tag skill Inbound ke 11 agent yang ada di jadwal bulanan Inbound, sekali saja, tidak menimpa skill lain yang admin sudah set */
 try{agSvcAutoTag()}catch(e){}
+/* buang data jadwal break di atas 60 hari, biar localStorage/sync tidak membengkak tanpa batas */
+try{
+  if(DB.jadwalBreak&&typeof DB.jadwalBreak==='object'){
+    const cutoff=new Date(Date.now()-60*86400000).toISOString().slice(0,10);
+    let chg=false;
+    Object.keys(DB.jadwalBreak).forEach(d=>{if(/^\d{4}-\d{2}-\d{2}$/.test(d)&&d<cutoff){delete DB.jadwalBreak[d];chg=true}});
+    if(chg)localStorage.setItem(CONFIG.KEY,JSON.stringify(DB));
+  }
+}catch(e){}
 const JADWAL_SEED_EMAIL_202701={"ALISA SALSABILA":{"2027-01-01":"X","2027-01-02":"X","2027-01-03":"L","2027-01-04":"X","2027-01-05":"X","2027-01-06":"L","2027-01-07":"X","2027-01-08":"X","2027-01-09":"X","2027-01-10":"L","2027-01-11":"X","2027-01-12":"X","2027-01-13":"X","2027-01-14":"F","2027-01-15":"L","2027-01-16":"X","2027-01-17":"X","2027-01-18":"X","2027-01-19":"X","2027-01-20":"X","2027-01-21":"L","2027-01-22":"L","2027-01-23":"X","2027-01-24":"X","2027-01-25":"L","2027-01-26":"X","2027-01-27":"F","2027-01-28":"F","2027-01-29":"F","2027-01-30":"L","2027-01-31":"L"},"ELISMA":{"2027-01-01":"CUTI","2027-01-02":"L","2027-01-03":"X","2027-01-04":"F","2027-01-05":"L","2027-01-06":"X","2027-01-07":"F","2027-01-08":"F","2027-01-09":"L","2027-01-10":"X","2027-01-11":"F","2027-01-12":"L","2027-01-13":"L","2027-01-14":"X","2027-01-15":"X","2027-01-16":"X","2027-01-17":"L","2027-01-18":"X","2027-01-19":"X","2027-01-20":"X","2027-01-21":"X","2027-01-22":"X","2027-01-23":"L","2027-01-24":"L","2027-01-25":"X","2027-01-26":"X","2027-01-27":"X","2027-01-28":"L","2027-01-29":"X","2027-01-30":"X","2027-01-31":"X"},"ILHAM ATEMY":{"2027-01-01":"F","2027-01-02":"O","2027-01-03":"O","2027-01-04":"L","2027-01-05":"F","2027-01-06":"F","2027-01-07":"CUTI","2027-01-08":"L","2027-01-09":"L","2027-01-10":"X","2027-01-11":"X","2027-01-12":"X","2027-01-13":"L","2027-01-14":"X","2027-01-15":"O","2027-01-16":"O","2027-01-17":"O","2027-01-18":"L","2027-01-19":"F","2027-01-20":"F","2027-01-21":"L","2027-01-22":"F","2027-01-23":"F","2027-01-24":"O","2027-01-25":"L","2027-01-26":"L","2027-01-27":"X","2027-01-28":"X","2027-01-29":"O","2027-01-30":"O","2027-01-31":"L"},"NURIL AKBAR":{"2027-01-01":"O","2027-01-02":"L","2027-01-03":"L","2027-01-04":"X","2027-01-05":"X","2027-01-06":"L","2027-01-07":"X","2027-01-08":"O","2027-01-09":"O","2027-01-10":"O","2027-01-11":"L","2027-01-12":"F","2027-01-13":"F","2027-01-14":"L","2027-01-15":"F","2027-01-16":"F","2027-01-17":"F","2027-01-18":"F","2027-01-19":"L","2027-01-20":"F","2027-01-21":"F","2027-01-22":"O","2027-01-23":"O","2027-01-24":"L","2027-01-25":"F","2027-01-26":"F","2027-01-27":"F","2027-01-28":"L","2027-01-29":"L","2027-01-30":"X","2027-01-31":"O"}};
 /* jadwal Email Jan 2027, dari foto; diisi sekali, edit admin sesudahnya gak ditimpa */
 try{DB.jadwalBulanan=DB.jadwalBulanan||{};const m=DB.jadwalBulanan['2027-01']=DB.jadwalBulanan['2027-01']||{};Object.keys(JADWAL_SEED_EMAIL_202701).forEach(n=>{if(!m[n])m[n]=JADWAL_SEED_EMAIL_202701[n]});if(!DB.jadwalSeedEmailMig){DB.jadwalSeedEmailMig=1;localStorage.setItem(CONFIG.KEY,JSON.stringify(DB))}}catch(e){}
@@ -6832,6 +6841,65 @@ function jsZip(){
   (0,eval)(document.getElementById('jsziplib').textContent);
   return window.JSZip;
 }
+/* Impor jadwal break harian dari file Excel (.xlsx) rekap break: kolom tetap mengikuti template
+   rekap yang sudah dipakai (baris header berisi 'NAMA' di kolom B, lalu CHANNEL G, SHIFT H, K BREAK I,
+   FORECAST Break 1 START/END di J/K, Break 2 START/END di M/N). Hanya sheet pertama (forecast) yang dibaca,
+   sheet 'ACTUAL' (realisasi) tidak diimpor karena fitur ini baru menyimpan rencana, bukan realisasi. */
+async function brkImportXlsx(file){
+  try{
+    const ymd=S.brkYMD||wibNow().date;
+    const Z=await jsZip().loadAsync(await file.arrayBuffer());
+    const XP=s=>new DOMParser().parseFromString(s,'application/xml');
+    const wbF=Z.file('xl/workbook.xml'),relF=Z.file('xl/_rels/workbook.xml.rels');
+    if(!wbF||!relF)throw new Error('bukan file .xlsx yang valid');
+    const wbDoc=XP(await wbF.async('string'));
+    const sheetEl=wbDoc.getElementsByTagName('sheet')[0];
+    if(!sheetEl)throw new Error('tidak ada sheet di dalam file');
+    const rid=sheetEl.getAttribute('r:id');
+    const relDoc=XP(await relF.async('string'));
+    const rel=[...relDoc.getElementsByTagName('Relationship')].find(r=>r.getAttribute('Id')===rid);
+    if(!rel)throw new Error('relasi sheet tidak ditemukan');
+    let tgt=rel.getAttribute('Target');tgt=tgt.startsWith('/')?tgt.slice(1):'xl/'+tgt;
+    const shF=Z.file(tgt);if(!shF)throw new Error('isi sheet tidak ditemukan di dalam file');
+    let strings=[];const ssF=Z.file('xl/sharedStrings.xml');
+    if(ssF){const ssDoc=XP(await ssF.async('string'));strings=[...ssDoc.getElementsByTagName('si')].map(si=>[...si.getElementsByTagName('t')].map(t=>t.textContent).join(''))}
+    const sDoc=XP(await shF.async('string'));
+    const cellVal=c=>{const t=c.getAttribute('t');
+      if(t==='inlineStr'){const is=c.getElementsByTagName('is')[0];return is?[...is.getElementsByTagName('t')].map(x=>x.textContent).join(''):''}
+      const v=c.getElementsByTagName('v')[0];if(!v)return null;const raw=v.textContent;
+      if(t==='s')return strings[+raw]||'';if(t==='str')return raw;return parseFloat(raw)};
+    const grid={};let lastRow=0;
+    [...sDoc.getElementsByTagName('row')].forEach(r=>{
+      [...r.getElementsByTagName('c')].forEach(c=>{
+        const m=/^([A-Z]+)(\d+)$/.exec(c.getAttribute('r')||'');if(!m)return;
+        grid[m[2]+'|'+m[1]]=cellVal(c);if(+m[2]>lastRow)lastRow=+m[2];
+      });
+    });
+    const get=(row,col)=>grid[row+'|'+col];
+    let headerRow=null;
+    for(let r=1;r<=15;r++){const v=get(r,'B');if(v&&String(v).trim().toUpperCase()==='NAMA'){headerRow=r;break}}
+    if(headerRow==null)throw new Error("format tidak dikenali (kolom 'NAMA' tidak ditemukan)");
+    const dataStart=headerRow+2;
+    const byUpper={};AG_NAMES().forEach(n=>byUpper[n.toUpperCase()]=n);
+    const timeStr=v=>{if(v==null||v==='')return '';if(typeof v==='number'&&isFinite(v)){const sec=Math.round(v*86400),h=Math.floor(sec/3600)%24,m=Math.floor(sec/60)%60,p=x=>String(x).padStart(2,'0');return p(h)+'.'+p(m)}return String(v).trim()};
+    DB.jadwalBreak=DB.jadwalBreak||{};const mrow=DB.jadwalBreak[ymd]=DB.jadwalBreak[ymd]||{};
+    let ok=0,unmatched=0;
+    for(let r=dataStart;r<=lastRow;r++){
+      const nameRaw=get(r,'B');if(!nameRaw||!String(nameRaw).trim())continue;
+      const matched=byUpper[String(nameRaw).trim().toUpperCase()];
+      if(!matched){unmatched++;continue}
+      const b1s=timeStr(get(r,'J')),b1e=timeStr(get(r,'K')),b2s=timeStr(get(r,'M')),b2e=timeStr(get(r,'N'));
+      const b1=b1s&&b1e?b1s+'-'+b1e:'',b2=b2s&&b2e?b2s+'-'+b2e:'';
+      if(b1||b2){mrow[matched]={b1,b2};ok++}
+    }
+    if(!ok){toast('Tidak ada baris yang cocok dengan roster. Cek nama di file.');return}
+    logAct('jadwal-break','Impor Excel '+ymd+' ('+ok+' agent'+(unmatched?', '+unmatched+' nama tidak cocok':'')+')');
+    save();renderMain();
+    toast('Impor berhasil: '+ok+' agent terisi'+(unmatched?', '+unmatched+' nama tidak cocok roster':''));
+  }catch(e){
+    toast('Gagal impor Excel: '+(e&&e.message?e.message:'file tidak dapat dibaca'));
+  }
+}
 /* Konversi Word (.docx) ke PDF: teks, judul, tebal/miring/garis bawah, daftar, tabel, dan gambar sederhana */
 async function ptDocx(L,doc,f){
   const fail=m=>{const e=new Error(m);e.userMsg=m;return e};
@@ -8114,8 +8182,27 @@ function gmHTML(){
   const n=l.reduce((a,x)=>a+String(x.w||'').length+String(x.j||'').length+String(x.p||'').length+14,0);
   return `<section class="rtw" id="gmbox" role="region" aria-label="Gangguan massal aktif"><div class="rtb red"><div class="vp"><div class="run" style="animation-duration:${tkDur(n)}">${txt}</div></div><button type="button" class="mnb" data-a="gmtoggle" aria-expanded="${open}" aria-label="Lihat semua gamas" title="Lihat semua gamas">${TK_MENU}</button></div>${open?`<div class="rtp wide open gm"><div class="gmh" style="margin:0 0 8px"><span class="gmt">${l.length} gamas aktif</span>${add}</div><div class="gmbody" style="margin-top:0"><div class="gmhd"><span>Wilayah</span><span>Jenis gangguan</span><span>Nomor incident</span><span>Pelanggan terdampak</span><span>Diinput</span><span></span></div>${l.map(x=>`<div class="gmr"><span class="gv" data-l="Wilayah">${esc(x.w)}</span><span class="gv" data-l="Jenis gangguan">${esc(x.j)}</span><span class="gv" data-l="Nomor incident">${esc(x.n||'—')}</span><span class="gv" data-l="Pelanggan terdampak">${esc(x.p)}</span><span class="gt" title="Diinput oleh ${esc(x.by||'')}">${esc(gmAgo(x.at))}${x.ed?' · diedit':''}</span><span class="gx">${can.gm()?`<button class="btn" data-a="gmedit" data-id="${esc(x.id)}">Edit</button> <button class="btn" data-a="gmdone" data-id="${esc(x.id)}">Selesai</button>`:''}</span></div>`).join('')}</div></div>`:''}</section>`;
 }
+function agMyBreakCardHTML(){
+  if(S.role!=='agent')return '';
+  let n='';try{n=(sessionStorage.getItem('opal.agname')||'').trim().toUpperCase()}catch(e){}
+  if(!n)return '';
+  const ymd=wibNow().date,ym=ymd.slice(0,7);
+  const sh=(((DB.jadwalBulanan||{})[ym]||{})[n]||{})[ymd]||'';
+  const b=(((DB.jadwalBreak||{})[ymd]||{})[n])||{};
+  if(!sh&&!b.b1&&!b.b2)return '';
+  return `<div class="box" style="margin-bottom:14px"><h3 style="margin:0 0 10px">Jadwal hari ini</h3>
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:${b.b1||b.b2?'12px':'0'}">
+    <span style="display:inline-flex;align-items:center;justify-content:center;min-width:40px;height:32px;padding:0 8px;border-radius:8px;background:${sh?jColor(sh):'var(--panel2)'};color:${sh?'#fff':'var(--mut)'};font-weight:600;font-size:15px">${sh?esc(jLabel(sh)):'-'}</span>
+    <span class="hint" style="margin:0">Shift</span>
+  </div>
+  ${(b.b1||b.b2)?`<div style="border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:8px">
+    ${b.b1?`<div style="display:flex;gap:8px;align-items:center"><span class="hint" style="margin:0;min-width:64px">Break 1</span><b>${esc(b.b1)}</b></div>`:''}
+    ${b.b2?`<div style="display:flex;gap:8px;align-items:center"><span class="hint" style="margin:0;min-width:64px">Break 2</span><b>${esc(b.b2)}</b></div>`:''}
+  </div>`:''}
+  </div>`;
+}
 function viewHome(){
-  return (FB_URL?`<section class="rtw" id="ntSec" hidden><div class="rtb" id="ntBar"></div><div class="rtp" id="ntPanel"><div id="ntBox"></div></div></section>`:'')+gmHTML()+`<div class="hero"><h1>Cari kasus, atau pilih dari menu</h1><p class="hint">Satu sumber ketentuan untuk semua CSO: alur percabangan, probing, dan template tiket yang seragam. OPAL membantu merujuk — keputusan akhir tetap pada CSO dan TL On-Duty.</p></div>
+  return (FB_URL?`<section class="rtw" id="ntSec" hidden><div class="rtb" id="ntBar"></div><div class="rtp" id="ntPanel"><div id="ntBox"></div></div></section>`:'')+gmHTML()+agMyBreakCardHTML()+`<div class="hero"><h1>Cari kasus, atau pilih dari menu</h1><p class="hint">Satu sumber ketentuan untuk semua CSO: alur percabangan, probing, dan template tiket yang seragam. OPAL membantu merujuk — keputusan akhir tetap pada CSO dan TL On-Duty.</p></div>
    ${(()=>{const all=cards(),l=favC().map(id=>all.find(c=>c.id===id)).filter(Boolean);return l.length?`<section class="hsec"><h3>Favorit saya</h3><div class="tools" style="flex-wrap:wrap">${l.map(c=>`<button class="btn chip" data-a="open" data-id="${esc(c.id)}">★ ${esc(c.short||c.title)}</button>`).join('')}</div></section>`:''})()}
    ${S.role==='admin'?'':`<section class="hsec"><div class="tools">
     <button class="btn" data-a="frm" data-v="mut">Mutasi tiket</button>
@@ -8320,25 +8407,34 @@ function ovBxModal(m,c){
 
 function viewAdmin(){
   if(!can.admin())return'<p>Akses ditolak.</p>';
-  const um=Object.entries(DB.unmatched).sort((a,b)=>b[1]-a[1]).slice(0,15);
+  const nav=`<div class="tabs3" style="overflow-x:auto;flex-wrap:nowrap">
+    <a href="#bxJadwal" class="btn" style="white-space:nowrap;color:var(--tx);text-decoration:none">Jadwal Bulanan</a>
+    <a href="#bxBreak" class="btn" style="white-space:nowrap;color:var(--tx);text-decoration:none">Break Harian</a>
+    <a href="#bxKontak" class="btn" style="white-space:nowrap;color:var(--tx);text-decoration:none">Kontak On-Duty</a>
+    <a href="#bxRoster" class="btn" style="white-space:nowrap;color:var(--tx);text-decoration:none">Roster Agent</a>
+    <a href="#bxHol" class="btn" style="white-space:nowrap;color:var(--tx);text-decoration:none">Tanggal Merah</a>
+    <a href="#bxRiwayat" class="btn" style="white-space:nowrap;color:var(--tx);text-decoration:none">Riwayat/Log</a>
+  </div>`;
   return `<div class="head"><div><h1>Kelola OPAL</h1><div class="meta">Khusus Koordinator / Admin</div></div></div>
-  <div class="box f"><h3>Kontak On-Duty (tampil di header untuk semua peran)</h3><p class="hint" style="margin-top:0">Tambahkan kontak, lalu kontak masuk ke daftar di bawah dan bisa diedit atau dihapus. Kontak bertanda <b>Tampil 24 jam</b> (Desk Control dan Team Support) selalu tampil tanpa shift dan tanpa break. Kontak lain hanya tampil selama jam shift-nya berjalan (WIB), isi shift-nya setiap hari di Jadwal hari ini. Jenis <b>Team Support</b> dipakai CSO untuk kendala teknis operasional.</p>${ctUI()}</div>
-  <div class="box"><h3>Riwayat panggilan</h3>${callHistHTML()}</div>
-  <div class="box f"><h3>Roster Agent (untuk login)</h3><p class="hint" style="margin-top:0">Nama lengkap ditulis sama seperti di formulir eskal dan mutasi. Nama panggilan tampil di dropdown peran pojok kanan atas dan di chat. Kalau panggilan dikosongkan, dipakai nama pendek otomatis. Perubahan tersimpan di browser ini saja. Pilihan di formulir Google tetap mengikuti formulirnya sendiri.</p>${agUI()}</div>
-  <div class="box f"><h3>Jadwal Bulanan Agent (dari foto)</h3><p class="hint" style="margin-top:0">Pilih layanan dulu untuk menampilkan agent di layanan tersebut (layanan diatur di Roster Agent di atas). Unggah foto jadwal shift bulanan, lalu klik <b>Baca otomatis dari foto</b> untuk mencoba mengisi sel lewat OCR di browser (gratis, tanpa server tambahan) — hasilnya belum tentu 100% benar, periksa dan betulkan dulu sebelum <b>Simpan</b>. Kalau tidak mau pakai OCR, isi sel manual saja sambil lihat fotonya. Tersimpan di browser ini saja.</p>${jadwalUI()}</div>
-  <div class="box"><h3>Log perubahan (300 terakhir)</h3>${DB.log.length?`<table><tr><th>Waktu</th><th>Peran</th><th>Aksi</th><th>Rujukan</th></tr>${DB.log.slice(0,40).map(l=>`<tr><td>${fmt(l.t)}</td><td>${esc(ROLE_SHORT[l.role]||l.role)}</td><td>${esc(l.act)}</td><td>${esc(l.ref)}</td></tr>`).join('')}</table>`:'<span class="hint">Kosong.</span>'}</div>
-  ${delBoxHTML()}
-  <div class="box f"><h3>Daftar tanggal merah dan cuti bersama (dipakai simulasi estimasi kliring)</h3>
+  ${nav}
+  <div class="box f" id="bxJadwal"><h3>Jadwal Bulanan Agent (dari foto)</h3><p class="hint" style="margin-top:0">Pilih layanan dulu untuk menampilkan agent di layanan tersebut (layanan diatur di Roster Agent di bawah). Unggah foto jadwal shift bulanan, lalu klik <b>Baca otomatis dari foto</b> untuk mencoba mengisi sel lewat OCR di browser (gratis, tanpa server tambahan) — hasilnya belum tentu 100% benar, periksa dan betulkan dulu sebelum <b>Simpan</b>. Kalau tidak mau pakai OCR, isi sel manual saja sambil lihat fotonya. Tersimpan di browser ini saja.</p>${jadwalUI()}</div>
+  <div class="box f" id="bxBreak"><h3>Jadwal Break Harian</h3><p class="hint" style="margin-top:0">Pilih tanggal — daftar gabungan semua layanan di hari itu, bukan per layanan. Shift diambil otomatis dari Jadwal Bulanan Agent di atas (isi dulu jadwal bulanannya). Isi jam Break 1 dan Break 2 per agent, lalu Simpan. Tersimpan di browser ini saja.</p>${brkUI()}</div>
+  <div class="box f" id="bxKontak"><h3>Kontak On-Duty (tampil di header untuk semua peran)</h3><p class="hint" style="margin-top:0">Tambahkan kontak, lalu kontak masuk ke daftar di bawah dan bisa diedit atau dihapus. Kontak bertanda <b>Tampil 24 jam</b> (Desk Control dan Team Support) selalu tampil tanpa shift dan tanpa break. Kontak lain hanya tampil selama jam shift-nya berjalan (WIB), isi shift-nya setiap hari di Jadwal hari ini. Jenis <b>Team Support</b> dipakai CSO untuk kendala teknis operasional.</p>${ctUI()}</div>
+  <div class="box f" id="bxRoster"><h3>Roster Agent (untuk login)</h3><p class="hint" style="margin-top:0">Nama lengkap ditulis sama seperti di formulir eskal dan mutasi. Nama panggilan tampil di dropdown peran pojok kanan atas dan di chat. Kalau panggilan dikosongkan, dipakai nama pendek otomatis. Perubahan tersimpan di browser ini saja. Pilihan di formulir Google tetap mengikuti formulirnya sendiri.</p>${agUI()}</div>
+  <div class="box f" id="bxHol"><h3>Daftar tanggal merah dan cuti bersama (dipakai simulasi estimasi kliring)</h3>
    <p class="hint" style="margin-top:0">Sumber aktif: ${esc(knHolSrc())}.${DB.holAt?' Terakhir diubah '+esc(fmt(DB.holAt))+'.':''} Simulasi melewati Sabtu, Minggu, dan tanggal di daftar ini.</p>
    ${holUI()}
    <div class="tools" style="margin-top:12px"><button class="btn" data-a="holexport">Ekspor holidays.json</button><label class="btn" style="cursor:pointer">Impor holidays.json<input type="file" id="holFile" accept="application/json,.json" hidden></label><button class="btn bad" data-a="holreset">Kembalikan bawaan</button></div>
    <p class="hint">${SYNC.on?'Setiap perubahan langsung tersimpan dan terlihat oleh semua CSO.':'Perubahan tersimpan di browser ini saja. Agar semua CSO melihat daftar terbaru, aktifkan penyimpanan bersama, atau klik <b>Ekspor holidays.json</b> lalu taruh file itu di GitHub.'}</p></div>
+  <details class="box" id="bxRiwayat"><summary><b>Riwayat panggilan</b></summary><div style="margin-top:10px">${callHistHTML()}</div></details>
+  <details class="box"><summary><b>Log perubahan (300 terakhir)</b></summary><div style="margin-top:10px">${DB.log.length?`<table><tr><th>Waktu</th><th>Peran</th><th>Aksi</th><th>Rujukan</th></tr>${DB.log.slice(0,40).map(l=>`<tr><td>${fmt(l.t)}</td><td>${esc(ROLE_SHORT[l.role]||l.role)}</td><td>${esc(l.act)}</td><td>${esc(l.ref)}</td></tr>`).join('')}</table>`:'<span class="hint">Kosong.</span>'}</div></details>
+  ${delBoxHTML()}
   ${S.pubOpen?`<div class="box"><h3>Publikasi &amp; cadangan</h3>
    <p class="hint">Perubahan tersimpan di browser ini saja. Agar semua CSO melihat versi terbaru, <b>ekspor</b> lalu taruh file <code>knowledge.json</code> di folder yang sama dengan <code>index.html</code> pada hosting. Versi kartu yang lebih tinggi otomatis menang.</p>
    <div class="tools"><button class="btn pri" data-a="export">Ekspor knowledge.json</button><label class="btn" style="cursor:pointer">Impor JSON<input type="file" id="impFile" accept="application/json,.json" hidden></label><button class="btn bad" data-a="resetall">Reset data lokal</button></div></div>`:''}`;
 }
 function delBoxHTML(){const L=delCards().filter(c=>!c.purged);
-  return `<div class="box f" id="delBox"><h3>Kartu terhapus (${L.length})</h3>${L.length?`<ul class="steps">${L.map(c=>`<li style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><span style="margin-right:auto">${esc(c.title)}</span><button class="btn" data-a="crestore" data-id="${esc(c.id)}">Pulihkan</button><button class="btn bad" data-a="cpurge" data-id="${esc(c.id)}">Hapus permanen</button></li>`).join('')}</ul>`:'<p class="hint" style="margin:0">Tidak ada kartu yang dihapus.</p>'}</div>`}
+  return `<details class="box f" id="delBox"><summary><b>Kartu terhapus (${L.length})</b></summary><div style="margin-top:10px">${L.length?`<ul class="steps">${L.map(c=>`<li style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><span style="margin-right:auto">${esc(c.title)}</span><button class="btn" data-a="crestore" data-id="${esc(c.id)}">Pulihkan</button><button class="btn bad" data-a="cpurge" data-id="${esc(c.id)}">Hapus permanen</button></li>`).join('')}</ul>`:'<p class="hint" style="margin:0">Tidak ada kartu yang dihapus.</p>'}</div></details>`}
 function callHistHTML(){const L=Array.isArray(DB.calls)?DB.calls:[];
   if(!L.length)return '<p class="hint">Belum ada panggilan tercatat. Panggilan dicatat saat Admin membuka OPAL dan menerima data chat.</p>';
   return `<div style="max-height:340px;overflow:auto"><table><tr><th>Waktu</th><th>Dari</th><th>Dipanggil</th><th>Status</th></tr>${L.slice(0,60).map(x=>`<tr><td>${esc(dJam(new Date(x.t+7*36e5).toISOString().slice(0,19).replace('T',' ')))}</td><td>${esc(x.d)}</td><td>${esc(x.l)}</td><td>${x.a?'Diterima oleh <b>'+esc(x.a)+'</b> ('+x.s+' detik)':'<span class="hint" style="margin:0">Belum diterima</span>'}</td></tr>`).join('')}</table></div><p class="hint" style="margin:6px 0 0">Tersimpan di OPAL, 60 terbaru. Tidak memakai Apps Script.</p>`}
@@ -8349,7 +8445,8 @@ function renderMain(){
   if(S.view==='card'){const c=getCard(S.caseId);h=c?viewCard(c,S.caseId.startsWith('draft:')):viewHome()}
   else if(S.view==='admin')h=viewAdmin();
   else h=viewHome();
-  m.innerHTML=h;qzMount();try{ovApply()}catch(e){console.error(e)}try{m.querySelectorAll('details').forEach(d=>{d.open=true})}catch(e){}
+  m.innerHTML=h;qzMount();try{ovApply()}catch(e){console.error(e)}
+  if(S.view!=='admin'){try{m.querySelectorAll('details').forEach(d=>{d.open=true})}catch(e){}}
   if(S.view==='card'){const c=getCard(S.caseId);if(c&&c.tool==='translate')trInit()}
 }
 
@@ -8644,6 +8741,7 @@ document.addEventListener('change',e=>{if(e.target&&e.target.id==='dashRange'){_
 document.addEventListener('change',e=>{
   if(e.target&&e.target.id==='jYM'){S.jadwalYM=e.target.value;S.jadwalImg=null;renderMain();return}
   if(e.target&&e.target.id==='jSvc'){S.jadwalSvc=e.target.value;renderMain();return}
+  if(e.target&&e.target.id==='brkYMD'){S.brkYMD=e.target.value;renderMain();return}
   if(e.target&&e.target.id==='jFile'){const f=e.target.files&&e.target.files[0];if(!f)return;
     const rd=new FileReader();rd.onload=()=>{S.jadwalImg=rd.result;renderMain()};rd.readAsDataURL(f)}
 });
@@ -9226,10 +9324,10 @@ document.addEventListener('change',e=>{ // foto bukti: nama file saja (disalin m
   const tx=document.getElementById(fi.id.slice(0,-5));if(tx)tx.value=f.name;
 });
 /* kotak pilihan nama: bisa diketik atau dipilih dari daftar */
-const ADM_NAMES=()=>{if(DEMO())return ['ADMIN DEMO'];return ["AZARIA.SAFIRA", "SANDHIKA.PRIMA", "AHMAD.MUHTAR", "CHOIRUL.RIZKIE", "TOMMY.SYAPUTRA", "RULLY.FAUZAN", "DITA.ANGGRAINI", "FIANDRA.RAMADHANTY", "ADINDA.RAHMA", "ADINDA.SOLIHAT", "RAKHMAT.HIDAYAT", "FADLY.RACHMAN", "PERWIRA.ADI", "RAIHAN.PUTRA", "ABDULLAH.MUBAROK", "RIZKY.AWALUDIN", "DENY.SUCIPTO", "MUHAMAD.GUNAWAN", "SRI.DEVI", "DIAN.SAPUTRA", "NOVAL.BAREGSI", "ALANG.ANDREINA", "NIA DITASARI", "ARSSYE.LULUANA", "DARUS.JAYANUDIN", "ADIKA.SAKOKO", "MAULA.KHUZAIFAH", "ELSA.LAKSITA", "RULY.NASUTION", "WIAN.ANGGONO", "DAFFA.RIVALDI"]};
+const ADM_NAMES=()=>{if(DEMO())return ['ADMIN DEMO'];return ["AZARIA.SAFIRA", "SANDHIKA.PRIMA", "AHMAD.MUHTAR", "CHOIRUL.RIZKIE", "TOMMY.SYAPUTRA", "RULLY.FAUZAN", "DITA.ANGGRAINI", "FIANDRA.RAMADHANTY", "ADINDA.RAHMA", "ADINDA.SOLIHAT", "RAKHMAT.HIDAYAT", "FADLY.RACHMAN", "PERWIRA.ADI", "RAIHAN.PUTRA", "ABDULLAH.MUBAROK", "RIZKY.AWALUDIN", "DENY.SUCIPTO", "MUHAMAD.GUNAWAN", "SRI.DEVI", "DIAN.SAPUTRA", "NOVAL.BAREGSI", "ALANG.ANDREINA", "NIA DITASARI", "ARSSYE.LULUANA", "DARUS.JAYANUDIN", "ADIKA.SAKOKO", "MAULA.KHUZAIFAH", "ELSA.LAKSITA", "RULY.NASUTION", "WIAN.ANGGONO", "DAFFA.RIVALDI", "RANIA.PRIMAWATI"]};
 const admWords=x=>String(x).replace(/\./g,' ').trim().split(/\s+/).filter(Boolean);
 const admShort=n=>{const k=(DB.admNick||{})[String(n).trim().toUpperCase()];if(k)return k;const w=admWords(n),f=w[0]||'',cnt=ADM_NAMES().filter(x=>(admWords(x)[0]||'').toLowerCase()===f.toLowerCase()).length;return chCap(w.length>1&&cnt>1?w[w.length-1]:f)};
-const AG_DEL=['ALANG ANDREINA','FAIRUZISTA ANYA ANINDYA','DARUS SALAM JAYANUDIN','ABI GALIH ANGKASA','NOVITA RATNA SARI','DIAN RIZKI SAPUTRA'];
+const AG_DEL=['ALANG ANDREINA','FAIRUZISTA ANYA ANINDYA','DARUS SALAM JAYANUDIN','ABI GALIH ANGKASA','NOVITA RATNA SARI','DIAN RIZKI SAPUTRA','BIMA ANGGA RESNA','VIRA ARIFIA','RANIA NAJLA PRIMAWATI'];
 const AG_ADD=['DESI INDRA WATI','INDA SARTIKA','RINDI AIRULLIA','RIZKA APRILIA','HERIK PERNANDO'];
 const agWords=x=>String(x).toUpperCase().split(/[^A-Z]+/).filter(Boolean); // dipakai deteksi nama sama persis agent vs admin (dobel akun)
 const agDupAdmin=x=>{const w=agWords(x);return w.length&&ADM_NAMES().some(y=>{const wy=agWords(y);return wy.length&&w[0]===wy[0]&&w[w.length-1]===wy[wy.length-1]})};
@@ -9957,6 +10055,14 @@ const H={
       const d=`${ym}-${String(i+1).padStart(2,'0')}`,v=(data[n]||{})[d]||'';
       return `<td style="background:${jColor(v)}">${v?esc(v):'-'}</td>`}).join('')+`</tr>`).join('');
     const head=`<th class="nm">Nama</th>`+Array.from({length:nd},(_,i)=>`<th>${i+1}</th>`).join('');
+    const recHead=`<th class="nm">Kode</th>`+Array.from({length:nd},(_,i)=>`<th>${i+1}</th>`).join('');
+    const recRows=J_CODES.concat(J_EXTRA).map(k=>{
+      const cells=Array.from({length:nd},(_,i)=>{
+        const d=`${ym}-${String(i+1).padStart(2,'0')}`,c=names.reduce((a,n)=>a+(((data[n]||{})[d]===k)?1:0),0);
+        return `<td style="background:${c?jColor(k):'transparent'};color:${c?'#fff':'#99a'}">${c||''}</td>`;
+      }).join('');
+      return `<tr><td class="nm">${esc(jLabel(k))}</td>${cells}</tr>`;
+    }).join('');
     const w=window.open('','_blank');if(!w){toast('Popup diblokir, izinkan popup untuk mencetak');return}
     w.document.write(`<!DOCTYPE html><html><head><title>Jadwal ${esc(svc)} ${ym}</title><style>
       *{-webkit-print-color-adjust:exact;print-color-adjust:exact;color-adjust:exact;box-sizing:border-box}
@@ -9981,6 +10087,63 @@ const H={
     <div class="hd"><div><h1>Jadwal Bulanan Agent</h1><small>Layanan ${esc(svc)} &middot; ${esc(wkMonthLabel(ym))}</small></div><div class="ts">OPAL &middot; ${esc(new Date().toLocaleString('id-ID'))}</div></div>
     <div class="lgd">${J_CODES.concat(J_EXTRA).map(k=>`<span><i style="background:${jColor(k)}"></i>${jLabel(k)}</span>`).join('')}</div>
     <table><tr>${head}</tr>${rows}</table>
+    <p class="hint" style="margin:14px 0 6px;font-size:11px;color:#667;font-weight:600">Rekap jumlah agent per kode, per tanggal</p>
+    <table><tr>${recHead}</tr>${recRows}</table>
+    <div class="ft">Dicetak otomatis oleh OPAL &middot; ${names.length} agent</div>
+    <script>window.onload=()=>{window.print()}<\/script></body></html>`);
+    w.document.close();
+  },
+  brksave:()=>{
+    const ymd=S.brkYMD||wibNow().date;
+    DB.jadwalBreak=DB.jadwalBreak||{};const m=DB.jadwalBreak[ymd]=DB.jadwalBreak[ymd]||{};
+    const names=new Set([...document.querySelectorAll('.brkB1')].map(i=>i.dataset.n));
+    names.forEach(n=>{
+      const b1=(document.querySelector(`.brkB1[data-n="${CSS.escape(n)}"]`)||{}).value||'';
+      const b2=(document.querySelector(`.brkB2[data-n="${CSS.escape(n)}"]`)||{}).value||'';
+      if(b1||b2)m[n]={b1,b2};else delete m[n]
+    });
+    logAct('jadwal-break','Break '+ymd+' disimpan');save();renderMain();toast('Break '+ymd+' disimpan')
+  },
+  brkcopyprev:()=>{
+    const ymd=S.brkYMD||wibNow().date;
+    const prev=new Date(ymd+'T00:00:00Z');prev.setUTCDate(prev.getUTCDate()-1);
+    const pymd=prev.toISOString().slice(0,10);
+    DB.jadwalBreak=DB.jadwalBreak||{};const src=DB.jadwalBreak[pymd];
+    if(!src||!Object.keys(src).length){toast('Tidak ada data break di '+pymd);return}
+    const m=DB.jadwalBreak[ymd]=DB.jadwalBreak[ymd]||{};let n=0;
+    Object.keys(src).forEach(name=>{if(!m[name]){m[name]=src[name];n++}});
+    if(!n){toast('Semua agent sudah terisi, tidak ada yang disalin');return}
+    logAct('jadwal-break','Salin break dari '+pymd+' ke '+ymd+' ('+n+' agent)');save();renderMain();toast('Disalin '+n+' agent dari '+pymd)
+  },
+  brkprint:()=>{
+    const ymd=S.brkYMD||wibNow().date,ym=ymd.slice(0,7);
+    const names=AG_NAMES();
+    if(!names.length){toast('Belum ada agent di roster');return}
+    const jdata=((DB.jadwalBulanan||{})[ym]||{}),bdata=((DB.jadwalBreak||{})[ymd]||{});
+    const sorted=names.filter(n=>(jdata[n]||{})[ymd]!=='L').slice().sort((a,b)=>{
+      const ca=agSk(a)[0]||'',cb=agSk(b)[0]||'';if(ca!==cb)return ca.localeCompare(cb);
+      const sa=(jdata[a]||{})[ymd]||'',sb=(jdata[b]||{})[ymd]||'';const d=brkShStart(sa)-brkShStart(sb);return d!==0?d:a.localeCompare(b)});
+    const rows=sorted.map(n=>{const sh=(jdata[n]||{})[ymd]||'',b=bdata[n]||{},ch=agSk(n).join(', ');
+      return `<tr><td class="nm">${esc(n)}</td><td>${esc(ch)}</td><td style="background:${sh?jColor(sh):'#eee'}">${sh?esc(jLabel(sh)):'-'}</td><td>${esc(b.b1||'')}</td><td>${esc(b.b2||'')}</td></tr>`}).join('');
+    const w=window.open('','_blank');if(!w){toast('Popup diblokir, izinkan popup untuk mencetak');return}
+    w.document.write(`<!DOCTYPE html><html><head><title>Break ${esc(ymd)}</title><style>
+      *{-webkit-print-color-adjust:exact;print-color-adjust:exact;color-adjust:exact;box-sizing:border-box}
+      body{font-family:'Segoe UI',system-ui,sans-serif;padding:26px;color:#1c2333;margin:0}
+      .hd{display:flex;align-items:flex-end;justify-content:space-between;border-bottom:2px solid #1c2333;padding-bottom:10px;margin:0 0 14px}
+      .hd h1{font-size:18px;margin:0;font-weight:700;letter-spacing:.2px}
+      .hd small{display:block;margin-top:3px;font-size:11px;color:#667;font-weight:500}
+      .hd .ts{font-size:10px;color:#889;text-align:right;white-space:nowrap}
+      table{border-collapse:separate;border-spacing:0;width:100%;font-size:12px;border:1px solid #cfd4dd;border-radius:6px;overflow:hidden}
+      th,td{padding:7px 8px;text-align:center}
+      th{background:#1c2333;color:#fff;font-weight:600;font-size:11px}
+      td{border-bottom:1px solid #e3e6ec;font-weight:600}
+      td.nm{text-align:left;font-weight:700}
+      tr:nth-child(even) td{background:#f4f5f8}
+      @media print{body{padding:10mm}@page{margin:8mm}}
+      .ft{margin-top:14px;font-size:9px;color:#99a;text-align:right}
+    </style></head><body>
+    <div class="hd"><div><h1>Jadwal Break Harian</h1><small>${esc(holFmt(ymd))}</small></div><div class="ts">OPAL &middot; ${esc(new Date().toLocaleString('id-ID'))}</div></div>
+    <table><tr><th class="nm">Nama</th><th>Channel</th><th>Shift</th><th>Break 1</th><th>Break 2</th></tr>${rows}</table>
     <div class="ft">Dicetak otomatis oleh OPAL &middot; ${names.length} agent</div>
     <script>window.onload=()=>{window.print()}<\/script></body></html>`);
     w.document.close();
@@ -10101,6 +10264,81 @@ function jadwalUI(){
   </div>
   <div class="tools" style="margin-top:10px"><button class="btn pri" data-a="jsave">Simpan jadwal bulan ini</button><button class="btn" data-a="jundo"${DB.jadwalUndo&&DB.jadwalUndo.ym===ym&&DB.jadwalUndo.svc===svc?'':' disabled'} title="Urungkan penyimpanan terakhir">Urungkan simpan terakhir</button><button class="btn" data-a="jprint">Cetak jadwal</button></div>`;
 }
+const brkShStart=sh=>{if(!sh||sh==='L')return 9999;const w=SHIFTS[sh];if(!w)return 9999;const[h,m]=w[0].split(':').map(Number);return h*60+m};
+function brkSlots(sh){
+  const win=SHIFTS[sh]||['06:00','22:00'];
+  let[h,m]=win[0].split(':').map(Number);const[eh]=win[1].split(':').map(Number);
+  const endMin=(eh<=h?eh+24:eh)*60;const startMin=h*60+m;const out=[];
+  const p=x=>String(x).padStart(2,'0');
+  [15,30,45].forEach(dur=>{
+    for(let cur=startMin;cur+dur<=endMin;cur+=15){
+      const h1=Math.floor(cur/60)%24,m1=cur%60,h2=Math.floor((cur+dur)/60)%24,m2=(cur+dur)%60;
+      out.push({v:p(h1)+'.'+p(m1)+'-'+p(h2)+'.'+p(m2),dur});
+    }
+  });
+  return out;
+}
+function brkSel(cls,n,sh,val){
+  const opts=brkSlots(sh);
+  return `<select class="${cls}" data-n="${esc(n)}" style="font-size:12px;padding:4px 6px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;color:var(--tx)">
+    <option value="">-</option>
+    ${opts.map(o=>`<option value="${esc(o.v)}"${o.v===val?' selected':''}>${esc(o.v)} (${o.dur}m)</option>`).join('')}
+  </select>`;
+}
+function brkParseMin(s){const m=/^(\d{2})\.(\d{2})-(\d{2})\.(\d{2})$/.exec(s||'');if(!m)return null;
+  let a=(+m[1])*60+(+m[2]),b=(+m[3])*60+(+m[4]);if(b<=a)b+=24*60;return[a,b]}
+function brkOverlapHTML(sorted,jdata,bdata,ymd){
+  const chans=EMS_SV;const grid={};chans.forEach(c=>grid[c]=new Array(96).fill(0));
+  sorted.forEach(n=>{
+    const b=bdata[n]||{},chs=agSk(n);if(!chs.length)return;
+    [b.b1,b.b2].forEach(rng=>{const r=brkParseMin(rng);if(!r)return;
+      for(let slot=Math.floor(r[0]/15);slot<Math.ceil(r[1]/15);slot++){const i=slot%96;chs.forEach(c=>{if(grid[c])grid[c][i]++})}
+    });
+  });
+  const rows=[];
+  for(let i=0;i<96;i++){const h=Math.floor(i/4),m=(i%4)*15,p=x=>String(x).padStart(2,'0');
+    const cells=chans.map(c=>grid[c][i]);
+    if(cells.some(v=>v>=2))rows.push({t:p(h)+'.'+p(m),cells});
+  }
+  if(!rows.length)return '<p class="hint" style="margin:10px 0 0">Tidak ada jam dengan 2+ agent break bersamaan di channel yang sama (aman).</p>';
+  return `<div style="margin-top:14px"><b style="font-size:12.5px">Ringkasan jam rawan (2+ agent break bareng, per channel)</b>
+  <div style="overflow:auto;max-width:100%;margin-top:6px"><table style="border-collapse:collapse;font-size:11px;white-space:nowrap">
+    <tr><th style="padding:4px 6px;font-size:11px">Jam</th>${chans.map(c=>`<th style="padding:4px 6px;font-size:11px">${esc(c)}</th>`).join('')}</tr>
+    ${rows.map(r=>`<tr><td style="padding:3px 6px;font-weight:600">${r.t}</td>${r.cells.map(v=>`<td style="padding:3px 6px;text-align:center;background:${v>=3?'#c0392b':v>=2?'#c79a1e':'transparent'};color:${v>=2?'#fff':'var(--mut)'}">${v||'-'}</td>`).join('')}</tr>`).join('')}
+  </table></div>
+  <p class="hint" style="margin-top:6px">Merah = 3+ agent channel sama break bareng, kuning = 2. Cek ulang kalau coverage channel itu jadi bolong.</p></div>`;
+}
+function brkUI(){
+  const ymd=S.brkYMD=S.brkYMD||wibNow().date,ym=ymd.slice(0,7);
+  const dateInp=`<label for="brkYMD">Tanggal</label><input id="brkYMD" type="date" value="${ymd}" style="width:auto">
+    <label class="btn" style="cursor:pointer">Impor dari Excel<input type="file" id="brkXlsxFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></label>
+    <span class="hint" style="margin:0">Impor mengisi jadwal untuk tanggal di atas, format kolom sama seperti file rekap break harian yang sudah ada (NAMA, CHANNEL, SHIFT, FORECAST Break 1/2).</span>`;
+  const names=AG_NAMES();
+  if(!names.length)return `<div class="holbar">${dateInp}</div><p class="hint">Belum ada nama di roster. Tambahkan dulu di Roster Agent.</p>`;
+  const jdata=((DB.jadwalBulanan||{})[ym]||{}),bdata=((DB.jadwalBreak||{})[ymd]||{});
+  const sorted=names.filter(n=>(jdata[n]||{})[ymd]!=='L').slice().sort((a,b)=>{
+    const sa=(jdata[a]||{})[ymd]||'',sb=(jdata[b]||{})[ymd]||'';
+    const d=brkShStart(sa)-brkShStart(sb);return d!==0?d:a.localeCompare(b);
+  });
+  if(!sorted.length)return `<div class="holbar" style="flex-wrap:wrap;gap:10px">${dateInp}</div><p class="hint">Semua agent Libur pada tanggal ini.</p>`;
+  const rows=sorted.map(n=>{
+    const sh=(jdata[n]||{})[ymd]||'',b=bdata[n]||{},ch=agSk(n).join(', ');
+    return `<tr><td style="padding:4px 6px;white-space:nowrap;font-weight:600;font-size:12px">${esc(n)}</td>
+      <td style="padding:4px 6px;white-space:nowrap;font-size:11px;color:var(--mut)">${esc(ch)}</td>
+      <td style="padding:4px 6px;text-align:center"><span style="display:inline-block;min-width:34px;padding:2px 6px;border-radius:5px;background:${sh?jColor(sh):'transparent'};color:${sh?'#fff':'var(--mut)'};font-weight:700;font-size:12px">${sh?esc(jLabel(sh)):'-'}</span></td>
+      <td style="padding:2px">${brkSel('brkB1',n,sh,b.b1||'')}</td>
+      <td style="padding:2px">${brkSel('brkB2',n,sh,b.b2||'')}</td></tr>`;
+  }).join('');
+  return `<div class="holbar" style="flex-wrap:wrap;gap:10px">${dateInp}</div>
+  <div style="overflow:auto;max-width:100%;border:1px solid var(--line);border-radius:10px">
+    <table style="border-collapse:collapse;font-size:11px;white-space:nowrap">
+      <tr><th style="text-align:left;padding:4px 6px;font-size:12px">Nama</th><th style="text-align:left;padding:4px 6px;font-size:12px">Channel</th><th style="padding:4px 6px;font-size:12px">Shift</th><th style="padding:4px 6px;font-size:12px">Break 1</th><th style="padding:4px 6px;font-size:12px">Break 2</th></tr>
+      ${rows}
+    </table>
+  </div>
+  <div class="tools" style="margin-top:10px"><button class="btn pri" data-a="brksave">Simpan break ${esc(ymd)}</button><button class="btn" data-a="brkcopyprev">Salin dari hari sebelumnya</button><button class="btn" data-a="brkprint">Cetak</button></div>
+  ${brkOverlapHTML(sorted,jdata,bdata,ymd)}`;
+}
 function agKeep(n){requestAnimationFrame(()=>{const e=n&&[...document.querySelectorAll('#agL [data-n]')].find(x=>x.dataset.n===n);if(e)e.scrollIntoView({block:'center'});const i=document.getElementById('aeN');if(i)try{i.focus({preventScroll:true})}catch(x){}})}
 function agUI(){
   const L=AG_NAMES(),nk=DB.agNick||{};
@@ -10144,6 +10382,11 @@ document.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='ntCard')r
   sel.hidden=false;sel.innerHTML='<option value="">Semua kondisi (buka kartu saja)</option>'+arr.map(x=>`<option value="${esc(x.id)}">${esc(x.n)}</option>`).join('')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const _pp=$('#pop');if(_pp&&!_pp.hidden){_pp.hidden=true;const b=document.getElementById('btnContact');b&&b.focus()}}});
 document.addEventListener('click',e=>{
+  const anch=e.target.closest&&e.target.closest('.tabs3 a[href^="#bx"]');
+  if(anch){e.preventDefault();const el=document.querySelector(anch.getAttribute('href'));
+    if(el){const top=el.getBoundingClientRect().top+window.scrollY-96;window.scrollTo({top:Math.max(0,top),behavior:'smooth'})}
+    return;
+  }
   const t=e.target.closest('[data-a]');
   if(!e.target.closest('#pop')&&!e.target.closest('[data-a=contact]')){const _pp=$('#pop');if(_pp)_pp.hidden=true}
   if(!t){if(!e.target.closest('.search'))$('#results').hidden=true;return}
@@ -10165,6 +10408,11 @@ document.addEventListener('change',e=>{
   if(t.id==='ptIn'){ptAdd([...t.files]);t.value='';return}
   if(t.matches('[data-pt=name]')){PT().name=t.value;return}
   if(t.matches('[data-pt=small]')){PT().small=t.checked;return}
+  if(t.id==='brkXlsxFile'){
+    const file=t.files[0];if(!file)return;
+    brkImportXlsx(file).finally(()=>{t.value=''});
+    return;
+  }
   if(t.id==='holFile'){
     const file=t.files[0];if(!file)return;
     file.text().then(x=>{try{
