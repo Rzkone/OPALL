@@ -10163,9 +10163,9 @@ function holUI(){
   <div class="hollist">${shown.length?shown.map(h=>S.holEdit===h.d?`<div class="holrow ed"><input type="date" lang="id-ID" id="hdEd" value="${esc(h.d)}"><input id="hnEd" value="${esc(h.n)}" maxlength="80"><div class="acts"><button class="btn pri" data-a="holupd" data-d="${esc(h.d)}">Simpan</button><button class="btn" data-a="holcancel">Batal</button></div></div>`:`<div class="holrow"><div class="hd">${esc(holFmt(h.d))}</div><div class="hn">${esc(h.n)}</div><div class="acts"><button class="btn" data-a="holedit" data-d="${esc(h.d)}">Edit</button><button class="btn bad" data-a="holdel" data-d="${esc(h.d)}">Hapus</button></div></div>`).join(''):'<p class="hint" style="padding:12px">Belum ada tanggal pada tahun ini.</p>'}</div>`;
 }
 function holCommit(list,act,msg){list.sort((a,b)=>String(a.d).localeCompare(String(b.d)));DB.holidays=list;DB.holAt=Date.now();knHolReset();logAct(act,msg);save();renderMain();toast(msg)}
-const ctShiftOpts=sel=>`<option value="">Tanpa shift (selalu tampil)</option>`+Object.keys(SHIFTS).filter(k=>k!=='L').map(k=>`<option value="${k}"${sel===k?' selected':''}>${k} (${SHIFTS[k][0].replace(':','.')}–${SHIFTS[k][1].replace(':','.')})</option>`).join('');
+const ctShiftOpts=sel=>`<option value="">Tanpa shift (selalu tampil)</option>`+Object.keys(SHIFTS).filter(k=>k!=='L'&&k!=='H'&&k!=='Q').map(k=>`<option value="${k}"${sel===k?' selected':''}>${k} (${SHIFTS[k][0].replace(':','.')}–${SHIFTS[k][1].replace(':','.')})</option>`).join('');
 const ctKindOpts=sel=>KINDS.map(([v,n])=>`<option value="${v}"${sel===v?' selected':''}>${n}</option>`).join('');
-const shOpts=sel=>`<option value="">Libur</option>`+Object.keys(SHIFTS).filter(k=>k!=='L').map(k=>`<option value="${k}"${sel===k?' selected':''}>${k} (${SHIFTS[k][0].replace(':','.')}–${SHIFTS[k][1].replace(':','.')})</option>`).join('');
+const shOpts=sel=>`<option value="">Libur</option>`+Object.keys(SHIFTS).filter(k=>k!=='L'&&k!=='H'&&k!=='Q').map(k=>`<option value="${k}"${sel===k?' selected':''}>${k} (${SHIFTS[k][0].replace(':','.')}–${SHIFTS[k][1].replace(':','.')})</option>`).join('');
 function schedUI(){
   const n=wibNow(),all=contacts().filter(c=>!c.always&&!c.h24);
   const dl=new Date(Date.now()+7*36e5).toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
@@ -10174,7 +10174,7 @@ function schedUI(){
   return `<div class="holbar"><b>Jadwal hari ini: ${esc(dl)}</b></div><p class="hint" style="margin:0 0 8px">Pilih shift tiap orang. Yang dibiarkan Libur tidak tampil di header. Besok semua otomatis Libur sampai jadwal diisi lagi.</p>${grp||'<p class="hint">Belum ada nama di roster.</p>'}<div class="acts" style="margin:10px 0 4px"><button class="btn" data-a="schlast">Isi dari jadwal terakhir</button><button class="btn pri" data-a="schsave">Simpan jadwal hari ini</button></div>`;
 }
 /* ---- Jadwal bulanan dari foto: opsi 1 (isi/koreksi manual) + opsi 2 (baca otomatis OCR, beta) ---- */
-const J_CODES=Object.keys(SHIFTS).filter(k=>!'JKLMN'.includes(k));
+const J_CODES=Object.keys(SHIFTS).filter(k=>!'JKLMN'.includes(k)&&k!=='H'&&k!=='Q');
 const J_EXTRA=['CUTI','CTSK','TR1','RESIGN'];
 const jOpts=sel=>`<option value="">Libur</option>`+J_CODES.map(k=>`<option value="${k}"${sel===k?' selected':''}>${k}</option>`).join('')+J_EXTRA.map(k=>`<option value="${k}"${sel===k?' selected':''}>${jLabel(k)}</option>`).join('');
 /* warna tetap per kode (hash dari alfabet penuh X,A–Q), tidak geser walau J_CODES berubah */
@@ -10233,8 +10233,10 @@ function jadwalUI(){
   if(!svc)return `<div class="holbar">${svcDd}</div><p class="hint">Pilih layanan dulu untuk menampilkan nama agent pada layanan tersebut (layanan diatur di Roster Agent).</p>`;
   const names=allNames.filter(n=>agSk(n).includes(svc));
   if(!names.length)return `<div class="holbar">${svcDd}</div><p class="hint">Belum ada agent dengan layanan ${esc(svc)}. Atur skill agent di Roster Agent.</p>`;
-  const head=`<th style="text-align:left;padding:4px 6px;position:sticky;left:0;background:var(--panel);font-size:12px">Nama</th>`+Array.from({length:nd},(_,i)=>`<th style="padding:0;font-weight:500;font-size:11px">${i+1}</th>`).join('');
-  const rows=names.map(n=>`<tr><td style="padding:4px 6px;white-space:nowrap;position:sticky;left:0;background:var(--panel);font-weight:600;font-size:12px">${esc(n)}</td>`+Array.from({length:nd},(_,i)=>{
+  const ord=(DB.jadwalOrder||{})[svc];
+  if(ord){const idx=new Map(ord.map((n,i)=>[n,i]));names.sort((a,b)=>(idx.has(a)?idx.get(a):999)-(idx.has(b)?idx.get(b):999))}
+  const head=`<th style="padding:0"></th><th style="text-align:left;padding:4px 6px;position:sticky;left:20px;background:var(--panel);font-size:12px">Nama</th>`+Array.from({length:nd},(_,i)=>`<th style="padding:0;font-weight:500;font-size:11px">${i+1}</th>`).join('');
+  const rows=names.map(n=>`<tr draggable="true" data-n="${esc(n)}"><td style="padding:4px 2px;cursor:grab;color:var(--mut);position:sticky;left:0;background:var(--panel)" title="Tahan &amp; geser untuk ubah urutan">&#8942;&#8942;</td><td style="padding:4px 6px;white-space:nowrap;position:sticky;left:20px;background:var(--panel);font-weight:600;font-size:12px">${esc(n)}</td>`+Array.from({length:nd},(_,i)=>{
     const d=`${ym}-${String(i+1).padStart(2,'0')}`,v=(data[n]||{})[d]||'';
     const ocr=S.jadwalOcrTouched&&S.jadwalOcrTouched.has(n+'|'+d);
     return `<td style="padding:0"><select class="jCell" data-n="${esc(n)}" data-d="${d}" style="width:56px;padding:5px 2px;font-size:14px;background:${jColor(v)};color:#fff${ocr?';outline:2px dashed #fff500':''}" title="${ocr?'Dari OCR, belum diperiksa':''}">${jOpts(v)}</select></td>`;
@@ -10247,7 +10249,8 @@ function jadwalUI(){
   </div>
   ${img?`<div style="margin:8px 0"><img src="${img}" alt="Foto jadwal" style="max-width:100%;max-height:420px;border:1px solid var(--line);border-radius:10px;display:block"></div><p class="hint" id="jOcrMsg">Hasil baca otomatis bisa salah di beberapa sel — selalu periksa sebelum menyimpan.</p>`:'<p class="hint">Unggah foto jadwal sebagai acuan (opsional), lalu isi atau koreksi sel di bawah secara manual. Kode: '+J_CODES.concat(J_EXTRA).join(', ')+'.</p>'}
   ${jLegend()}
-  <div style="overflow:auto;max-width:100%;border:1px solid var(--line);border-radius:10px"><table style="border-collapse:collapse;font-size:11px;white-space:nowrap"><tr>${head}</tr>${rows}</table></div>
+  <div style="overflow:auto;max-width:100%;border:1px solid var(--line);border-radius:10px"><table id="jadwalTbl" style="border-collapse:collapse;font-size:11px;white-space:nowrap"><tr>${head}</tr>${rows}</table></div>
+  <p class="hint" style="margin:2px 0 14px">Geser ikon &#8942;&#8942; di kiri nama untuk ubah urutan baris (mis. perempuan di atas, laki-laki di bawah).</p>
   <p class="hint" style="margin:14px 0 4px">Rekap jumlah agent per kode, per tanggal:</p>
   <div style="overflow:auto;max-width:100%;border:1px solid var(--line);border-radius:10px">
     <table style="border-collapse:collapse;font-size:11px;white-space:nowrap">
@@ -10381,6 +10384,17 @@ document.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='ntCard')r
   if(!arr.length){sel.hidden=true;sel.innerHTML='';return}
   sel.hidden=false;sel.innerHTML='<option value="">Semua kondisi (buka kartu saja)</option>'+arr.map(x=>`<option value="${esc(x.id)}">${esc(x.n)}</option>`).join('')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const _pp=$('#pop');if(_pp&&!_pp.hidden){_pp.hidden=true;const b=document.getElementById('btnContact');b&&b.focus()}}});
+let jDragSrc=null;
+document.addEventListener('dragstart',e=>{const tr=e.target.closest&&e.target.closest('#jadwalTbl tr[data-n]');if(tr){jDragSrc=tr;e.dataTransfer.effectAllowed='move'}});
+document.addEventListener('dragover',e=>{const tr=e.target.closest&&e.target.closest('#jadwalTbl tr[data-n]');if(tr&&jDragSrc&&tr!==jDragSrc){e.preventDefault();const r=tr.getBoundingClientRect();tr.parentNode.insertBefore(jDragSrc,(e.clientY-r.top)<r.height/2?tr:tr.nextSibling)}});
+document.addEventListener('drop',e=>{if(jDragSrc)e.preventDefault()});
+document.addEventListener('dragend',e=>{
+  if(!jDragSrc)return;
+  const tbl=jDragSrc.closest('#jadwalTbl');
+  if(tbl){const order=[...tbl.querySelectorAll('tr[data-n]')].map(tr=>tr.dataset.n);
+    DB.jadwalOrder=DB.jadwalOrder||{};DB.jadwalOrder[S.jadwalSvc||'']=order;save()}
+  jDragSrc=null;
+});
 document.addEventListener('click',e=>{
   const anch=e.target.closest&&e.target.closest('.tabs3 a[href^="#bx"]');
   if(anch){e.preventDefault();const el=document.querySelector(anch.getAttribute('href'));
