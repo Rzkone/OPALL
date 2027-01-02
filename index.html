@@ -3841,7 +3841,7 @@ const JADWAL_SEED_202701={"LUSYANDI ISNANDA":{"2027-01-01":"L","2027-01-02":"X",
 /* jadwal bulanan Inbound Jan 2027, sumber foto jadwal tim (minus Fairuzista, resign); diisi sekali, edit admin sesudahnya tidak ditimpa */
 try{if(!DB.jadwalSeedMig){DB.jadwalBulanan=DB.jadwalBulanan||{};const m=DB.jadwalBulanan['2027-01']=DB.jadwalBulanan['2027-01']||{};Object.keys(JADWAL_SEED_202701).forEach(n=>{if(!m[n])m[n]=JADWAL_SEED_202701[n]});DB.jadwalSeedMig=1;localStorage.setItem(CONFIG.KEY,JSON.stringify(DB))}}catch(e){}
 /* tag skill Inbound ke 11 agent yang ada di jadwal bulanan Inbound, sekali saja, tidak menimpa skill lain yang admin sudah set */
-try{if(!DB.agSvcInboundMig){DB.agSvc=DB.agSvc||{};Object.keys(JADWAL_SEED_202701).forEach(n=>{const cur=Array.isArray(DB.agSvc[n])?DB.agSvc[n]:[];if(!cur.includes('Inbound'))DB.agSvc[n]=[...cur,'Inbound']});DB.agSvcInboundMig=1;localStorage.setItem(CONFIG.KEY,JSON.stringify(DB))}}catch(e){}
+try{DB.agSvc=DB.agSvc||{};let chg=false;Object.keys(JADWAL_SEED_202701).forEach(n=>{const cur=Array.isArray(DB.agSvc[n])?DB.agSvc[n]:[];if(!cur.includes('Inbound')){DB.agSvc[n]=[...cur,'Inbound'];chg=true}});if(chg){DB.agSvcInboundMig=1;localStorage.setItem(CONFIG.KEY,JSON.stringify(DB))}}catch(e){} // dicek tiap load (idempoten), bukan cuma sekali: biar agent yang kelewat (nama ditambah ke seed belakangan) ikut ke-tag
 const JADWAL_SEED_EMAIL_202701={"ALISA SALSABILA":{"2027-01-01":"X","2027-01-02":"X","2027-01-03":"L","2027-01-04":"X","2027-01-05":"X","2027-01-06":"L","2027-01-07":"X","2027-01-08":"X","2027-01-09":"X","2027-01-10":"L","2027-01-11":"X","2027-01-12":"X","2027-01-13":"X","2027-01-14":"F","2027-01-15":"L","2027-01-16":"X","2027-01-17":"X","2027-01-18":"X","2027-01-19":"X","2027-01-20":"X","2027-01-21":"L","2027-01-22":"L","2027-01-23":"X","2027-01-24":"X","2027-01-25":"L","2027-01-26":"X","2027-01-27":"F","2027-01-28":"F","2027-01-29":"F","2027-01-30":"L","2027-01-31":"L"},"ELISMA":{"2027-01-01":"CUTI","2027-01-02":"L","2027-01-03":"X","2027-01-04":"F","2027-01-05":"L","2027-01-06":"X","2027-01-07":"F","2027-01-08":"F","2027-01-09":"L","2027-01-10":"X","2027-01-11":"F","2027-01-12":"L","2027-01-13":"L","2027-01-14":"X","2027-01-15":"X","2027-01-16":"X","2027-01-17":"L","2027-01-18":"X","2027-01-19":"X","2027-01-20":"X","2027-01-21":"X","2027-01-22":"X","2027-01-23":"L","2027-01-24":"L","2027-01-25":"X","2027-01-26":"X","2027-01-27":"X","2027-01-28":"L","2027-01-29":"X","2027-01-30":"X","2027-01-31":"X"},"ILHAM ATEMY":{"2027-01-01":"F","2027-01-02":"O","2027-01-03":"O","2027-01-04":"L","2027-01-05":"F","2027-01-06":"F","2027-01-07":"CUTI","2027-01-08":"L","2027-01-09":"L","2027-01-10":"X","2027-01-11":"X","2027-01-12":"X","2027-01-13":"L","2027-01-14":"X","2027-01-15":"O","2027-01-16":"O","2027-01-17":"O","2027-01-18":"L","2027-01-19":"F","2027-01-20":"F","2027-01-21":"L","2027-01-22":"F","2027-01-23":"F","2027-01-24":"O","2027-01-25":"L","2027-01-26":"L","2027-01-27":"X","2027-01-28":"X","2027-01-29":"O","2027-01-30":"O","2027-01-31":"L"},"NURIL AKBAR":{"2027-01-01":"O","2027-01-02":"L","2027-01-03":"L","2027-01-04":"X","2027-01-05":"X","2027-01-06":"L","2027-01-07":"X","2027-01-08":"O","2027-01-09":"O","2027-01-10":"O","2027-01-11":"L","2027-01-12":"F","2027-01-13":"F","2027-01-14":"L","2027-01-15":"F","2027-01-16":"F","2027-01-17":"F","2027-01-18":"F","2027-01-19":"L","2027-01-20":"F","2027-01-21":"F","2027-01-22":"O","2027-01-23":"O","2027-01-24":"L","2027-01-25":"F","2027-01-26":"F","2027-01-27":"F","2027-01-28":"L","2027-01-29":"L","2027-01-30":"X","2027-01-31":"O"}};
 /* jadwal Email Jan 2027, dari foto; diisi sekali, edit admin sesudahnya gak ditimpa */
 try{if(!DB.jadwalSeedEmailMig){DB.jadwalBulanan=DB.jadwalBulanan||{};const m=DB.jadwalBulanan['2027-01']=DB.jadwalBulanan['2027-01']||{};Object.keys(JADWAL_SEED_EMAIL_202701).forEach(n=>{m[n]=JADWAL_SEED_EMAIL_202701[n]});DB.jadwalSeedEmailMig=1;localStorage.setItem(CONFIG.KEY,JSON.stringify(DB))}}catch(e){}
@@ -3858,7 +3858,7 @@ try{if(!DB.jadwalSeedTeams2Mig){DB.jadwalBulanan=DB.jadwalBulanan||{};const m=DB
 DB.jadwalSeedTeams2Mig=1;localStorage.setItem(CONFIG.KEY,JSON.stringify(DB))}}catch(e){}
 try{if(!DB.rafiNameFixMig){const m=(DB.jadwalBulanan||{})['2027-01'];if(m&&m['RAFI YUDHA FADHILAH']&&!m['RAFI YUDHA FADHILA']){m['RAFI YUDHA FADHILA']=m['RAFI YUDHA FADHILAH'];delete m['RAFI YUDHA FADHILAH']}DB.rafiNameFixMig=1;localStorage.setItem(CONFIG.KEY,JSON.stringify(DB))}}catch(e){}
 /* tag skill per servis buat 7 tim dari foto jadwal Januari (Telecollection, Email, Outbound, Advanced Solver, Back Office, Ichat, DM Instagram), sekali saja, gak nimpa skill lain yang sudah diset admin */
-try{if(!DB.agSvcTeamMig){DB.agSvc=DB.agSvc||{};const SVC_MAP={
+try{DB.agSvc=DB.agSvc||{};const SVC_MAP={
   'Telecollection':['DINA HERUNISAH','PUTRI EKAWATI','DESTYRA AJENG PUSPITANINGRUM','DINDA RIKA SUSIANTI','HABIBAH','RIZQI NURUL FADILAH','TIARA SAVIRA','UUN HERTIANI'],
   'Email':['ALISA SALSABILA','ELISMA','ILHAM ATEMY','NURIL AKBAR'],
   'Outbound':['ANGGI DEVI TAMARA','DESI INDRA WATI','DESTI RAHMAYANTI','JUMATUN MARYAM','NADA BERLIANA NOVITASARI','WINDY DWY HESTUTI','NUR IHZAN','RIZMA NURUL MAULIDINA'],
@@ -3866,7 +3866,7 @@ try{if(!DB.agSvcTeamMig){DB.agSvc=DB.agSvc||{};const SVC_MAP={
   'Back Office':['INDA SARTIKA','RINDI AIRULLIA','PIKI PARHATI','RIZKA APRILIA','HERIK PERNANDO','AZIS SETIAWAN','RAIHAN SAPUTRA','WAHYU AMRULLAH'],
   'Ichat':['ANISAH SYAMSUL RIFQAH','AULIA SALSABILLA','DINDA APRILYANA AHMAD','LILIS NOVITASARI FERDIANA','ABDUL AZIZ MAULANA','ANTO JULIANTO','CHAIRIL IMAM ZAILANI','HENRY','ISMAIL ANDRIANSYAH LESMANA','ERIKSON SAHALA PARDAMEAN','YOSUA ALEXANDER','ISTANTO','MUHAMAD RIZALDY MAULIDDIN','RAFI YUDHA FADHILA','SIGIT FARDIANSYAH'],
   'DM Instagram':['FEELLAH AWLIYA ATTAQIYAH','INDRI APRIYANA','NIA RAHMAWATI','ARI SAPUTRA','BERLIAN JAENURI ZAANWAR','GANANG PRATAMA PUTRA']
-};Object.keys(SVC_MAP).forEach(svc=>{SVC_MAP[svc].forEach(n=>{const cur=Array.isArray(DB.agSvc[n])?DB.agSvc[n]:[];if(!cur.includes(svc))DB.agSvc[n]=[...cur,svc]})});DB.agSvcTeamMig=1;localStorage.setItem(CONFIG.KEY,JSON.stringify(DB))}}catch(e){}
+};let chg2=false;Object.keys(SVC_MAP).forEach(svc=>{SVC_MAP[svc].forEach(n=>{const cur=Array.isArray(DB.agSvc[n])?DB.agSvc[n]:[];if(!cur.includes(svc)){DB.agSvc[n]=[...cur,svc];chg2=true}})});if(chg2){DB.agSvcTeamMig=1;localStorage.setItem(CONFIG.KEY,JSON.stringify(DB))}}catch(e){} // dicek tiap load (idempoten), sama kayak fix agSvcInboundMig
 if(DB.crev!==85){DB.crev=85} // shortcut: was `delete DB.contacts`, wiped saved TL roster on every reload once crev bumped
 DB.cards=DB.cards||{};DB.drafts=[];DB.log=(DB.log||[]).filter(l=>Date.now()-(l.t||0)<90*864e5);DB.unmatched=DB.unmatched||{};DB.trUnk=DB.trUnk||{};
 let BASE={cards:SEED_CARDS,contacts:SEED_CONTACTS};
@@ -9945,19 +9945,29 @@ const H={
     const head=`<th class="nm">Nama</th>`+Array.from({length:nd},(_,i)=>`<th>${i+1}</th>`).join('');
     const w=window.open('','_blank');if(!w){toast('Popup diblokir, izinkan popup untuk mencetak');return}
     w.document.write(`<!DOCTYPE html><html><head><title>Jadwal ${esc(svc)} ${ym}</title><style>
-      *{-webkit-print-color-adjust:exact;print-color-adjust:exact;color-adjust:exact}
-      body{font-family:system-ui,sans-serif;padding:16px;color:#111}
-      h1{font-size:16px;margin:0 0 12px}
-      table{border-collapse:collapse;width:100%;font-size:10px;table-layout:fixed}
-      th,td{border:1px solid #999;padding:3px 2px;text-align:center;color:#fff;font-weight:600;overflow:hidden}
-      th{background:#333;color:#fff}
-      td.nm,th.nm{text-align:left;color:#111;background:#fff;font-weight:700;white-space:nowrap;width:140px}
-      @media print{body{padding:0}@page{size:landscape;margin:10mm}}
-      .lgd{display:flex;flex-wrap:wrap;gap:6px 12px;margin:0 0 10px;font-size:10px}
-      .lgd i{width:11px;height:11px;border-radius:3px;display:inline-block;margin-right:3px;vertical-align:middle}
-    </style></head><body><h1>Jadwal Bulanan Agent — ${esc(svc)} — ${esc(wkMonthLabel(ym))}</h1>
+      *{-webkit-print-color-adjust:exact;print-color-adjust:exact;color-adjust:exact;box-sizing:border-box}
+      body{font-family:'Segoe UI',system-ui,sans-serif;padding:26px;color:#1c2333;margin:0}
+      .hd{display:flex;align-items:flex-end;justify-content:space-between;border-bottom:2px solid #1c2333;padding-bottom:10px;margin:0 0 14px}
+      .hd h1{font-size:18px;margin:0;font-weight:700;letter-spacing:.2px}
+      .hd small{display:block;margin-top:3px;font-size:11px;color:#667;font-weight:500}
+      .hd .ts{font-size:10px;color:#889;text-align:right;white-space:nowrap}
+      table{border-collapse:separate;border-spacing:0;width:100%;font-size:10px;table-layout:fixed;border:1px solid #cfd4dd;border-radius:6px;overflow:hidden}
+      th,td{padding:5px 3px;text-align:center;overflow:hidden}
+      th{background:#1c2333;color:#fff;font-weight:600;font-size:9px;border-right:1px solid rgba(255,255,255,.12)}
+      th:last-child{border-right:0}
+      td{color:#fff;font-weight:600;border-right:1px solid rgba(255,255,255,.18);border-bottom:1px solid #e3e6ec}
+      tr:last-child td{border-bottom:0}
+      td.nm,th.nm{text-align:left;color:#1c2333;background:#f4f5f8;font-weight:700;white-space:nowrap;width:150px;border-right:1px solid #cfd4dd}
+      tr:nth-child(even) td.nm{background:#eceef3}
+      @media print{body{padding:10mm}@page{size:landscape;margin:8mm}}
+      .lgd{display:flex;flex-wrap:wrap;gap:5px 14px;margin:0 0 14px;font-size:9.5px;color:#445;padding:8px 10px;background:#f7f8fa;border:1px solid #e3e6ec;border-radius:6px}
+      .lgd i{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:4px;vertical-align:middle}
+      .ft{margin-top:14px;font-size:9px;color:#99a;text-align:right}
+    </style></head><body>
+    <div class="hd"><div><h1>Jadwal Bulanan Agent</h1><small>Layanan ${esc(svc)} &middot; ${esc(wkMonthLabel(ym))}</small></div><div class="ts">OPAL &middot; ${esc(new Date().toLocaleString('id-ID'))}</div></div>
     <div class="lgd">${J_CODES.concat(J_EXTRA).map(k=>`<span><i style="background:${jColor(k)}"></i>${jLabel(k)}</span>`).join('')}</div>
     <table><tr>${head}</tr>${rows}</table>
+    <div class="ft">Dicetak otomatis oleh OPAL &middot; ${names.length} agent</div>
     <script>window.onload=()=>{window.print()}<\/script></body></html>`);
     w.document.close();
   },
