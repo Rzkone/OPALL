@@ -10264,10 +10264,8 @@ function brkSlots(sh){
 }
 function brkSel(cls,n,sh,val){
   const opts=brkSlots(sh);
-  const extra=val&&!opts.some(o=>o.v===val)?`<option value="${esc(val)}" selected>${esc(val)} (di luar grid 15 menit)</option>`:'';
   return `<select class="${cls}" data-n="${esc(n)}" style="font-size:12px;padding:4px 6px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;color:var(--tx)">
     <option value="">-</option>
-    ${extra}
     ${opts.map(o=>`<option value="${esc(o.v)}"${o.v===val?' selected':''}>${esc(o.v)} (${o.dur}m)</option>`).join('')}
   </select>`;
 }
