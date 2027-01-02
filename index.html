@@ -10302,7 +10302,9 @@ function brkUI(){
   const jdata=((DB.jadwalBulanan||{})[ym]||{}),bdata=((DB.jadwalBreak||{})[ymd]||{});
   const sorted=names.filter(n=>(jdata[n]||{})[ymd]!=='L').slice().sort((a,b)=>{
     const sa=(jdata[a]||{})[ymd]||'',sb=(jdata[b]||{})[ymd]||'';
-    const d=brkShStart(sa)-brkShStart(sb);return d!==0?d:a.localeCompare(b);
+    const d=brkShStart(sa)-brkShStart(sb);if(d!==0)return d;
+    const ca=agSk(a)[0]||'',cb=agSk(b)[0]||'';if(ca!==cb)return ca.localeCompare(cb);
+    return a.localeCompare(b);
   });
   if(!sorted.length)return `<div class="holbar" style="flex-wrap:wrap;gap:10px">${dateInp}</div><p class="hint">Semua agent Libur pada tanggal ini.</p>`;
   const rows=sorted.map(n=>{
