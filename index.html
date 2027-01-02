@@ -224,7 +224,7 @@ html.tabhid *,html.tabhid *::before,html.tabhid *::after{animation-play-state:pa
 .wkg i.wkblank{cursor:default;background:transparent}
 .wkg i b{display:block;font-size:13px;font-weight:600}
 .wkg i small{display:block;font-size:9px;opacity:.85}
-.wkg i.wk-libur{background:color-mix(in srgb,var(--tx) 40%,var(--panel))}
+.wkg i.wk-libur{background:color-mix(in srgb,var(--tx) 22%,var(--panel))}.wkg i.wk-libur b,.wkg i.wk-libur small{color:var(--tx)}
 .wkg i:nth-child(7n+1) b{color:color-mix(in srgb,var(--bad) 70%,var(--mut))}
 .wkg i.hol-nat::before{content:"";position:absolute;top:0;left:15%;right:15%;height:3px;border-radius:0 0 2px 2px;background:var(--bad)}
 .wkg i.hol-nat b{color:var(--bad)}
@@ -3875,8 +3875,7 @@ const S={tab:{},role:null,view:'home',caseId:null,ans:{},fields:{},checks:{},ope
 S.pl={c:{},d:'',t:[]};
 const DESK=()=>matchMedia('(min-width:901px)').matches;
 Object.keys(S.open).forEach(g=>S.open[g]=false); // menu samping tertutup di desktop maupun HP, hanya satu grup terbuka
-const IDLE_MS=4*3600*1000;
-try{const sr=sessionStorage.getItem('opal.role'),la=+sessionStorage.getItem('opal.act')||0;if(sr&&ROLES[sr]&&Date.now()-la<IDLE_MS&&(sr!=='agent'||sessionStorage.getItem('opal.agname')))S.role=sr;else{sessionStorage.removeItem('opal.role');sessionStorage.removeItem('opal.pin');sessionStorage.removeItem('opal.vs')}}catch(e){}
+try{const sr=sessionStorage.getItem('opal.role');if(sr&&ROLES[sr]&&(sr!=='agent'||sessionStorage.getItem('opal.agname')))S.role=sr;else{sessionStorage.removeItem('opal.role');sessionStorage.removeItem('opal.pin');sessionStorage.removeItem('opal.vs')}}catch(e){}
 const contacts=()=>(DB.contacts||BASE.contacts).filter(c=>!c.always); // nomor umum contoh sudah dihapus; kontak hanya dari roster
 /* ====================== SKRIP EMAIL ====================== */
 const EMS_G=['Berhenti berlangganan','Upgrade dan downgrade','Relokasi','Gangguan dan tiket','Tagihan dan isolir','Akun dan WiFi','Pendaftaran baru','Lainnya','Produk dan informasi','MyICON+ dan aplikasi','Mitra','Sapaan','Verifikasi data','Probing gangguan','Restart sistem (ACS)','Informasi tiket','Gangguan massal','Penenang keluhan','Kata sandi Wi-Fi','ICONPLAY','Tagihan relokasi','Program promosi','Reminder','Closing','Pembayaran dan isolir','Pendaftaran dan pemasangan','Relokasi dan perubahan paket','Pengajuan berhenti','Informasi lain','Catatan call inbound','Deskripsi tiket tambahan'];
@@ -9373,12 +9372,15 @@ window.addEventListener('beforeprint',printPrep);window.addEventListener('afterp
   setTimeout(check,15000);
   setInterval(()=>{if(document.getElementById('newver')&&!busy()&&Date.now()-last>30000)location.reload()},15000);
 })();
-/* ===== Keluar otomatis bila tidak dipakai > 2 jam (agar akses tercatat ulang lewat PIN) ===== */
-(function(){let t0=0;const mark=()=>{const n=Date.now();if(n-t0<5000)return;t0=n;if(S.role){try{sessionStorage.setItem('opal.act',String(n))}catch(e){}}};
-  ['pointerdown','keydown','scroll','touchstart','mousemove'].forEach(ev=>document.addEventListener(ev,mark,{passive:true,capture:true}));
-  const chk=()=>{if(!S.role)return;let la=0;try{la=+sessionStorage.getItem('opal.act')||0}catch(e){}if(!la){mark();return}
-    if(Date.now()-la>IDLE_MS){H.logout();toast('Sesi berakhir karena tidak dipakai lebih dari 4 jam. Mohon masuk kembali.')}};
-  setInterval(chk,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});window.addEventListener('focus',chk)})();
+/* ===== Keluar otomatis saat shift Agent berakhir (gantikan idle-timeout lama) ===== */
+(function(){
+  const chk=()=>{if(S.role!=='agent')return;const n=wkName();if(!n)return;
+    const now=wibNow(),code=((DB.jadwalBulanan||{})[now.date.slice(0,7)]||{})[n]?.[now.date];
+    const sh=code&&SHIFTS[code];if(!sh)return;
+    const toMin=hm=>{const[h,m]=hm.split(':').map(Number);return h*60+m};
+    let end=toMin(sh[1]);if(end<=toMin(sh[0]))end+=1440; // shift lewat tengah malam
+    if(now.min>=end){H.logout();toast('Sesi berakhir karena shift Anda sudah selesai. Mohon masuk kembali.')}};
+  setInterval(chk,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});window.addEventListener('focus',chk)})();
 /* ===== Keluar otomatis 9 jam setelah masuk (peringatan 5 menit sebelumnya) ===== */
 (function(){const LIM=9*3600*1000,WARN=5*60*1000;let bx=null;
   const g=()=>{let t=0;try{t=+sessionStorage.getItem('opal.t0')||0}catch(e){}return t};
@@ -10162,7 +10164,7 @@ function roleMenu(open){
   if(!S.role)return;const sel=$('#roleSel'),r=sel.getBoundingClientRect();
   m=document.createElement('div');m.id='roleMenu';m.setAttribute('role','menu');
   m.style.top=(r.bottom+6)+'px';m.style.right=Math.max(8,innerWidth-r.right)+'px';m.style.minWidth=Math.max(r.width,170)+'px';
-  if(!document.getElementById('roleMenuCss')){const st=document.createElement('style');st.id='roleMenuCss';st.textContent='#roleMenu{display:flex;align-items:flex-start;gap:8px;background:transparent;border:0;box-shadow:none;padding:0}#roleMenu .rmcol{max-height:calc(100vh - 90px);overflow-y:auto;overscroll-behavior:contain;min-width:150px;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 32px rgba(0,0,0,.35);padding:6px}@media(max-height:820px){#roleMenu a,#roleMenu button{padding-top:5px!important;padding-bottom:5px!important}#roleMenu .rmh{padding-top:4px}}#roleMenu a{display:block;padding:10px 14px;border-radius:11px;color:inherit;text-decoration:none;font:inherit}#roleMenu a:hover,#roleMenu a:focus-visible{background:color-mix(in srgb,var(--acc) 14%,transparent);outline:0}#roleMenu .rmh{font-size:11px;letter-spacing:.06em;text-transform:uppercase;opacity:.6;padding:8px 14px 4px}#roleMenu .rms{height:1px;background:var(--line);margin:6px 4px}@media(max-width:480px){#roleMenu{flex-direction:column}}#roleMenu .rmdot{position:relative}#roleMenu .rmdot::after{content:\'\';position:absolute;top:8px;right:10px;width:8px;height:8px;border-radius:50%;background:#d9534f}';document.head.appendChild(st)}
+  if(!document.getElementById('roleMenuCss')){const st=document.createElement('style');st.id='roleMenuCss';st.textContent='#roleMenu{display:flex;align-items:flex-start;gap:8px;background:transparent;border:0;box-shadow:none;padding:0}#roleMenu .rmcol{max-height:calc(100vh - 90px);overflow-y:auto;overscroll-behavior:contain;min-width:150px;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 32px rgba(0,0,0,.35);padding:6px}@media(max-height:820px){#roleMenu a,#roleMenu button{padding-top:5px!important;padding-bottom:5px!important}#roleMenu .rmh{padding-top:4px}}#roleMenu a{display:block;padding:10px 14px;border-radius:11px;color:inherit;text-decoration:none;font:inherit}#roleMenu a:hover,#roleMenu a:focus-visible{background:color-mix(in srgb,var(--acc) 14%,transparent);outline:0}#roleMenu button{display:block;width:100%;text-align:left;padding:10px 14px;border:0;border-radius:11px;color:inherit;font:inherit;background:transparent;cursor:pointer}#roleMenu button:hover,#roleMenu button:focus-visible{background:color-mix(in srgb,var(--acc) 14%,transparent);outline:0}#roleMenu .rmh{font-size:11px;letter-spacing:.06em;text-transform:uppercase;opacity:.6;padding:8px 14px 4px}#roleMenu .rms{height:1px;background:var(--line);margin:6px 4px}@media(max-width:480px){#roleMenu{flex-direction:column}}#roleMenu .rmdot{position:relative}#roleMenu .rmdot::after{content:\'\';position:absolute;top:8px;right:10px;width:8px;height:8px;border-radius:50%;background:#d9534f}';document.head.appendChild(st)}
   m.innerHTML='<div class="rmcol"><div class="rmh">Aplikasi kerja</div>'+APPS.map(a=>'<a role="menuitem" href="'+a[1]+'" target="_blank" rel="noopener noreferrer" data-rl="1">'+a[0]+'</a>').join('')+((S.role==='agent'||S.role==='admin')&&FRMS.icrm?'<button type="button" role="menuitem" data-a="frm" data-v="icrm">Kendala iCRM+</button>':'')+'</div><div class="rmcol"><div class="rmh">Pengaturan</div>'+((S.role==='agent'||S.role==='admin')?'<button type="button" role="menuitem" data-rm="nick">Ganti nama</button>':'')+((S.role==='agent'||S.role==='admin')?'<button type="button" role="menuitem" class="'+(pinOK()?'':'rmdot')+'" data-rm="pw">Ganti PIN</button>':'')+'<button type="button" role="menuitem" data-rm="acc">Ganti tema</button><button type="button" role="menuitem" data-rm="out">Keluar</button></div>';
   m.addEventListener('click',e=>{if(e.target.closest('[data-rl]'))setTimeout(()=>m.remove(),0)});
   document.body.appendChild(m);const f=m.querySelector('button');if(f)f.focus({preventScroll:true});
