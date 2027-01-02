@@ -388,7 +388,7 @@ h1{font:500 28px/1.2 var(--serif);letter-spacing:-.01em}
 .tpane{display:none}.tpane.on{display:block}
 @media(max-width:640px){.tabs3 button{font-size:13px;padding:10px 4px}.tabs3 button small{display:none}}
 
-.btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--panel2);border-radius:var(--r-sm);padding:8px 14px;font-weight:600;font-size:13px;transition:border-color .15s,background .15s,transform .12s}
+.btn{display:inline-flex;align-items:center;gap:7px;border:1.5px solid color-mix(in srgb,var(--acc) 45%,var(--line));background:var(--panel2);border-radius:var(--r-sm);padding:8px 14px;font-weight:600;font-size:13px;transition:border-color .15s,background .15s,transform .12s}
 .btn:hover{border-color:var(--acc)}
 .btn:active{transform:scale(.97)}
 .btn.pri{background:var(--accfill);color:var(--accfilltx);border-color:var(--accfill)}
@@ -407,7 +407,7 @@ h1{font:500 28px/1.2 var(--serif);letter-spacing:-.01em}
 .q>b{display:block;font-size:13px;font-weight:600;margin-bottom:8px}
 .pills{display:flex;gap:8px;flex-wrap:wrap}
 .pills.col{flex-direction:column;align-items:stretch}.pills.col .pill{text-align:left}
-.pill{border:1px solid var(--line);background:var(--panel);border-radius:11px;padding:9px 15px;font-weight:500;font-size:14px;transition:border-color .15s,background .15s,transform .12s}
+.pill{border:1.5px solid color-mix(in srgb,var(--acc) 45%,var(--line));background:var(--panel);border-radius:11px;padding:9px 15px;font-weight:500;font-size:14px;transition:border-color .15s,background .15s,transform .12s}
 @page{size:A4;margin:12mm 11mm}
 @media print{.rtw{display:none!important}
 :root[data-theme=dark]:not(.pdark),:root[data-theme=light]:not(.pdark){--tbl-hd:#dcece5;--tbl-hdtx:#10382b;--tbl-hdln:#1f6a53;--tbl-bd:#ddd5be;--tbl-zb:rgba(31,106,83,.05);--tbl-hv:rgba(31,106,83,.12);--bg:#f9f6ee;--panel:#fffdf9;--panel2:#fbf8f1;--line:#ebe5d4;--tx:#2a2417;--mut:#7b6e57;--acc:#1f6a53;--accfill:#1f6a53;--accfilltx:#fff;--accbg:rgba(31,106,83,.09);--warn:#9a6218;--bad:#b0392f;--ct-mix:#000;--ct-pct:66%;--shadow:0 14px 40px rgba(90,65,20,.15);color-scheme:light;--grain:none;--grain2:none}
@@ -732,12 +732,14 @@ div.txt .kv b{flex:none;font-weight:600;color:var(--tx)}div.txt .kv span{color:v
 .chn{margin:auto;text-align:center;color:var(--mut);font-size:13.5px;padding:12px}
 .chtm{font-size:10.5px;color:var(--mut);margin-right:6px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .chd{align-self:center;font-size:11.5px;color:var(--mut);background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin:4px 0}
+.pmlist{display:flex;flex-direction:column;gap:5px;max-height:180px;overflow-y:auto}.pmrow{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:7px 10px;cursor:pointer;color:inherit;font:inherit;font-size:13px}.pmrow:hover,.pmrow:focus-visible{background:color-mix(in srgb,var(--acc) 12%,var(--panel2));outline:0}.pmrow b{flex:0 0 auto}.pmrow small{flex:1 1 160px;min-width:0;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pmrow.un b::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-right:7px}
 .chm{max-width:88%;align-self:flex-start;background:var(--panel2);border:1px solid var(--line);border-radius:12px 12px 12px 4px;padding:6px 10px}
 .chm.me{align-self:flex-end;background:var(--accbg);border-color:transparent;border-radius:12px 12px 4px 12px}
 .chh{display:flex;gap:6px;align-items:baseline;font-size:12px;color:var(--mut)}.chh b{color:var(--acc);font-size:13px}.chh time{margin-left:auto;font-size:11px}
 .chr{background:var(--accfill);color:var(--accfilltx);border-radius:6px;padding:2px 4px;line-height:0;display:inline-flex;align-items:center;vertical-align:-1px}
 .chx{background:none;border:0;color:var(--mut);cursor:pointer;font-size:14px;line-height:1;padding:0 2px}.chx:hover{color:var(--bad)}
 .cht{font-size:14px;line-height:1.45;color:var(--tx);overflow-wrap:anywhere;word-break:break-word}
+.chnewbtn{display:flex;align-items:center;gap:7px;width:100%;margin-top:10px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--tx);cursor:pointer;font:inherit;font-size:13px;opacity:.8}.chnewbtn:hover{opacity:1;background:color-mix(in srgb,var(--acc) 10%,var(--panel))}
 .chc{display:flex;gap:8px;margin-top:10px;align-items:flex-end}.chc textarea,.chc input{flex:1;min-width:0;border:1px solid var(--line);background:var(--panel);color:var(--tx);border-radius:12px;padding:9px 12px;font:inherit;font-size:14px;resize:none;max-height:110px}.chc textarea:focus,.chc input:focus{outline:none;border-color:var(--acc)}
 .chb{padding:8px 11px;min-width:40px;display:inline-flex;align-items:center;justify-content:center}
 .chem{margin-top:10px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 90%,transparent);border-radius:12px;overflow:hidden}.chet{display:flex;border-bottom:1px solid var(--line)}.chet button{flex:1;background:none;border:0;border-bottom:2px solid transparent;font-size:16px;padding:6px 0;cursor:pointer}.chet button.on{border-bottom-color:var(--acc);background:var(--accbg)}.chemo{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;max-height:200px;overflow-y:auto;padding:6px}.chemo button{background:none;border:0;font-size:20px;line-height:1;padding:6px 0;border-radius:8px;cursor:pointer}.chemo button:hover{background:var(--accbg)}
@@ -764,7 +766,7 @@ div.txt .kv b{flex:none;font-weight:600;color:var(--tx)}div.txt .kv span{color:v
 .chfab:not(:hover) span{display:none}.chdock.open .chfab span{display:inline}.chfab i{font-style:normal;position:absolute;top:-6px;right:-4px;background:var(--bad);color:#fff;border-radius:999px;min-width:18px;height:18px;line-height:18px;font-size:11px;font-weight:700;text-align:center;padding:0 4px;box-sizing:border-box}.chfab i[hidden]{display:none}
 .chp{width:100%;display:flex;flex-direction:column;background:transparent;border:0;box-shadow:none;padding:0}
 #chdock:not(.chin) .chp{background:color-mix(in srgb,var(--panel) 60%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);box-shadow:var(--sh-2,0 8px 24px rgba(0,0,0,.3));border-radius:var(--r-md,12px);padding:10px;overflow-y:auto}
-.chhd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 6px}
+.chhd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:-10px -10px 6px;padding:8px 10px;border-bottom:1px solid var(--line)}.chhg{display:flex;align-items:center;gap:4px}.chhl{font-size:10px;opacity:.55}
 .chhd .lb{background:color-mix(in srgb,var(--panel) 80%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:999px;padding:3px 10px}
 .chhr{display:flex;align-items:center;gap:4px;background:color-mix(in srgb,var(--panel) 80%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:999px;padding:2px 4px 2px 10px;font-size:12px;color:var(--tx)}.chhr b{color:var(--acc);max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chhr button{background:none;border:0;color:var(--mut);font:inherit;font-size:12px;cursor:pointer;padding:2px 6px;border-radius:8px}.chhr button:hover{color:var(--tx);background:var(--accbg)}
 .chtohd{font:inherit;font-size:11px;padding:3px 4px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--tx);max-width:110px}
@@ -4140,14 +4142,16 @@ async function agPush(){if(!SYNC.on||S.role!=='agent'||!agNm())return;try{const 
 const AG_NOISE=/^(notepad|template|catatan)/;
 function agAct(a,r){if(S.role!=='agent'||GH()||!agNm()||AG_NOISE.test(a))return;try{agPost([{t:'ac',v:{a,r:r||''}}]).catch(()=>{})}catch(e){}}
 const AGO={};function agOnce(a,k,r){const n=Date.now();if(AGO[a+k]&&n-AGO[a+k]<60000)return;AGO[a+k]=n;agAct(a,String(r||'').slice(0,60))}
-var APINS={},AACT=[],AGRT=0;
+var APINS={},AACT=[],AGRT=0,CREDS={};
 async function agRead(){
   try{
-    if(S.role==='agent'){if(GH())return;const r=await agPost([],true);if(r.ok){const j=await r.json();AGS=j.ags||{};AGLD=1;agLoad();if(!S.modal)try{renderAll()}catch(e){}}}
-    else if(S.role==='admin'){const pin=sessionStorage.getItem('opal.pin')||'';if(!pin)return;const r=await fetch('/api/db',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:'admin',pin,ops:[],read:1})});if(r.ok){const j=await r.json();AGS=j.ags||{};APINS=j.pins||{};AACT=j.act||[];const ae=document.activeElement;if(S.view==='admin'&&!S.modal&&!(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)))renderMain()}}
+    if(S.role==='agent'){if(GH())return;const r=await agPost([],true);if(r.ok){const j=await r.json();AGS=j.ags||{};CREDS=j.creds||{};AGLD=1;agLoad();if(!S.modal)try{renderAll()}catch(e){}}}
+    else if(S.role==='admin'){const pin=sessionStorage.getItem('opal.pin')||'';if(!pin)return;const r=await fetch('/api/db',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:'admin',pin,ops:[],read:1})});if(r.ok){const j=await r.json();AGS=j.ags||{};APINS=j.pins||{};AACT=j.act||[];CREDS=j.creds||{};const ae=document.activeElement;if(S.view==='admin'&&!S.modal&&!(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)))renderMain()}}
+    else if(S.role==='tl'||S.role==='trainer'){const pin=sessionStorage.getItem('opal.pin')||'';if(!pin)return;const r=await fetch('/api/db',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:S.role,pin,ops:[],read:1})});if(r.ok){const j=await r.json();CREDS=j.creds||{}}}
   }catch(e){}
 }
 async function adPost(ops){const pin=sessionStorage.getItem('opal.pin')||'';return fetch('/api/db',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:'admin',pin,ops})})}
+async function rolePost(ops,read){if(S.role==='agent')return agPost(ops,read);const pin=sessionStorage.getItem('opal.pin')||'';return fetch('/api/db',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:S.role,pin,ops:ops||[],read:read?1:0})})}
 function agLoad(){if(S.role!=='agent'){try{prefApply()}catch(e){}return}const n=agNm();if(!n)return;const s=AGS[n];if(s&&!AGD){DB.agMineBy=DB.agMineBy||{};DB.agMineBy[n]=Object.assign({},s,{ov:s.ov||{},ord:s.ord||{}})}else if(!s&&Object.keys(agM().ov).length+Object.keys(agM().ord).length){AGD=1;clearTimeout(AGT);AGT=setTimeout(agPush,800)}try{prefApply()}catch(e){}const M=agM();if(M.notes==null){const lv=qLS('opal.notes','');if(lv){M.notes=String(lv).slice(0,20000);AGD=1;clearTimeout(AGT);AGT=setTimeout(agPush,800)}}try{npMigrate()}catch(e){}}
 const ntGet=()=>S.role==='agent'?(agM().notes||''):qLS('opal.notes','');
 const ntSet=v=>{if(S.role==='agent'){agM().notes=String(v).slice(0,20000);clearTimeout(ntSet.t);AGD=1;ntSet.t=setTimeout(()=>{save();agMineSave();agAct('catatan','')},900)}else qSet('opal.notes',v)};
@@ -7582,7 +7586,7 @@ function ntInner(){
 /* ====================== LIVE CHAT (Google Sheet via Apps Script) ====================== */
 const CHAT_URL='https://script.google.com/macros/s/AKfycbxoyYH7zHNBOlyE-iXP888FXUV0fz-urW8_3yN4VbgefcsG8jU3_e1QgH7TgfO95Ttv/exec'; // TEMPEL URL Web app Apps Script chat (berakhiran /exec). Kosong = chat belum aktif.
 const CHAT_KEY='opal-chat-1'; // harus sama dengan KUNCI di skrip Apps Script
-const CH={reply:null,m:[],gone:{},loc:{},edit:null,ts:0,busy:false,timer:null,fail:0,att:null,pop:'',pc:'',q:''};
+const CH={reply:null,m:[],gone:{},loc:{},edit:null,ts:0,busy:false,timer:null,fail:0,att:null,pop:'',pc:'',q:'',compose:false};
 const chCap=p=>p.charAt(0).toUpperCase()+p.slice(1).toLowerCase();
 let CHS=null;
 const chAuto=n=>{ // 3 kata atau lebih: nama tengah. 2 kata: nama depan (nama belakang bila ada Agent 2 kata lain berdepan sama). Bila masih kembar: yang 3 kata pakai nama depan, lalu nama lengkap
@@ -7612,7 +7616,7 @@ function chListHTML(){const _td=new Date().toDateString();CH.m=CH.m.filter(x=>ne
     const act='';
     const xRaw=chStripTo(x.x);
     const body=CH.edit===x.id?`<span class="cht"><textarea id="chEd" class="chedt" rows="2" maxlength="300">${esc(chPlain(xRaw))}</textarea><span class="chek"><button class="chx" data-a="chesave">Simpan</button><button class="chx" data-a="checancel">Batal</button></span></span>`:`<span class="cht">${chBody(xRaw)}</span>${x.s==='edit'?'<span class="chdi"> (diedit)</span>':''}`;
-    const toTag=toLbl?`<span class="chto2">${toLbl==='Semua Agent'?'📢 Broadcast':'→ '+esc(toLbl)}</span>`:'';
+    const toTag=toLbl?`<span class="chto2">${toLbl==='Broadcast: All Agent'?'📢 Broadcast':'→ '+esc(toLbl)}</span>`:'';
     return `<div class="chm" data-id="${esc(x.id)}"${mine?' data-own="1"':''}><div class="chy"><span class="chtm" title="${esc(new Date(x.t).toLocaleString('id-ID'))}">${esc(chTime(x.t))}</span><b style="color:${c}">${esc(x.n)}</b>${x.p==='Admin'&&x.n!=='Admin'?'<span class="chr" title="Admin" aria-label="Admin"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.3 8.2-8 9-4.7-.8-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span>':''} ${toTag}${body}${CH.edit===x.id?'':act}</div></div>`}).join('')}
 const CH_EC=[
 ['🕘','Terakhir',''],
@@ -7660,26 +7664,35 @@ const CH_PM=/^\u27e6pm:([^|\u27e6\u27e7]*)\u27e7/;
 function chMyId(){return S.role==='admin'?'Admin':chName()}
 const chUnread=name=>{const s=+favPref('opal.chseenroom.'+name,'0')||0;return CH.m.some(x=>x.n===name&&x.t>s)};
 const chMarkSeen=name=>favPut('opal.chseenroom.'+name,String(Date.now()));
-function chToOpts(){
-  const me=chMyId(),cur=favPref('opal.chto','');
-  let names=[];try{names=AG_NAMES().filter(n=>chShort(n)!==me&&n)}catch(e){}
+function pmPartners(){ // daftar kontak "Pesan": dikelompokkan dari pesan 1-1 hari ini di CH.m, tidak disimpan di mana pun
+  const me=chMyId(),out={};
+  CH.m.filter(x=>chVisible(x)).forEach(x=>{const to=chRoomOf(x);if(to===null||to==='ALL'||to.startsWith('SVC:'))return;
+    const partner=x.n===me?to:x.n;if(!partner||partner===me)return;
+    if(!out[partner]||x.t>out[partner].t)out[partner]={n:partner,t:x.t,x:chStripTo(x.x||''),me:x.n===me}});
+  return Object.values(out).sort((a,b)=>(chUnread(b.n)-chUnread(a.n))||b.t-a.t)}
+function pmOpen(name){favPut('opal.chto',name);chMarkSeen(name);favPut('opal.chopen','1');S.modal=null;renderModal();chDock()}
+const chTgtLabel=v=>v==='ALL'?'Broadcast: All Agent':String(v).startsWith('SVC:')?'Broadcast: '+v.slice(4):v;
+function chTargets(){ // daftar tujuan kirim pesan: agent lihat sesama agent + Admin; admin lihat sesama agent + broadcast semua/per layanan
+  const me=chMyId();let names=[];try{names=AG_NAMES().filter(n=>chShort(n)!==me&&n)}catch(e){}
   const seen={};names=names.filter(n=>{const k=chShort(n);if(seen[k])return false;seen[k]=1;return true});
-  const lbl=n=>(chUnread(n)?'\ud83d\udd34 ':'')+n;
-  let opt='';
+  const out=[];
   if(S.role==='admin'){
-    opt+=`<option value="ALL">Semua Agent (Broadcast)</option>`;
-    opt+=names.map(n=>`<option value="${esc(chShort(n))}"${cur===chShort(n)?' selected':''}>${esc(lbl(chShort(n)))}</option>`).join('');
-  }else{
-    opt+=`<option value="Admin"${cur==='Admin'||!cur?' selected':''}>${esc(lbl('Admin'))}</option>`;
-    opt+=names.map(n=>`<option value="${esc(chShort(n))}"${cur===chShort(n)?' selected':''}>${esc(lbl(chShort(n)))}</option>`).join('');
-  }
-  return opt||'<option value="ALL">Semua</option>'}
+    out.push({v:'ALL',l:'Broadcast: All Agent'});
+    EMS_SV.forEach(s=>out.push({v:'SVC:'+s,l:'Broadcast: '+s}));
+  }else out.push({v:'Admin',l:'Admin'});
+  names.forEach(n=>out.push({v:chShort(n),l:chShort(n)}));
+  return out}
+function chToOpts(){
+  const cur=favPref('opal.chto','');
+  return chTargets().map((o,i)=>`<option value="${esc(o.v)}"${cur===o.v||(!cur&&i===0)?' selected':''}>${esc((chUnread(o.v)?'\ud83d\udd34 ':'')+o.l)}</option>`).join('')||'<option value="ALL">Semua</option>'}
 function chVisible(x){
   const me=chMyId();const m=String(x.x).match(CH_PM);
   if(!m)return x.n===me; // pesan lama tanpa penanda tujuan: hanya pengirim yang lihat
   const to=m[1];
-  return to==='ALL'||to===me||x.n===me}
-function chToLabel(x){const m=String(x.x).match(CH_PM);if(!m)return'';return m[1]==='ALL'?'Semua Agent':m[1]}
+  if(to==='ALL')return true;
+  if(to.startsWith('SVC:'))return S.role==='admin'||x.n===me||agSk(me).includes(to.slice(4));
+  return to===me||x.n===me}
+function chToLabel(x){const m=String(x.x).match(CH_PM);return m?chTgtLabel(m[1]):''}
 const chStripTo=t=>String(t).replace(CH_PM,'');
 function chRoomOf(x){const m=String(x.x).match(CH_PM);return m?m[1]:null}
 function chCurTo(){const el=document.getElementById('chTo');if(el)return el.value;return S.role==='admin'?'ALL':(favPref('opal.chto','')||'Admin')}
@@ -7687,15 +7700,20 @@ document.addEventListener('change',e=>{if(e.target&&e.target.id==='chTo'){favPut
 function chInRoom(x,room,me){ // room chat terpisah per penerima: broadcast ALL punya room sendiri, pesan 1-1 tidak tercampur dengan agent/admin lain
   const to=chRoomOf(x);if(to===null)return false;
   if(to==='ALL')return room==='ALL'||S.role!=='admin'; // broadcast selalu tampak buat agent, tapi admin lihat di room ALL saja
+  if(to.startsWith('SVC:'))return room===to||(S.role!=='admin'&&agSk(me).includes(to.slice(4))); // broadcast per layanan: admin lihat di room SVC itu saja, agent lihat di room manapun kalau skill cocok
   if(room==='ALL')return false;
   return (x.n===me&&to===room)||(x.n===room&&to===me)}
 function chHTML(emb){
-  const nm=chName(),toDd=(nm&&CHAT_URL&&!GH())?`<select id="chTo" class="chtohd">${chToOpts()}</select>`:'';
-  return (emb?'':`<div class="chhd">${toDd}<span class="chhr">${nm?`<b title="Nama Anda di chat" style="color:${chCol(nm)}">${esc(nm)}</b>`:''}${emb?'':'<button type="button" data-a="chtoggle" title="Tutup" aria-label="Tutup chat">&times;</button>'}</span></div>`)+`
+  const nm=chName(),toDd=(nm&&CHAT_URL&&!GH())?`<span class="chhg"><span class="chhl">Kirim ke</span><select id="chTo" class="chtohd">${chToOpts()}</select></span>`:'';
+  return (emb?'':`<div class="chhd">${toDd}<span class="chhr">${nm?`<span class="chhg"><span class="chhl">Dari</span><b title="Nama Anda di chat" style="color:${chCol(nm)}">${esc(nm)}</b></span>`:''}${emb?'':'<button type="button" data-a="chtoggle" title="Tutup" aria-label="Tutup chat">&times;</button>'}</span></div>`)+`
   <div id="chList" class="chl" aria-live="polite">${chListHTML()}</div>
-  ${!CHAT_URL?'':GH()?`<div class="hint" style="margin:8px 0">Mode Dev: hanya bisa membaca chat.</div>`:nm?`<div id="chRep" class="chattw chrep"></div><div id="chAtt" class="chattw"></div><div id="chPop"></div><div class="chc"><button type="button" class="chb" data-a="chemo" title="Emotikon" aria-label="Emotikon">😊</button><button type="button" class="chb" data-a="chcard" title="Lampirkan kartu atau kondisi" aria-label="Lampirkan kartu atau kondisi">${ic('notes',16)}</button><textarea id="chIn" rows="1" maxlength="300" placeholder="Tulis pesan…"></textarea><button type="button" class="chsend" data-a="chsend" title="Kirim (Enter)" aria-label="Kirim pesan">${ic('send',17)}</button></div><div class="hint" id="chErr" style="margin:4px 0 0;min-height:16px"></div>`
+  ${!CHAT_URL?'':GH()?`<div class="hint" style="margin:8px 0">Mode Dev: hanya bisa membaca chat.</div>`:nm?`<div id="chCW">${chComposeHTML()}</div>`
    :`<div class="chc"><input id="chNm" maxlength="40" autocomplete="off" placeholder="Username untuk chat, contoh: pale" value=""><button type="button" class="chsend" data-a="chname" title="Mulai chat" aria-label="Mulai chat">${ic('check',17)}</button></div><div class="hint" id="chErr" style="margin:4px 0 0;min-height:18px">Username bebas, boleh nama panggilan. Pesan bersifat pribadi: hanya Anda dan penerima (atau semua Agent bila Admin broadcast) yang bisa membacanya. Jangan tulis data pelanggan yang sensitif.</div>`}`;
 }
+function chComposeHTML(){ // kotak tulis pesan disembunyikan; muncul saat mulai pesan baru atau balas pesan
+  if(!CH.compose)return `<button type="button" class="chnewbtn" data-a="chcompose">${ic('notes',15)} Tulis pesan baru</button>`;
+  return `<div id="chRep" class="chattw chrep"></div><div id="chAtt" class="chattw"></div><div id="chPop"></div><div class="chc"><button type="button" class="chb" data-a="chemo" title="Emotikon" aria-label="Emotikon">😊</button><button type="button" class="chb" data-a="chcard" title="Lampirkan kartu atau kondisi" aria-label="Lampirkan kartu atau kondisi">${ic('notes',16)}</button><textarea id="chIn" rows="1" maxlength="300" placeholder="Tulis pesan…"></textarea><button type="button" class="chsend" data-a="chsend" title="Kirim (Enter)" aria-label="Kirim pesan">${ic('send',17)}</button></div><div class="hint" id="chErr" style="margin:4px 0 0;min-height:16px"></div>`}
+function chComposeRender(){const w=document.getElementById('chCW');if(!w)return;w.innerHTML=chComposeHTML();chRepRender();chAttRender()}
 function chPos(){const p=qLS('opal.chpos',null);return p&&typeof p.x==='number'?p:{x:innerWidth-130,y:innerHeight-50}}
 function chPlace(){
   const d=document.getElementById('chdock');if(!d)return;
@@ -8357,7 +8375,7 @@ function shiftWarnShow(k,msg){
   const e=document.createElement('div');e.id='shiftwarn';e.className='shiftwarn';
   e.innerHTML=`<span>${esc(msg)}</span><div class="swbtn"><button type="button" data-v="1">Sudah</button><button type="button" data-v="0">Belum</button></div>`;
   e.querySelector('[data-v="1"]').onclick=()=>{favPut(k,'1');e.remove()};
-  e.querySelector('[data-v="0"]').onclick=()=>e.remove(); // belum ditandai selesai, muncul lagi tiap cek selama masih dalam jendela 2 menit
+  e.querySelector('[data-v="0"]').onclick=()=>{favPut(k,'1');e.remove()}; // tetap ditandai tampil, supaya tidak muncul berkali-kali tiap 30 detik dalam jendela yang sama
   document.body.appendChild(e);
 }
 setInterval(()=>{try{shiftAlertCheck()}catch(e){}},30000);
@@ -9220,7 +9238,8 @@ function lgSync(){ // Agent: pilih nama, PIN terisi otomatis. Admin: isi PIN man
   else{if(pin.readOnly)pin.value='';pin.type='text';pin.readOnly=false;pin.placeholder='';const er=document.getElementById('pinErr');if(er&&nm&&lgMatch(nm.value,'admin'))er.textContent=''}}
 document.addEventListener('input',e=>{if(e.target&&(e.target.id==='lgNm'||e.target.id==='loginRole'))lgSync()});
 document.addEventListener('change',e=>{if(e.target&&(e.target.id==='lgNm'||e.target.id==='loginRole'))lgSync()});
-const cbxOpts=w=>{const r=w.closest('.frmrow'),m=S.modal;if(m&&m.type==='login'){const ro=document.getElementById('loginRole');return ro&&ro.value==='admin'?ADM_NAMES():AG_NAMES()}if(m&&m.type==='pin'&&m.role==='admin')return ADM_NAMES();if(!r||!m||m.type!=='frm')return[];const f=FRMS[m.key].f.find(x=>x.k===r.dataset.k);return f?f.o:[]};
+const cbxOpts=w=>{const r=w.closest('.frmrow'),m=S.modal;if(m&&m.type==='login'){const ro=document.getElementById('loginRole');return ro&&ro.value==='admin'?ADM_NAMES():AG_NAMES()}if(m&&m.type==='pin'&&m.role==='admin')return ADM_NAMES();if(m&&m.type==='pmlist')return chTargets().map(o=>o.l);if(!r||!m||m.type!=='frm')return[];const f=FRMS[m.key].f.find(x=>x.k===r.dataset.k);return f?f.o:[]};
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='pmTo'){const o=chTargets().find(x=>x.l===e.target.value);if(o)pmOpen(o.v)}});
 function cbxRender(w,all){const inp=w.querySelector('input'),L=w.querySelector('.cbx-l'),o=cbxOpts(w);
   const q=all?[]:inp.value.toLowerCase().split(/\s+/).filter(Boolean);
   let a=o.filter(x=>{const l=x.toLowerCase();return q.every(t=>l.includes(t))});
@@ -9301,6 +9320,8 @@ function renderModal(){
   else if(m.type==='pw')h=`<div class="modal sm f"><h2>Ganti PIN</h2><label for="pwO">PIN sekarang</label><input id="pwO" type="password" inputmode="numeric" autocomplete="off" maxlength="8"><label for="pwN">PIN baru (4 sampai 8 angka)</label><input id="pwN" type="password" inputmode="numeric" autocomplete="off" maxlength="8"><label for="pwR">Ulangi PIN baru</label><input id="pwR" type="password" inputmode="numeric" autocomplete="off" maxlength="8"><div id="pwErr" class="hint" style="color:var(--bad);min-height:20px"></div><div class="hint">PIN Anda bisa dilihat oleh admin.</div><div class="foot"><button class="btn" data-a="mclose">Batal</button><button class="btn pri" data-a="pwsave">Simpan</button></div></div>`
   else if(m.type==='acc'){const lt=document.documentElement.getAttribute('data-theme')==='light',P=lt?ACC_L:ACC_D,cur=prefGet(lt?'accL':'accD')||'';h=`<div class="modal sm f"><h2>Ganti tema</h2><div class="hint" style="margin-bottom:12px">Pilihan warna untuk ${lt?'mode terang, dari warna opal putih':'mode gelap, dari warna opal hitam'} di logo. Mode terang dan mode gelap punya pilihan dan simpanan sendiri-sendiri, jadi saat ganti mode, tema mode lainnya tidak ikut. Untuk ganti mode, klik logo opal.</div><div class="accg">${P.map(p=>`<button type="button" class="accb${cur===p.k?' on':''}" data-a="accpick" data-k="${p.k}" aria-pressed="${cur===p.k}"><i style="background:linear-gradient(135deg,${p.f},${p.a})"></i>${p.n}</button>`).join('')}</div><div class="foot"><button class="btn pri" data-a="mclose">Selesai</button></div></div>`}
   else if(m.type==='confirm')h=`<div class="modal sm"><h2>Konfirmasi</h2><p>${esc(m.msg)}</p><div class="foot"><button class="btn" data-a="mclose">Batal</button><button class="btn bad" data-a="confirmok">Ya, lanjutkan</button></div></div>`;
+  else if(m.type==='cred'){const c=CREDS[m.app]||null;h=`<div class="modal sm f"><h2>Kredensial ${esc(m.label)}</h2><div class="hint" style="margin-bottom:10px">Hanya terlihat oleh Admin. Tersimpan di server, bukan di kode aplikasi.</div>`+((c&&!m.edit)?`<label>Email</label><div class="frmrow" style="display:flex;gap:6px"><input readonly value="${esc(c.email||'')}" style="flex:1"><button class="btn" type="button" data-a="credcopy" data-v="${esc(c.email||'')}">Salin</button></div><label>Kata sandi</label><div class="frmrow" style="display:flex;gap:6px"><input readonly type="password" value="${esc(c.pass||'')}" style="flex:1"><button class="btn" type="button" data-a="credcopy" data-v="${esc(c.pass||'')}">Salin</button></div><div class="foot"><a class="btn" href="${esc(m.url)}" target="_blank" rel="noopener noreferrer">Buka ${esc(m.label)}</a><button class="btn" type="button" data-a="crededit">Ubah</button></div>`:`<label for="crEm">Email</label><input id="crEm" autocomplete="off" value="${esc(c&&c.email||'')}"><label for="crPw">Kata sandi</label><input id="crPw" autocomplete="off" value="${esc(c&&c.pass||'')}"><div class="foot"><button class="btn" data-a="mclose">Batal</button><button class="btn pri" data-a="credsave">Simpan</button></div>`)+'</div>';}
+  else if(m.type==='pmlist'){const rs=pmPartners();h=`<div class="modal sm f"><h2>Pesan</h2>`+(rs.length?`<div class="pmlist">${rs.map(r=>`<button type="button" class="pmrow${chUnread(r.n)?' un':''}" data-a="pmopen" data-n="${esc(r.n)}"><b>${esc(chTgtLabel(r.n))}</b><small>${esc(chSnip(r.x))}</small><span class="hint">Hari ini</span></button>`).join('')}</div>`:'<p class="hint" style="padding:12px">Belum ada pesan pribadi hari ini.</p>')+`<label for="pmTo" style="margin-top:10px">Mulai pesan baru</label><div class="cbx"><input id="pmTo" type="text" autocomplete="off" role="combobox" aria-expanded="false" placeholder="Ketik atau pilih nama"><button type="button" class="cbx-x" aria-label="Hapus pilihan" title="Hapus" hidden>&times;</button><button type="button" class="cbx-dd" aria-label="Buka daftar" title="Buka daftar">&#9662;</button><div class="cbx-l" role="listbox" hidden></div></div>`+`<div class="foot"><button class="btn" data-a="mclose">Tutup</button>${rs.length?'<button class="btn" data-a="pmreadall">Tandai semua dibaca</button>':''}</div></div>`;}
   else if(m.type==='nick')h=`<div class="modal sm f"><h2>Ganti nama</h2><label for="nkN">Nama yang tampil di header dan pesan pribadi</label><input id="nkN" maxlength="30" value="${esc(chName())}" autocomplete="off"><div id="nkErr" class="hint" style="color:var(--bad);min-height:20px"></div><div class="foot"><button class="btn" data-a="mclose">Batal</button><button class="btn pri" data-a="nksave">Simpan</button></div></div>`;
   ov.innerHTML=h;ov.hidden=false;if(m.type==='em'&&S.role==='agent'){const hh=document.getElementById('emHost');if(hh)try{emUI(hh,document,window,EMU_T)}catch(e){console.error(e)}}if(m.type==='em'&&S.role==='admin'&&m.v==='dt'){const hh=document.getElementById('emHost');if(hh)try{emUI(hh,document,window,EMU_T_ADM)}catch(e){console.error(e)}}if(m.type==='login'){lgSync();startShow();themeHint()}if(m.type==='frm')frmDep();
   if(m.type!=='login'&&m.type!=='frm'){const md=ov.querySelector('.modal');if(md&&!md.querySelector('.mx'))md.insertAdjacentHTML('afterbegin','<button type="button" class="mx" data-a="mclose" title="Tutup (Esc)" aria-label="Tutup">×</button>')}
@@ -9422,6 +9443,10 @@ const H={
     save();S.modal=null;renderModal();renderRole();renderMain();toast('Nama diganti')},
   agpin:t=>{S.agPin=S.agPin||{};S.agPin[t.dataset.n]=!S.agPin[t.dataset.n];renderMain();agKeep(t.dataset.n)},
   agpr:t=>{const n=t.dataset.n;S.modal={type:'confirm',msg:'Kembalikan PIN '+n+' ke PIN awal?',act:async()=>{try{const r=await adPost([{t:'pr',id:n}]);if(r.ok){delete APINS[n];toast('PIN dikembalikan ke awal');renderMain()}else toast('Gagal. Coba lagi.')}catch(e){toast('Server tidak terjangkau')}}};renderModal()},
+  appcred:t=>{S.modal={type:'cred',app:t.dataset.app,label:t.dataset.label,url:t.dataset.url};renderModal()},
+  crededit:()=>{S.modal=Object.assign({},S.modal,{edit:true});renderModal()},
+  credsave:async()=>{const app=S.modal.app,em=($('#crEm')||{}).value||'',pw=($('#crPw')||{}).value||'';if(!em.trim()&&!pw){S.modal=null;renderModal();return}try{const r=await rolePost([{t:'cr',id:app,v:{email:em.trim(),pass:pw}}]);if(r.ok){CREDS[app]={email:em.trim(),pass:pw};toast('Kredensial disimpan');S.modal=Object.assign({},S.modal,{edit:false});renderModal()}else toast('Gagal. Coba lagi.')}catch(e){toast('Server tidak terjangkau')}},
+  credcopy:t=>{const v=t.dataset.v||'';try{navigator.clipboard.writeText(v);toast('Disalin')}catch(e){toast('Gagal menyalin')}},
   agrefresh:()=>{AGRT=Date.now();agRead();toast('Memuat aktivitas…')},
   agaddtog:()=>{S.agAddOpen=!S.agAddOpen;renderMain()},
   agadd:()=>{if(!can.admin())return;const nm=x=>String(x||'').trim().toUpperCase().replace(/\s+/g,' '),n=nm(($('#agaN')||{}).value),p=String((($('#agaP')||{}).value)||'').trim().slice(0,30);
@@ -9439,10 +9464,14 @@ const H={
   chname:()=>{const v=(document.getElementById('chNm')||{value:''}).value.trim().slice(0,40),er=document.getElementById('chErr');if(v.length<2){if(er)er.textContent='Isi username minimal 2 huruf.';return}qSet('opal.chnama',v);chDock()},
   chrename:()=>{qSet('opal.chnama','');chDock()},
   chtoggle:()=>{if(Date.now()-(CH.dragEnd||0)<350)return;favPut('opal.chopen',favPref('opal.chopen','0')==='1'?'0':'1');CH.act=Date.now();chDock();chDraftBack()},
+  pmlist:()=>{S.modal={type:'pmlist'};renderModal()},
+  pmopen:t=>{pmOpen(t.dataset.n)},
+  pmreadall:()=>{pmPartners().forEach(r=>chMarkSeen(r.n));toast('Semua ditandai dibaca');S.modal=null;renderModal();chDock()},
   chside:()=>{favPut('opal.chside',favPref('opal.chside','r')==='l'?'r':'l');chDock()},
   chsend:()=>chSend(),
   chunsend:t=>{if(!CHAT_URL)return;if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Yakin tarik? Klik lagi';return}chMenuClose();const id=t.dataset.id;CH.gone[id]=Date.now();CH.m=CH.m.filter(x=>x.id!==id);chRender();fetch(CHAT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({k:CHAT_KEY,aksi:'tarik',id,n:chName()})})},
-  chreply:t=>{chMenuClose();const m=CH.m.find(x=>x.id===t.dataset.id);if(!m)return;CH.reply={id:m.id,n:m.n,s:chSnip(m.x)};chRepRender();const i=document.getElementById('chIn');if(i)i.focus()},
+  chreply:t=>{chMenuClose();const m=CH.m.find(x=>x.id===t.dataset.id);if(!m)return;CH.reply={id:m.id,n:m.n,s:chSnip(m.x)};CH.compose=true;chComposeRender();const i=document.getElementById('chIn');if(i)i.focus()},
+  chcompose:()=>{CH.compose=true;chComposeRender();const i=document.getElementById('chIn');if(i)i.focus()},
   chrepx:()=>{CH.reply=null;chRepRender()},
   chgoto:t=>{const e=document.querySelector('#chList .chm[data-id="'+String(t.dataset.id).replace(/"/g,'')+'"]');const er=document.getElementById('chErr');if(!e){if(er){er.textContent='Pesan asli sudah dihapus atau dari hari sebelumnya.';setTimeout(()=>{if(er.textContent.startsWith('Pesan asli'))er.textContent=''},3000)}return}e.scrollIntoView({block:'center',behavior:'smooth'});e.classList.add('chfl');setTimeout(()=>e.classList.remove('chfl'),1600)},
   chedit:t=>{chMenuClose();CH.edit=t.dataset.id;chRender(1);const e=document.getElementById('chEd');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}},
@@ -9859,7 +9888,7 @@ const H={
       if(agn){try{sessionStorage.removeItem('opal.vs')}catch(e){}}
       S.modal=null;
       if(demo){SYNC.on=false;DB={cards:{},drafts:[],unmatched:{},trUnk:{},gm:{},brk:{},crev:85,contacts:DEMO_CONTACTS.map(c=>Object.assign({},c)),log:[]}}
-      if(m.type==='login'){S.role=r;S.view='home';S.caseId=null;CHS=null;agLoad();renderAll();if(r==='admin'){try{callMuteSync(false)}catch(e){}}if(r==='agent'){if(dayOnce('in'))agAct('masuk','');agRead()}toast('Masuk sebagai '+(demo?('Demo ('+ROLE_SHORT[r]+')'):ghost?('Dev ('+ROLE_SHORT[r]+')'):r==='admin'&&agn?agn+' (Admin)':ROLE_SHORT[r]));if(SYNC.on)syncPush();pinSync()}
+      if(m.type==='login'){S.role=r;S.view='home';S.caseId=null;CHS=null;agLoad();renderAll();if(r==='admin'){try{callMuteSync(false)}catch(e){}}if(r==='agent'){if(dayOnce('in'))agAct('masuk','');agRead()}if(r==='tl'||r==='trainer'||r==='admin')agRead();toast('Masuk sebagai '+(demo?('Demo ('+ROLE_SHORT[r]+')'):ghost?('Dev ('+ROLE_SHORT[r]+')'):r==='admin'&&agn?agn+' (Admin)':ROLE_SHORT[r]));if(SYNC.on)syncPush();pinSync()}
       else{renderModal();setRole(r);if(SYNC.on)syncPush()}
     }else{$('#pinErr').textContent='PIN salah.';$('#pinIn').select()}
   },
@@ -10165,7 +10194,7 @@ function roleMenu(open){
   m=document.createElement('div');m.id='roleMenu';m.setAttribute('role','menu');
   m.style.top=(r.bottom+6)+'px';m.style.right=Math.max(8,innerWidth-r.right)+'px';m.style.minWidth=Math.max(r.width,170)+'px';
   if(!document.getElementById('roleMenuCss')){const st=document.createElement('style');st.id='roleMenuCss';st.textContent='#roleMenu{display:flex;align-items:flex-start;gap:8px;background:transparent;border:0;box-shadow:none;padding:0}#roleMenu .rmcol{max-height:calc(100vh - 90px);overflow-y:auto;overscroll-behavior:contain;min-width:150px;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 32px rgba(0,0,0,.35);padding:6px}@media(max-height:820px){#roleMenu a,#roleMenu button{padding-top:5px!important;padding-bottom:5px!important}#roleMenu .rmh{padding-top:4px}}#roleMenu a{display:block;padding:10px 14px;border-radius:11px;color:inherit;text-decoration:none;font:inherit}#roleMenu a:hover,#roleMenu a:focus-visible{background:color-mix(in srgb,var(--acc) 14%,transparent);outline:0}#roleMenu button{display:block;width:100%;text-align:left;padding:10px 14px;border:0;border-radius:11px;color:inherit;font:inherit;background:transparent;cursor:pointer}#roleMenu button:hover,#roleMenu button:focus-visible{background:color-mix(in srgb,var(--acc) 14%,transparent);outline:0}#roleMenu .rmh{font-size:11px;letter-spacing:.06em;text-transform:uppercase;opacity:.6;padding:8px 14px 4px}#roleMenu .rms{height:1px;background:var(--line);margin:6px 4px}@media(max-width:480px){#roleMenu{flex-direction:column}}#roleMenu .rmdot{position:relative}#roleMenu .rmdot::after{content:\'\';position:absolute;top:8px;right:10px;width:8px;height:8px;border-radius:50%;background:#d9534f}';document.head.appendChild(st)}
-  m.innerHTML='<div class="rmcol"><div class="rmh">Aplikasi kerja</div>'+APPS.map(a=>'<a role="menuitem" href="'+a[1]+'" target="_blank" rel="noopener noreferrer" data-rl="1">'+a[0]+'</a>').join('')+((S.role==='agent'||S.role==='admin')&&FRMS.icrm?'<button type="button" role="menuitem" data-a="frm" data-v="icrm">Kendala iCRM+</button>':'')+'</div><div class="rmcol"><div class="rmh">Pengaturan</div>'+((S.role==='agent'||S.role==='admin')?'<button type="button" role="menuitem" data-rm="nick">Ganti nama</button>':'')+((S.role==='agent'||S.role==='admin')?'<button type="button" role="menuitem" class="'+(pinOK()?'':'rmdot')+'" data-rm="pw">Ganti PIN</button>':'')+'<button type="button" role="menuitem" data-rm="acc">Ganti tema</button><button type="button" role="menuitem" data-rm="out">Keluar</button></div>';
+  m.innerHTML='<div class="rmcol"><div class="rmh">Aplikasi kerja</div>'+APPS.map(a=>(a[0]==='Thorpay')?'<button type="button" role="menuitem" data-a="appcred" data-app="thorpay" data-label="'+esc(a[0])+'" data-url="'+esc(a[1])+'">'+a[0]+'</button>':'<a role="menuitem" href="'+a[1]+'" target="_blank" rel="noopener noreferrer" data-rl="1">'+a[0]+'</a>').join('')+((S.role==='agent'||S.role==='admin')&&FRMS.icrm?'<button type="button" role="menuitem" data-a="frm" data-v="icrm">Kendala iCRM+</button>':'')+'</div><div class="rmcol"><div class="rmh">Pengaturan</div>'+((S.role==='agent'||S.role==='admin')?'<button type="button" role="menuitem" data-rm="nick">Ganti nama</button>':'')+((S.role==='agent'||S.role==='admin')?'<button type="button" role="menuitem" class="'+(pinOK()?'':'rmdot')+'" data-rm="pw">Ganti PIN</button>':'')+'<button type="button" role="menuitem" data-rm="acc">Ganti tema</button><button type="button" role="menuitem" data-rm="out">Keluar</button></div>';
   m.addEventListener('click',e=>{if(e.target.closest('[data-rl]'))setTimeout(()=>m.remove(),0)});
   document.body.appendChild(m);const f=m.querySelector('button');if(f)f.focus({preventScroll:true});
 }
