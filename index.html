@@ -4184,8 +4184,8 @@ function accApply(){const id='accTheme';let st=document.getElementById(id);
   const v=x=>'--acc:'+x.a+';--accfill:'+x.f+';--accfilltx:'+x.t+';--accbg:'+x.b+';--okc:'+x.a+';--okfill:'+x.f+';';
   st.textContent=(pl&&pl.k?':root[data-theme=light]{'+v(pl)+'--okglow:'+pl.g+';--tbl-hd:color-mix(in srgb,var(--accfill) 30%,#fff);--tbl-hdtx:var(--accfilltx);--tbl-hdln:var(--acc);--tbl-hv:color-mix(in srgb,var(--accfill) 30%,transparent);--tbl-zb:color-mix(in srgb,var(--accfill) 12%,transparent)}':'')
    +(pd&&pd.k?':root[data-theme=dark]{'+v(pd)+'--tbl-hd:color-mix(in srgb,var(--accfill) 55%,#0b0c0d);--tbl-hdtx:var(--accfilltx);--tbl-hdln:var(--acc);--tbl-hv:color-mix(in srgb,var(--acc) 14%,transparent)}':'')}
-function agMirror(){DB.cards=DB.cards||{};DB.cards.ag_roster={id:'ag_roster',em:1,v:1,ag:Array.isArray(DB.agents)?DB.agents:[],nick:DB.agNick||{},svc:DB.agSvc||{},upd:Date.now()}}
-function agFromCard(){const r=DB.cards&&DB.cards.ag_roster;if(r){DB.agents=r.ag||[];DB.agNick=r.nick||{};DB.agSvc=r.svc||{};CHS=null}}
+function agMirror(){DB.cards=DB.cards||{};DB.cards.ag_roster={id:'ag_roster',em:1,v:1,ag:Array.isArray(DB.agents)?DB.agents:[],nick:DB.agNick||{},svc:DB.agSvc||{},del:Array.isArray(DB.agDel)?DB.agDel:[],upd:Date.now()}}
+function agFromCard(){const r=DB.cards&&DB.cards.ag_roster;if(r){DB.agents=r.ag||[];DB.agNick=r.nick||{};DB.agSvc=r.svc||{};DB.agDel=r.del||[];CHS=null}}
 function emBase(){
   const o=DB.cards||{},m=new Map(EMS_SEED.map(x=>[x.id,Object.assign({sec:1,sv:'Email'},x)]));
   for(const k of Object.keys(o)){const c=o[k];if(!c||!c.em||c.ag)continue;const id=String(c.id||'').slice(3);if(c.deleted){m.delete(id);continue}
@@ -9223,7 +9223,11 @@ const AG_DEL=['ALANG ANDREINA','FAIRUZISTA ANYA ANINDYA','DARUS SALAM JAYANUDIN'
 const AG_ADD=['DESI INDRA WATI','INDA SARTIKA','RINDI AIRULLIA','RIZKA APRILIA','HERIK PERNANDO'];
 const agWords=x=>String(x).toUpperCase().split(/[^A-Z]+/).filter(Boolean); // dipakai deteksi nama sama persis agent vs admin (dobel akun)
 const agDupAdmin=x=>{const w=agWords(x);return w.length&&ADM_NAMES().some(y=>{const wy=agWords(y);return wy.length&&w[0]===wy[0]&&w[w.length-1]===wy[wy.length-1]})};
-const AG_NAMES=()=>{if(DEMO())return ['AGENT DEMO'];const l=DB.agents,a=(Array.isArray(l)&&l.length?l:FRMS.mut.f[0].o);return a.concat(AG_ADD.filter(x=>!a.some(y=>String(y).toUpperCase()===x))).filter(x=>!AG_DEL.includes(String(x).toUpperCase())&&!agDupAdmin(x))};
+const AG_NAMES=()=>{if(DEMO())return ['AGENT DEMO'];const base=FRMS.mut.f[0].o,l=Array.isArray(DB.agents)?DB.agents:[];
+  // gabung selalu sama fallback bawaan (bukan ganti total), biar nama baru yang ditambah lewat update kode gak ketutup snapshot agdel/aglist lama
+  const a=base.concat(l.filter(x=>!base.some(y=>String(y).toUpperCase()===String(x).toUpperCase())));
+  const delSet=new Set((Array.isArray(DB.agDel)?DB.agDel:[]).map(x=>String(x).toUpperCase()));
+  return a.concat(AG_ADD.filter(x=>!a.some(y=>String(y).toUpperCase()===x))).filter(x=>!AG_DEL.includes(String(x).toUpperCase())&&!delSet.has(String(x).toUpperCase())&&!agDupAdmin(x))};
 const lgLast=()=>''; // nama sebelumnya tidak menempel di layar login
 const lgMatch=(v,role)=>{const nz=x=>String(x||'').trim().toLowerCase().replace(/[.\s]+/g,' ');v=nz(v);return(role==='admin'?ADM_NAMES():AG_NAMES()).find(x=>nz(x)===v)||''};
 function lgSync(){ // Agent: pilih nama, PIN terisi otomatis. Admin: isi PIN manual.
@@ -9451,8 +9455,8 @@ const H={
   agsave:t=>{if(!can.admin())return;const old=t.dataset.n,n=String(($('#aeN')||{}).value||'').trim().toUpperCase().replace(/\s+/g,' '),p=String(($('#aeP')||{}).value||'').trim().slice(0,30);
     if(!n){toast('Nama lengkap wajib diisi');return}const L=AG_NAMES().slice();if(n!==old&&L.includes(n)){toast('Nama sudah ada di roster');return}
     DB.agents=L.map(x=>x===old?n:x);const k=Object.assign({},DB.agNick);delete k[old];if(p)k[n]=p;DB.agNick=k;const k2=Object.assign({},DB.agSvc),sv1=skVal('aeS');delete k2[old];if(sv1.length)k2[n]=sv1;DB.agSvc=k2;S.agEdit=null;CHS=null;logAct('roster-agent','Ubah '+old);agMirror();save();renderMain();agKeep(n);renderRole();toast('Tersimpan')},
-  agdel:t=>{if(!can.admin())return;const n=t.dataset.n;S.modal={type:'confirm',msg:'Hapus '+n+' dari roster Agent?',act:()=>{DB.agents=AG_NAMES().filter(x=>x!==n);const k=Object.assign({},DB.agNick);delete k[n];DB.agNick=k;const k3=Object.assign({},DB.agSvc);delete k3[n];DB.agSvc=k3;CHS=null;logAct('roster-agent','Hapus '+n);agMirror();save();renderMain();toast('Dihapus')}};renderModal()},
-  agreset:()=>{if(!can.admin())return;S.modal={type:'confirm',msg:'Kembalikan roster Agent ke daftar bawaan? Nama panggilan juga dihapus.',act:()=>{DB.agents=[];DB.agNick={};DB.agSvc={};S.agEdit=null;CHS=null;logAct('roster-agent','Kembali ke bawaan');agMirror();save();renderMain();renderRole();toast('Daftar bawaan dipakai')}};renderModal()},
+  agdel:t=>{if(!can.admin())return;const n=t.dataset.n;S.modal={type:'confirm',msg:'Hapus '+n+' dari roster Agent?',act:()=>{DB.agDel=Array.isArray(DB.agDel)?DB.agDel:[];if(!DB.agDel.includes(n))DB.agDel=[...DB.agDel,n];const k=Object.assign({},DB.agNick);delete k[n];DB.agNick=k;const k3=Object.assign({},DB.agSvc);delete k3[n];DB.agSvc=k3;CHS=null;logAct('roster-agent','Hapus '+n);agMirror();save();renderMain();toast('Dihapus')}};renderModal()},
+  agreset:()=>{if(!can.admin())return;S.modal={type:'confirm',msg:'Kembalikan roster Agent ke daftar bawaan? Nama panggilan juga dihapus.',act:()=>{DB.agents=[];DB.agDel=[];DB.agNick={};DB.agSvc={};S.agEdit=null;CHS=null;logAct('roster-agent','Kembali ke bawaan');agMirror();save();renderMain();renderRole();toast('Daftar bawaan dipakai')}};renderModal()},
   aglist:()=>{if(!can.admin())return;const v=($('#agList')||{value:''}).value.split('\n').map(x=>x.trim().toUpperCase().replace(/\s+/g,' ')).filter(Boolean);DB.agents=[...new Set(v)];CHS=null;logAct('daftar-agent','Daftar nama Agent diperbarui: '+DB.agents.length+' nama');agMirror();save();renderMain();toast('Daftar nama disimpan')},
   callgo:t=>callGo(t.dataset.k,t.dataset.l),callok:t=>callOk(t.dataset.id),callall:()=>{Object.keys(CALL.active).forEach(i=>callOk(i,1))},vcnext:()=>vcNext(),callsnd:()=>callSnd(),callwin:()=>callWinToggle(),vcmute:()=>vcMute(),vcend:()=>vcSelf(),vcdial:t=>vcDial(t.dataset.n),icok:t=>icOk(t.dataset.id),icno:t=>icNo(t.dataset.id),
   chname:()=>{const v=(document.getElementById('chNm')||{value:''}).value.trim().slice(0,40),er=document.getElementById('chErr');if(v.length<2){if(er)er.textContent='Isi username minimal 2 huruf.';return}qSet('opal.chnama',v);chDock()},
