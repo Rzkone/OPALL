@@ -3841,7 +3841,7 @@ const JADWAL_SEED_202701={"LUSYANDI ISNANDA":{"2027-01-01":"L","2027-01-02":"X",
 /* jadwal bulanan Inbound Jan 2027, sumber foto jadwal tim (minus Fairuzista, resign); diisi sekali, edit admin sesudahnya tidak ditimpa */
 try{DB.jadwalBulanan=DB.jadwalBulanan||{};const m=DB.jadwalBulanan['2027-01']=DB.jadwalBulanan['2027-01']||{};Object.keys(JADWAL_SEED_202701).forEach(n=>{if(!m[n])m[n]=JADWAL_SEED_202701[n]});if(!DB.jadwalSeedMig){DB.jadwalSeedMig=1;localStorage.setItem(CONFIG.KEY,JSON.stringify(DB))}}catch(e){}
 /* tag skill Inbound ke 11 agent yang ada di jadwal bulanan Inbound, sekali saja, tidak menimpa skill lain yang admin sudah set */
-try{DB.agSvc=DB.agSvc||{};let chg=false;Object.keys(JADWAL_SEED_202701).forEach(n=>{const cur=Array.isArray(DB.agSvc[n])?DB.agSvc[n]:[];if(!cur.includes('Inbound')){DB.agSvc[n]=[...cur,'Inbound'];chg=true}});if(chg){DB.agSvcInboundMig=1;localStorage.setItem(CONFIG.KEY,JSON.stringify(DB))}}catch(e){} // dicek tiap load (idempoten), bukan cuma sekali: biar agent yang kelewat (nama ditambah ke seed belakangan) ikut ke-tag
+try{agSvcAutoTag()}catch(e){}
 const JADWAL_SEED_EMAIL_202701={"ALISA SALSABILA":{"2027-01-01":"X","2027-01-02":"X","2027-01-03":"L","2027-01-04":"X","2027-01-05":"X","2027-01-06":"L","2027-01-07":"X","2027-01-08":"X","2027-01-09":"X","2027-01-10":"L","2027-01-11":"X","2027-01-12":"X","2027-01-13":"X","2027-01-14":"F","2027-01-15":"L","2027-01-16":"X","2027-01-17":"X","2027-01-18":"X","2027-01-19":"X","2027-01-20":"X","2027-01-21":"L","2027-01-22":"L","2027-01-23":"X","2027-01-24":"X","2027-01-25":"L","2027-01-26":"X","2027-01-27":"F","2027-01-28":"F","2027-01-29":"F","2027-01-30":"L","2027-01-31":"L"},"ELISMA":{"2027-01-01":"CUTI","2027-01-02":"L","2027-01-03":"X","2027-01-04":"F","2027-01-05":"L","2027-01-06":"X","2027-01-07":"F","2027-01-08":"F","2027-01-09":"L","2027-01-10":"X","2027-01-11":"F","2027-01-12":"L","2027-01-13":"L","2027-01-14":"X","2027-01-15":"X","2027-01-16":"X","2027-01-17":"L","2027-01-18":"X","2027-01-19":"X","2027-01-20":"X","2027-01-21":"X","2027-01-22":"X","2027-01-23":"L","2027-01-24":"L","2027-01-25":"X","2027-01-26":"X","2027-01-27":"X","2027-01-28":"L","2027-01-29":"X","2027-01-30":"X","2027-01-31":"X"},"ILHAM ATEMY":{"2027-01-01":"F","2027-01-02":"O","2027-01-03":"O","2027-01-04":"L","2027-01-05":"F","2027-01-06":"F","2027-01-07":"CUTI","2027-01-08":"L","2027-01-09":"L","2027-01-10":"X","2027-01-11":"X","2027-01-12":"X","2027-01-13":"L","2027-01-14":"X","2027-01-15":"O","2027-01-16":"O","2027-01-17":"O","2027-01-18":"L","2027-01-19":"F","2027-01-20":"F","2027-01-21":"L","2027-01-22":"F","2027-01-23":"F","2027-01-24":"O","2027-01-25":"L","2027-01-26":"L","2027-01-27":"X","2027-01-28":"X","2027-01-29":"O","2027-01-30":"O","2027-01-31":"L"},"NURIL AKBAR":{"2027-01-01":"O","2027-01-02":"L","2027-01-03":"L","2027-01-04":"X","2027-01-05":"X","2027-01-06":"L","2027-01-07":"X","2027-01-08":"O","2027-01-09":"O","2027-01-10":"O","2027-01-11":"L","2027-01-12":"F","2027-01-13":"F","2027-01-14":"L","2027-01-15":"F","2027-01-16":"F","2027-01-17":"F","2027-01-18":"F","2027-01-19":"L","2027-01-20":"F","2027-01-21":"F","2027-01-22":"O","2027-01-23":"O","2027-01-24":"L","2027-01-25":"F","2027-01-26":"F","2027-01-27":"F","2027-01-28":"L","2027-01-29":"L","2027-01-30":"X","2027-01-31":"O"}};
 /* jadwal Email Jan 2027, dari foto; diisi sekali, edit admin sesudahnya gak ditimpa */
 try{DB.jadwalBulanan=DB.jadwalBulanan||{};const m=DB.jadwalBulanan['2027-01']=DB.jadwalBulanan['2027-01']||{};Object.keys(JADWAL_SEED_EMAIL_202701).forEach(n=>{if(!m[n])m[n]=JADWAL_SEED_EMAIL_202701[n]});if(!DB.jadwalSeedEmailMig){DB.jadwalSeedEmailMig=1;localStorage.setItem(CONFIG.KEY,JSON.stringify(DB))}}catch(e){}
@@ -3857,16 +3857,26 @@ try{DB.jadwalBulanan=DB.jadwalBulanan||{};const m=DB.jadwalBulanan['2027-01']=DB
 [JADWAL_SEED_TELECOLLECTION_202701,JADWAL_SEED_OUTBOUND_202701,JADWAL_SEED_ADVSOLVER_202701,JADWAL_SEED_BACKOFFICE_202701,JADWAL_SEED_ICHAT_202701,JADWAL_SEED_DMINSTAGRAM_202701].forEach(seed=>{Object.keys(seed).forEach(n=>{if(!m[n])m[n]=seed[n]})});
 if(!DB.jadwalSeedTeams2Mig){DB.jadwalSeedTeams2Mig=1;localStorage.setItem(CONFIG.KEY,JSON.stringify(DB))}}catch(e){}
 try{if(!DB.rafiNameFixMig){const m=(DB.jadwalBulanan||{})['2027-01'];if(m&&m['RAFI YUDHA FADHILAH']&&!m['RAFI YUDHA FADHILA']){m['RAFI YUDHA FADHILA']=m['RAFI YUDHA FADHILAH'];delete m['RAFI YUDHA FADHILAH']}DB.rafiNameFixMig=1;localStorage.setItem(CONFIG.KEY,JSON.stringify(DB))}}catch(e){}
-/* tag skill per servis buat 7 tim dari foto jadwal Januari (Telecollection, Email, Outbound, Advanced Solver, Back Office, Ichat, DM Instagram), sekali saja, gak nimpa skill lain yang sudah diset admin */
-try{DB.agSvc=DB.agSvc||{};const SVC_MAP={
-  'Telecollection':['DINA HERUNISAH','PUTRI EKAWATI','DESTYRA AJENG PUSPITANINGRUM','DINDA RIKA SUSIANTI','HABIBAH','RIZQI NURUL FADILAH','TIARA SAVIRA','UUN HERTIANI'],
-  'Email':['ALISA SALSABILA','ELISMA','ILHAM ATEMY','NURIL AKBAR'],
-  'Outbound':['ANGGI DEVI TAMARA','DESI INDRA WATI','DESTI RAHMAYANTI','JUMATUN MARYAM','NADA BERLIANA NOVITASARI','WINDY DWY HESTUTI','NUR IHZAN','RIZMA NURUL MAULIDINA'],
-  'Advanced Solver':['DEVI RAHMAWATI','ISMI HAMIDATUL FAUZIYAH','SABANA ENDAH','SELA ENJELINA','RENATA OKVITASARI','NADHIL CHAIRIL UMAM','NUR HIDAYAT','RADITYO WIBOWO','RIDHO AGUNG HUTOMO'],
-  'Back Office':['INDA SARTIKA','RINDI AIRULLIA','PIKI PARHATI','RIZKA APRILIA','HERIK PERNANDO','AZIS SETIAWAN','RAIHAN SAPUTRA','WAHYU AMRULLAH'],
-  'Ichat':['ANISAH SYAMSUL RIFQAH','AULIA SALSABILLA','DINDA APRILYANA AHMAD','LILIS NOVITASARI FERDIANA','ABDUL AZIZ MAULANA','ANTO JULIANTO','CHAIRIL IMAM ZAILANI','HENRY','ISMAIL ANDRIANSYAH LESMANA','ERIKSON SAHALA PARDAMEAN','YOSUA ALEXANDER','ISTANTO','MUHAMAD RIZALDY MAULIDDIN','RAFI YUDHA FADHILA','SIGIT FARDIANSYAH'],
-  'DM Instagram':['FEELLAH AWLIYA ATTAQIYAH','INDRI APRIYANA','NIA RAHMAWATI','ARI SAPUTRA','BERLIAN JAENURI ZAANWAR','GANANG PRATAMA PUTRA']
-};let chg2=false;Object.keys(SVC_MAP).forEach(svc=>{SVC_MAP[svc].forEach(n=>{const cur=Array.isArray(DB.agSvc[n])?DB.agSvc[n]:[];if(!cur.includes(svc)){DB.agSvc[n]=[...cur,svc];chg2=true}})});if(chg2){DB.agSvcTeamMig=1;localStorage.setItem(CONFIG.KEY,JSON.stringify(DB))}}catch(e){} // dicek tiap load (idempoten), sama kayak fix agSvcInboundMig
+/* tag skill per servis (Inbound + 7 tim lain), idempoten, dipanggil pas boot DAN ulang abis syncApply() -
+   soalnya syncApply()->agFromCard() nimpa DB.agSvc dari data server yang lama, jadi tag lokal kehapus
+   kalau cuma dijalanin sekali pas boot doang */
+function agSvcAutoTag(){
+  DB.agSvc=DB.agSvc||{};let chg=false;
+  const add=(n,svc)=>{const cur=Array.isArray(DB.agSvc[n])?DB.agSvc[n]:[];if(!cur.includes(svc)){DB.agSvc[n]=[...cur,svc];chg=true}};
+  Object.keys(JADWAL_SEED_202701).forEach(n=>add(n,'Inbound'));
+  const SVC_MAP={
+    'Telecollection':['DINA HERUNISAH','PUTRI EKAWATI','DESTYRA AJENG PUSPITANINGRUM','DINDA RIKA SUSIANTI','HABIBAH','RIZQI NURUL FADILAH','TIARA SAVIRA','UUN HERTIANI'],
+    'Email':['ALISA SALSABILA','ELISMA','ILHAM ATEMY','NURIL AKBAR'],
+    'Outbound':['ANGGI DEVI TAMARA','DESI INDRA WATI','DESTI RAHMAYANTI','JUMATUN MARYAM','NADA BERLIANA NOVITASARI','WINDY DWY HESTUTI','NUR IHZAN','RIZMA NURUL MAULIDINA'],
+    'Advanced Solver':['DEVI RAHMAWATI','ISMI HAMIDATUL FAUZIYAH','SABANA ENDAH','SELA ENJELINA','RENATA OKVITASARI','NADHIL CHAIRIL UMAM','NUR HIDAYAT','RADITYO WIBOWO','RIDHO AGUNG HUTOMO'],
+    'Back Office':['INDA SARTIKA','RINDI AIRULLIA','PIKI PARHATI','RIZKA APRILIA','HERIK PERNANDO','AZIS SETIAWAN','RAIHAN SAPUTRA','WAHYU AMRULLAH'],
+    'Ichat':['ANISAH SYAMSUL RIFQAH','AULIA SALSABILLA','DINDA APRILYANA AHMAD','LILIS NOVITASARI FERDIANA','ABDUL AZIZ MAULANA','ANTO JULIANTO','CHAIRIL IMAM ZAILANI','HENRY','ISMAIL ANDRIANSYAH LESMANA','ERIKSON SAHALA PARDAMEAN','YOSUA ALEXANDER','ISTANTO','MUHAMAD RIZALDY MAULIDDIN','RAFI YUDHA FADHILA','SIGIT FARDIANSYAH'],
+    'DM Instagram':['FEELLAH AWLIYA ATTAQIYAH','INDRI APRIYANA','NIA RAHMAWATI','ARI SAPUTRA','BERLIAN JAENURI ZAANWAR','GANANG PRATAMA PUTRA']
+  };
+  Object.keys(SVC_MAP).forEach(svc=>SVC_MAP[svc].forEach(n=>add(n,svc)));
+  if(chg){try{localStorage.setItem(CONFIG.KEY,JSON.stringify(DB))}catch(e){}}
+  return chg;
+}
 if(DB.crev!==85){DB.crev=85} // shortcut: was `delete DB.contacts`, wiped saved TL roster on every reload once crev bumped
 DB.cards=DB.cards||{};DB.drafts=[];DB.log=(DB.log||[]).filter(l=>Date.now()-(l.t||0)<90*864e5);DB.unmatched=DB.unmatched||{};DB.trUnk=DB.trUnk||{};
 let BASE={cards:SEED_CARDS,contacts:SEED_CONTACTS};
@@ -10303,7 +10313,7 @@ async function syncFlush(){
 }
 function syncApply(j){
   if(S.role&&S.role!=='agent'&&syncOps().length)return false; // ada perubahan lokal belum terkirim, jangan ditimpa
-  DB.cards=j.cards||{};agFromCard();agLoad();if(Array.isArray(j.pc)){PCH=j.pc.map(x=>String(x).toUpperCase());try{lgSync()}catch(e){}}
+  DB.cards=j.cards||{};agFromCard();try{agSvcAutoTag()}catch(e){};agLoad();if(Array.isArray(j.pc)){PCH=j.pc.map(x=>String(x).toUpperCase());try{lgSync()}catch(e){}}
   DB.drafts=[];
   if(j.contacts&&Array.isArray(j.contacts)&&j.contacts.length)DB.contacts=j.contacts;else delete DB.contacts;
   DB.brk=j.brk||{};
